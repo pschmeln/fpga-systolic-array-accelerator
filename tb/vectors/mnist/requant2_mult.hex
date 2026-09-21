@@ -1,0 +1,17 @@
+// layer-2 output rescale multiplier M0 per class (10 real + 6 pad). Same formula as layer 1, but NOTE shift may be negative: for s < 0 compute v = ((acc <<< -s) * M0 + 2^30) >>> 31. Apply to all 16 lanes, then argmax over lanes 0..9.
+70df9815
+640057cd
+679ed8bd
+68d55d1c
+6b11c1d4
+40000000
+72799904
+7125abb0
+63d2bc12
+6aa40f5f
+00000000
+00000000
+00000000
+00000000
+00000000
+00000000

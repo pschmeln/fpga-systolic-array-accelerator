@@ -1,0 +1,13 @@
+# Phase 1, Track B: MNIST MLP training + int8 post-training quantization.
+#
+# NumPy is the ONLY hard dependency. Training, quantization, the golden model
+# and the export are all written in plain NumPy on purpose:
+#   * every number in the project then lives in one numerical universe, so an
+#     RTL-vs-reference mismatch can never be a framework casting rule;
+#   * it runs unchanged on the PYNQ board's ARM core in Phase 4, where
+#     installing PyTorch is slow and pointless.
+numpy>=1.24
+
+# Optional, not used by any Phase 1 script:
+#   matplotlib  -- for the Phase 5 quantization-sweep and roofline plots
+# matplotlib

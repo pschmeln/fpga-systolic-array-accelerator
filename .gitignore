@@ -1,0 +1,39 @@
+# Simulation artifacts
+*.vcd
+*.fst
+obj_dir/
+obj_mac/
+obj_array/
+obj_counter/
+*.vvp
+
+# Vivado
+*.jou
+*.log
+*.str
+.Xil/
+*.cache/
+*.hw/
+*.ip_user_files/
+*.runs/
+*.sim/
+vivado_project/
+*.xpr
+
+# Downloaded datasets (data.py re-fetches them automatically)
+python/data/
+
+# Trained model checkpoints ARE committed: they are small (~200 KB) and make
+# tb/vectors/mnist/*.hex reproducible without a retrain.
+#   python/artifacts/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.egg-info/
+
+# OS
+.DS_Store
+Thumbs.db
