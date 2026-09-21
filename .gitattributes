@@ -1,0 +1,26 @@
+# =============================================================================
+# Line-ending and binary rules for this repo.
+#
+# WHY THIS FILE MATTERS HERE:
+#
+# 1. scripts/run_phase1.sh MUST keep Unix (LF) line endings. This repo lives on
+#    a Windows filesystem but the scripts run under WSL2. If Git ever checks
+#    that file out with Windows (CRLF) endings, bash fails with
+#        /usr/bin/env: 'bash\r': No such file or directory
+#    which is one of the most confusing errors you can hit, because the file
+#    looks completely normal in an editor.
+#
+# 2. The .hex and .txt test vectors must stay BYTE-IDENTICAL across machines.
+#    The whole project rests on bit-exact comparison; silently rewriting line
+#    endings on checkout would make "bit-exact" a machine-dependent claim.
+#
+# `text=auto eol=lf` means: Git detects text files, stores them with LF, and
+# checks them out with LF on every platform including Windows.
+# =============================================================================
+* text=auto eol=lf
+
+# Never transform these.
+*.npz binary
+*.vcd binary
+*.fst binary
+*.png binary
