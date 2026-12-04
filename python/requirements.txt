@@ -6,7 +6,11 @@
 #     RTL-vs-reference mismatch can never be a framework casting rule;
 #   * it runs unchanged on the PYNQ board's ARM core in Phase 4, where
 #     installing PyTorch is slow and pointless.
-numpy>=1.24
+# Pinned: training is seeded but float32 results depend on the NumPy/BLAS
+# build. This pin makes a retrain repeatable; the committed model in
+# python/artifacts/ remains the canonical reference (see PHASE1_NOTES §7).
+# Developed on Python 3.14.
+numpy==2.5.5
 
 # Optional, not used by any Phase 1 script:
 #   matplotlib  -- for the Phase 5 quantization-sweep and roofline plots

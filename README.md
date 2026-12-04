@@ -41,11 +41,18 @@ scripts/      run_phase1.sh, mutation_test.py, windows_setup.md
 
 ## Quickstart
 
-Run the whole of Phase 1 from scratch (~2 minutes):
+Verify all of Phase 1 (~2 minutes):
 
 ```
-./scripts/run_phase1.sh
+./scripts/run_phase1.sh            # rebuild from the committed model; fails unless
+                                   # every artifact comes out byte-identical
+./scripts/run_phase1.sh --retrain  # also retrain the float32 model
 ```
+
+The committed float32 model is the canonical artifact: training is seeded but
+float32 results vary across NumPy/BLAS builds, while everything downstream of
+the model is integer math and reproduces exactly. See
+`docs/PHASE1_NOTES.md` §7.
 
 Or piece by piece:
 
