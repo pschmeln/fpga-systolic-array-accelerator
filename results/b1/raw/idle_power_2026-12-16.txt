@@ -1,0 +1,14 @@
+B1 Part F: idle board power, 2026-12-16. Read by Peter from the inline 12 V meter.
+Condition: PYNQ v3.1.1 booted, base overlay loaded, notebook tab closed,
+board untouched 60 s, then meter watched for 30 s. Values as shown on the meter display.
+
+            V         A         W
+highest  12.0619   0.26666   3.206
+lowest   12.0555   0.26475   3.186
+
+Meter: RANSANX inline DC power meter, 5.5x2.5/2.1 mm barrel (Amazon ASIN B0FSWW7684).
+Listing: 4.5-50 V, 0-6 A (12 A peak), 0-600 W, 0.001 ohm shunt. No accuracy spec published; no model number.
+Photo of display: idle_power_meter_photo_2026-12-16.jpg, taken separately after the 30 s window.
+  Photo shows 12.1034 V, 0.26762 A, 3.23914 W (slightly above the 30 s range; different moment).
+  Meter max panel in photo: 12.2 V, 0.33 A, 4.03 W since the meter's timer started (includes boot
+  and overlay load, not idle). Meter timer 01:14:10. Meter's own temperature reads 25 C.

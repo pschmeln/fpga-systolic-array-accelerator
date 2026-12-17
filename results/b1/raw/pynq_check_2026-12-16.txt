@@ -1,0 +1,42 @@
+B1 PYNQ check, 2026-12-16. Pasted by Peter from the board (Jupyter terminal and notebook).
+Board reached over the router LAN; serial console not used (COM4 error 121).
+
+---- Jupyter terminal ----
+== REVISION (line 1 only)
+/boot/REVISION: Release 3.1 (Carlisle) 2025_09_24 1d2ac96
+/home/xilinx/REVISION: Release 3.1 (Carlisle) 2025_09_24 1d2ac96
+== BOARD=Pynq-Z2
+== kernel
+Linux pynq 6.6.10-xilinx-v2024.1-g3c0eca68c652 #1 SMP PREEMPT Sat Apr 27 05:22:24 UTC 2024 armv7l armv7l armv7l GNU/Linux
+== OS
+NAME="PynqLinux"
+VERSION="3.0 (Carlisle)"
+ID=pynqlinux
+ID_LIKE=ubuntu
+== disk
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/root        14G  5.9G  7.0G  46% /
+== ip
+    inet 192.168.2.99/24 brd 192.168.2.255 scope global eth0:1
+    inet <router-assigned address>/24 scope global dynamic eth0
+
+---- Notebook cell 1 ----
+pynq version: 3.1.1
+BOARD: Pynq-Z2
+python: 3.10.4
+base overlay loaded: True
+LEDs: 4  buttons: 4
+
+---- Notebook cell 2 (BTN0 held) ----
+hold BTN0 now...
+buttons: [1, 0, 0, 0]
+
+---- Windows-side SD check (Part A), same day ----
+Volume D: label PYNQ, FAT, 136155136 bytes
+REVISION line 1: Release 3.1 (Carlisle) 2025_09_24 1d2ac96
+MD5 BOOT.BIN ACB1C304C733C9ABC1AC46C9F4D913E0
+MD5 image.ub 72513777B6D1A89698F02F07612D2C03
+MD5 boot.scr 17A47AFAB7AB5B4F5BDD8069CA727FD1
+
+---- Observed by Peter ----
+LD0-LD3 blinked 3 times during notebook cell 2.
