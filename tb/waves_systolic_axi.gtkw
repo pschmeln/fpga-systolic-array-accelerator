@@ -1,0 +1,76 @@
+[*] GTKWave layout for the AXI wrapper testbench (E3a).
+[*] Open with:  make -C tb wave-axi
+[*]   or:       gtkwave tb/waves_systolic_axi_w64.vcd tb/waves_systolic_axi.gtkw
+[*] The trace holds one job: the MNIST layer-1 tile (M = 16), both streams
+[*] always ready, so CYC_TOTAL = 3N - 1 + 4M = 87 cycles at 10 ns per cycle.
+[timestart] 0
+@200
+-Clock and control
+@28
+TOP.systolic_axi.aclk
+TOP.systolic_axi.aresetn
+@22
+TOP.systolic_axi.state[1:0]
+@24
+TOP.systolic_axi.m_rows[31:0]
+TOP.systolic_axi.cnt[31:0]
+@28
+TOP.systolic_axi.busy
+TOP.systolic_axi.done_q
+@200
+-AXI-Lite (processor writes M and START, polls STATUS)
+@28
+TOP.systolic_axi.s_axi_awvalid
+TOP.systolic_axi.s_axi_awready
+@22
+TOP.systolic_axi.s_axi_awaddr[4:0]
+@28
+TOP.systolic_axi.s_axi_wvalid
+TOP.systolic_axi.s_axi_wready
+@22
+TOP.systolic_axi.s_axi_wdata[31:0]
+@28
+TOP.systolic_axi.s_axi_bvalid
+TOP.systolic_axi.s_axi_bready
+TOP.systolic_axi.s_axi_arvalid
+@22
+TOP.systolic_axi.s_axi_araddr[4:0]
+@28
+TOP.systolic_axi.s_axi_rvalid
+@22
+TOP.systolic_axi.s_axi_rdata[31:0]
+@200
+-Input stream (8 weight rows, then M activation rows)
+@28
+TOP.systolic_axi.s_axis_tvalid
+TOP.systolic_axi.s_axis_tready
+TOP.systolic_axi.s_axis_tlast
+@22
+TOP.systolic_axi.s_axis_tdata[63:0]
+@200
+-Array drive (adv = one array step; a_left is the skewed input)
+@28
+TOP.systolic_axi.u_array.w_en
+TOP.systolic_axi.adv
+@22
+TOP.systolic_axi.a_left[63:0]
+@200
+-Output stream (one int32 row = 4 beats of 64 bits)
+@28
+TOP.systolic_axi.out_pending
+@24
+TOP.systolic_axi.beat[1:0]
+@28
+TOP.systolic_axi.m_axis_tvalid
+TOP.systolic_axi.m_axis_tready
+TOP.systolic_axi.m_axis_tlast
+@22
+TOP.systolic_axi.m_axis_tdata[63:0]
+TOP.systolic_axi.y_row[255:0]
+@200
+-Counters
+@24
+TOP.systolic_axi.cyc_total[31:0]
+TOP.systolic_axi.cyc_adv[31:0]
+TOP.systolic_axi.cyc_in_wait[31:0]
+TOP.systolic_axi.cyc_out_wait[31:0]

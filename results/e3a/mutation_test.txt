@@ -1,0 +1,100 @@
+=== mutation testing: can the testbenches actually fail? ===
+
+[baseline] unmutated design must PASS before anything else
+  ok  mac    PASS: tb_mac_cell -- 65594 checks, 0 failures
+  ok  array  PASS: tb_systolic_array -- 49 cases, 6000 checks, 0 failures
+  ok  axi    PASS: tb_systolic_axi OUT_W=64 -- 107 jobs, 94456 checks, 0 failures
+
+  killed    unsigned weight register (the classic int8 sign bug)
+            caught by: mac, array, axi
+  killed    product zero-extended instead of sign-extended
+            caught by: mac, array, axi
+  killed    accumulator truncated to 30 bits
+            caught by: mac, array, axi
+  killed    MAC drops the product (accumulates nothing)
+            caught by: mac, array, axi
+  killed    activation not forwarded to the right neighbour
+            caught by: mac, array, axi
+  killed    weight bypasses its register (shift chain collapses)
+            caught by: mac, array, axi
+  killed    compute enable ignored (array cannot be stalled)
+            caught by: mac, array, axi
+  killed    w_en/en interlock removed (MACs with the stale weight)
+            caught by: mac
+  killed    weight register ignores w_en (weight never sticks)
+            caught by: mac, array, axi
+  killed    clr ignored (pipeline cannot be flushed)
+            caught by: mac
+  killed    reset does not clear psum_out
+            caught by: mac
+  killed    reset does not clear a_out
+            caught by: mac
+  killed    weight register never resets
+            caught by: mac
+  killed    timing: extra pipeline stage on the activation input
+            caught by: array, axi
+  killed    array transposed: row i fed from the wrong activation lane
+            caught by: array, axi
+  killed    partial-sum column does not start from zero
+            caught by: array, axi
+  equivalent (survived as expected)  garbage into the psum column while w_en is high [equivalent by interlock]
+  killed    weights loaded into the wrong column
+            caught by: array, axi
+  killed    wrapper: input skew removed (every row fed at once)
+            caught by: axi
+  killed    wrapper: input skew one stage short
+            caught by: axi
+  killed    wrapper: input skew chain shifts every cycle, not on adv
+            caught by: axi
+  killed    wrapper: output de-skew removed
+            caught by: axi
+  killed    wrapper: first result row emitted one step early
+            caught by: axi
+  killed    wrapper: weight load takes one row too many
+            caught by: axi
+  killed    wrapper: weights shift in without a valid beat
+            caught by: axi
+  killed    wrapper: array advances without an input beat
+            caught by: axi
+  killed    wrapper: array advances over an unsent result row
+            caught by: axi
+  killed    wrapper: input accepted after the last activation row
+            caught by: axi
+  killed    wrapper: output slot freed a cycle late (correct data, lost cycles)
+            caught by: axi
+  killed    wrapper: output beats of a row sent in reverse order
+            caught by: axi
+  killed    wrapper: output TLAST on every row
+            caught by: axi
+  killed    wrapper: write address not held (taken from the bus)
+            caught by: axi
+  killed    wrapper: write data not held (taken from the bus)
+            caught by: axi
+  killed    wrapper: write completes without waiting for data
+            caught by: axi
+  killed    wrapper: byte strobes ignored
+            caught by: axi
+  killed    wrapper: M writable while busy
+            caught by: axi
+  killed    wrapper: START accepted while busy
+            caught by: axi
+  killed    wrapper: START accepted with M = 0
+            caught by: axi
+  killed    wrapper: DONE not cleared by START
+            caught by: axi
+  killed    wrapper: misplaced input TLAST never flagged
+            caught by: axi
+  killed    wrapper: CYC_TOTAL counts while idle
+            caught by: axi
+  killed    wrapper: CYC_OUT_WAIT misses output stalls
+            caught by: axi
+  killed    wrapper: register read decode swapped
+            caught by: axi
+
+-----------------------------------------------
+killed: 42/42 real mutants   survived: 0   did-not-build: 0   equivalent (expected to survive): 1
+RESULT: PASS -- baseline verified, and every injected bug was caught
+
+real	7m54.565s
+user	15m30.094s
+sys	1m2.776s

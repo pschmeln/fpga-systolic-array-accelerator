@@ -55,6 +55,10 @@ make -C tb mac
 hdr "Track A step 2 -- 8x8 systolic array, bit-exact vs NumPy"
 make -C tb array
 
+hdr "E3a -- AXI wrapper around the array, bit-exact vs NumPy (64- and 256-bit output)"
+python3 python/axi_vectors.py
+make -C tb axi
+
 hdr "Verification audit -- can the testbench actually fail?"
 python3 scripts/mutation_test.py
 

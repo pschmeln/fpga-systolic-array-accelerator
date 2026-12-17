@@ -130,6 +130,88 @@ MUTATIONS = [
     ("weights loaded into the wrong column", "systolic_array.v",
      "assign w_bus[0][j] = w_top[j*DATA_W +: DATA_W];",
      "assign w_bus[0][j] = w_top[((j+1)%N)*DATA_W +: DATA_W];"),
+    # ---- AXI wrapper (E3a): skew and de-skew ----
+    ("wrapper: input skew removed (every row fed at once)", "systolic_axi.v",
+     "assign a_left[i*DATA_W +: DATA_W] = d[i-1];",
+     "assign a_left[i*DATA_W +: DATA_W] = row_in[i*DATA_W +: DATA_W];"),
+    ("wrapper: input skew one stage short", "systolic_axi.v",
+     "assign a_left[i*DATA_W +: DATA_W] = d[i-1];",
+     "assign a_left[i*DATA_W +: DATA_W] = (i > 1) ? d[(i > 1) ? i-2 : 0] "
+     ": row_in[i*DATA_W +: DATA_W];"),
+    ("wrapper: input skew chain shifts every cycle, not on adv", "systolic_axi.v",
+     "if (adv) begin\n                        d[0] <=",
+     "if (1'b1) begin\n                        d[0] <="),
+    ("wrapper: output de-skew removed", "systolic_axi.v",
+     "assign y_row[j*ACC_W +: ACC_W] = q[N-2-j];",
+     "assign y_row[j*ACC_W +: ACC_W] = y_bottom[j*ACC_W +: ACC_W];"),
+    ("wrapper: first result row emitted one step early", "systolic_axi.v",
+     "if (adv && (cnt >= 2*N - 2))",
+     "if (adv && (cnt >= 2*N - 3))"),
+
+    # ---- AXI wrapper: stream flow control ----
+    ("wrapper: weight load takes one row too many", "systolic_axi.v",
+     "if (cnt == N - 1) begin",
+     "if (cnt == N) begin"),
+    ("wrapper: weights shift in without a valid beat", "systolic_axi.v",
+     ".w_en     ((state == S_LOAD) && s_axis_tvalid),",
+     ".w_en     (state == S_LOAD),"),
+    ("wrapper: array advances without an input beat", "systolic_axi.v",
+     "wire adv    = run_ok && (!need_in || s_axis_tvalid);",
+     "wire adv    = run_ok;"),
+    ("wrapper: array advances over an unsent result row", "systolic_axi.v",
+     "wire run_ok = (state == S_RUN) && more_adv && out_free;",
+     "wire run_ok = (state == S_RUN) && more_adv;"),
+    ("wrapper: input accepted after the last activation row", "systolic_axi.v",
+     "assign s_axis_tready = (state == S_LOAD) || (run_ok && need_in);",
+     "assign s_axis_tready = (state == S_LOAD) || run_ok;"),
+    ("wrapper: output slot freed a cycle late (correct data, lost cycles)",
+     "systolic_axi.v",
+     "wire out_free  = !out_pending || last_fire;",
+     "wire out_free  = !out_pending;"),
+    ("wrapper: output beats of a row sent in reverse order", "systolic_axi.v",
+     "assign m_axis_tdata  = y_row[beat*OUT_W +: OUT_W];",
+     "assign m_axis_tdata  = y_row[(B-1-beat)*OUT_W +: OUT_W];"),
+    ("wrapper: output TLAST on every row", "systolic_axi.v",
+     "assign m_axis_tlast  = out_pending && beat_last && !more_adv;",
+     "assign m_axis_tlast  = out_pending && beat_last;"),
+
+    # ---- AXI wrapper: AXI-Lite and control ----
+    ("wrapper: write address not held (taken from the bus)", "systolic_axi.v",
+     "wire [4:0]  wr_addr = aw_held ? aw_addr_q : s_axi_awaddr;",
+     "wire [4:0]  wr_addr = s_axi_awaddr;"),
+    ("wrapper: write data not held (taken from the bus)", "systolic_axi.v",
+     "wire [31:0] wr_data = w_held  ? w_data_q  : s_axi_wdata;",
+     "wire [31:0] wr_data = s_axi_wdata;"),
+    ("wrapper: write completes without waiting for data", "systolic_axi.v",
+     "wire        wr_commit = (aw_held || aw_fire) && (w_held || w_fire) && !bvalid_q;",
+     "wire        wr_commit = (aw_held || aw_fire) && !bvalid_q;"),
+    ("wrapper: byte strobes ignored", "systolic_axi.v",
+     "if (wr_strb[1]) m_rows[15: 8] <= wr_data[15: 8];",
+     "if (1'b1) m_rows[15: 8] <= wr_data[15: 8];"),
+    ("wrapper: M writable while busy", "systolic_axi.v",
+     "if (wr_commit && (wr_addr[4:2] == 3'd2) && !busy) begin",
+     "if (wr_commit && (wr_addr[4:2] == 3'd2)) begin"),
+    ("wrapper: START accepted while busy", "systolic_axi.v",
+     "wire start_ok = start && !busy && (m_rows != 32'd0);",
+     "wire start_ok = start && (m_rows != 32'd0);"),
+    ("wrapper: START accepted with M = 0", "systolic_axi.v",
+     "wire start_ok = start && !busy && (m_rows != 32'd0);",
+     "wire start_ok = start && !busy;"),
+    ("wrapper: DONE not cleared by START", "systolic_axi.v",
+     "                done_q       <= 1'b0;\n",
+     ""),
+    ("wrapper: misplaced input TLAST never flagged", "systolic_axi.v",
+     "tlast_err_q <= 1'b1;",
+     "tlast_err_q <= 1'b0;"),
+    ("wrapper: CYC_TOTAL counts while idle", "systolic_axi.v",
+     "if (busy) cyc_total <= cyc_total + 1;",
+     "cyc_total <= cyc_total + 1;"),
+    ("wrapper: CYC_OUT_WAIT misses output stalls", "systolic_axi.v",
+     "if (out_pending && !m_axis_tready)",
+     "if (1'b0)"),
+    ("wrapper: register read decode swapped", "systolic_axi.v",
+     "3'd3: rd_mux = cyc_total;",
+     "3'd3: rd_mux = cyc_adv;"),
 ]
 
 TBS = {
@@ -137,6 +219,14 @@ TBS = {
                   cpp="tb_mac_cell.cpp", prefix="Vmac_cell"),
     "array": dict(top="systolic_array", src=["systolic_array.v", "mac_cell.v"],
                   cpp="tb_systolic_array.cpp", prefix="Vsystolic_array"),
+    # The AXI wrapper testbench, in its board configuration (64-bit output).
+    # It also exercises mac_cell and systolic_array, so it can catch their
+    # mutants too.
+    "axi":   dict(top="systolic_axi",
+                  src=["systolic_axi.v", "systolic_array.v", "mac_cell.v"],
+                  cpp="tb_systolic_axi.cpp", prefix="Vsystolic_axi",
+                  extra=["--x-assign", "unique", "--x-initial", "unique",
+                         "-GOUT_W=64", "-CFLAGS", "-DOUT_W=64"]),
 }
 
 
@@ -145,7 +235,7 @@ def build_and_run(work: pathlib.Path, which: str, verbose: bool):
     spec = TBS[which]
     tb = work / "tb"
     mdir = f"obj_{which}"
-    cmd = (["verilator"] + VFLAGS +
+    cmd = (["verilator"] + VFLAGS + spec.get("extra", []) +
            [f"../rtl/{s}" for s in spec["src"]] +
            ["--exe", spec["cpp"], "--top-module", spec["top"],
             "--Mdir", mdir, "--prefix", spec["prefix"], "-o", "Vmut"])
@@ -165,7 +255,7 @@ def fresh_workdir(tmp: pathlib.Path) -> pathlib.Path:
         shutil.rmtree(work)
     (work / "tb").mkdir(parents=True)
     shutil.copytree(ROOT / "rtl", work / "rtl")
-    for f in ("tb_mac_cell.cpp", "tb_systolic_array.cpp"):
+    for f in ("tb_mac_cell.cpp", "tb_systolic_array.cpp", "tb_systolic_axi.cpp"):
         shutil.copy(ROOT / "tb" / f, work / "tb" / f)
     shutil.copytree(ROOT / "tb" / "vectors", work / "tb" / "vectors")
     return work

@@ -37,3 +37,8 @@ venv/
 # OS
 .DS_Store
 Thumbs.db
+
+# AXI wrapper testbench outputs
+obj_axi64/
+obj_axi256/
+tb/axi_cycles_*.csv

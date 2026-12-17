@@ -1,0 +1,125 @@
+$ make -C tb axi   (testbench output only; Verilator 5.032)
+=== tb_systolic_axi: AXI wrapper, 8x8 array, OUT_W=64 (B=4 beats/row) ===
+  zeros                  M=8     clean ok   in-gaps    ok
+  identity_weights       M=8     clean ok   out-stalls ok
+  identity_acts          M=8     clean ok   both       ok
+  one_hot_r0_c0          M=8     clean ok   in-gaps    ok
+  one_hot_r0_c7          M=8     clean ok   out-stalls ok
+  one_hot_r7_c0          M=8     clean ok   both       ok
+  one_hot_r7_c7          M=8     clean ok   in-gaps    ok
+  one_hot_r3_c5          M=8     clean ok   out-stalls ok
+  max_pos_x_max_pos      M=8     clean ok   both       ok
+  min_neg_x_min_neg      M=8     clean ok   in-gaps    ok
+  min_neg_x_max_pos      M=8     clean ok   out-stalls ok
+  max_pos_x_min_neg      M=8     clean ok   both       ok
+  checkerboard           M=8     clean ok   in-gaps    ok
+  sums_to_zero           M=8     clean ok   out-stalls ok
+  batch_M1               M=1     clean ok   both       ok
+  batch_M2               M=2     clean ok   in-gaps    ok
+  batch_M3               M=3     clean ok   out-stalls ok
+  batch_M7               M=7     clean ok   both       ok
+  batch_M9               M=9     clean ok   in-gaps    ok
+  batch_M16              M=16    clean ok   out-stalls ok
+  batch_M17              M=17    clean ok   both       ok
+  random_00              M=8     clean ok   in-gaps    ok
+  random_01              M=8     clean ok   out-stalls ok
+  random_02              M=8     clean ok   both       ok
+  random_03              M=8     clean ok   in-gaps    ok
+  random_04              M=8     clean ok   out-stalls ok
+  random_05              M=8     clean ok   both       ok
+  random_06              M=8     clean ok   in-gaps    ok
+  random_07              M=8     clean ok   out-stalls ok
+  random_08              M=8     clean ok   both       ok
+  random_09              M=8     clean ok   in-gaps    ok
+  random_10              M=8     clean ok   out-stalls ok
+  random_11              M=8     clean ok   both       ok
+  random_12              M=8     clean ok   in-gaps    ok
+  random_13              M=8     clean ok   out-stalls ok
+  random_14              M=8     clean ok   both       ok
+  random_15              M=8     clean ok   in-gaps    ok
+  random_16              M=8     clean ok   out-stalls ok
+  random_17              M=8     clean ok   both       ok
+  random_18              M=8     clean ok   in-gaps    ok
+  random_19              M=8     clean ok   out-stalls ok
+  random_20              M=8     clean ok   both       ok
+  random_21              M=8     clean ok   in-gaps    ok
+  random_22              M=8     clean ok   out-stalls ok
+  random_23              M=8     clean ok   both       ok
+  mnist_l1_k50_n0        M=16    clean ok   in-gaps    ok
+  mnist_l2_k0_n0         M=16    clean ok   out-stalls ok
+  long_M64               M=64    clean ok   both       ok
+  long_M255              M=255   clean ok   in-gaps    ok
+  long_M1024             M=1024  clean ok   out-stalls ok
+  long_M100_min_neg      M=100   clean ok   both       ok
+  --- control corner cases ---
+    START with M=0 ignored            ok
+    byte strobes on M                  ok
+    M and START written while busy     ok
+    misplaced input TLAST flagged      ok
+    second job queued behind the first ok
+-----------------------------------------------
+PASS: tb_systolic_axi OUT_W=64 -- 107 jobs, 94456 checks, 0 failures
+waveform: tb/waves_systolic_axi_w64.vcd (the MNIST layer-1 tile, clean run)
+cycle table: tb/axi_cycles_w64.csv
+=== tb_systolic_axi: AXI wrapper, 8x8 array, OUT_W=256 (B=1 beats/row) ===
+  zeros                  M=8     clean ok   in-gaps    ok
+  identity_weights       M=8     clean ok   out-stalls ok
+  identity_acts          M=8     clean ok   both       ok
+  one_hot_r0_c0          M=8     clean ok   in-gaps    ok
+  one_hot_r0_c7          M=8     clean ok   out-stalls ok
+  one_hot_r7_c0          M=8     clean ok   both       ok
+  one_hot_r7_c7          M=8     clean ok   in-gaps    ok
+  one_hot_r3_c5          M=8     clean ok   out-stalls ok
+  max_pos_x_max_pos      M=8     clean ok   both       ok
+  min_neg_x_min_neg      M=8     clean ok   in-gaps    ok
+  min_neg_x_max_pos      M=8     clean ok   out-stalls ok
+  max_pos_x_min_neg      M=8     clean ok   both       ok
+  checkerboard           M=8     clean ok   in-gaps    ok
+  sums_to_zero           M=8     clean ok   out-stalls ok
+  batch_M1               M=1     clean ok   both       ok
+  batch_M2               M=2     clean ok   in-gaps    ok
+  batch_M3               M=3     clean ok   out-stalls ok
+  batch_M7               M=7     clean ok   both       ok
+  batch_M9               M=9     clean ok   in-gaps    ok
+  batch_M16              M=16    clean ok   out-stalls ok
+  batch_M17              M=17    clean ok   both       ok
+  random_00              M=8     clean ok   in-gaps    ok
+  random_01              M=8     clean ok   out-stalls ok
+  random_02              M=8     clean ok   both       ok
+  random_03              M=8     clean ok   in-gaps    ok
+  random_04              M=8     clean ok   out-stalls ok
+  random_05              M=8     clean ok   both       ok
+  random_06              M=8     clean ok   in-gaps    ok
+  random_07              M=8     clean ok   out-stalls ok
+  random_08              M=8     clean ok   both       ok
+  random_09              M=8     clean ok   in-gaps    ok
+  random_10              M=8     clean ok   out-stalls ok
+  random_11              M=8     clean ok   both       ok
+  random_12              M=8     clean ok   in-gaps    ok
+  random_13              M=8     clean ok   out-stalls ok
+  random_14              M=8     clean ok   both       ok
+  random_15              M=8     clean ok   in-gaps    ok
+  random_16              M=8     clean ok   out-stalls ok
+  random_17              M=8     clean ok   both       ok
+  random_18              M=8     clean ok   in-gaps    ok
+  random_19              M=8     clean ok   out-stalls ok
+  random_20              M=8     clean ok   both       ok
+  random_21              M=8     clean ok   in-gaps    ok
+  random_22              M=8     clean ok   out-stalls ok
+  random_23              M=8     clean ok   both       ok
+  mnist_l1_k50_n0        M=16    clean ok   in-gaps    ok
+  mnist_l2_k0_n0         M=16    clean ok   out-stalls ok
+  long_M64               M=64    clean ok   both       ok
+  long_M255              M=255   clean ok   in-gaps    ok
+  long_M1024             M=1024  clean ok   out-stalls ok
+  long_M100_min_neg      M=100   clean ok   both       ok
+  --- control corner cases ---
+    START with M=0 ignored            ok
+    byte strobes on M                  ok
+    M and START written while busy     ok
+    misplaced input TLAST flagged      ok
+    second job queued behind the first ok
+-----------------------------------------------
+PASS: tb_systolic_axi OUT_W=256 -- 107 jobs, 57634 checks, 0 failures
+waveform: tb/waves_systolic_axi_w256.vcd (the MNIST layer-1 tile, clean run)
+cycle table: tb/axi_cycles_w256.csv
