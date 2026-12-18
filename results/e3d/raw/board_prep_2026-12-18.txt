@@ -1,0 +1,32 @@
+E3d board prep, 2026-12-18 (UTC). Worker over the LAN, SSH as xilinx (PuTTY plink/pscp, hostname 'pynq', host key pinned SHA256:TB0FfGjfMzgZUv/reJgTpeq/AM68sMCpGC5xm6Pit7o). Board address omitted.
+$ mkdir ~/jupyter_notebooks/e3d
+Fri Dec 18 10:30:56 PM UTC 2026
+created
+running notebook kernels: 1
+$ pscp accel.bit accel.hwh e3d_mlp.py e3d_mlp.ipynb e3d_data.npz golden_model.py quantize.py data.py -> ~/jupyter_notebooks/e3d/
+accel.bit                 | 3950 kB | 303.9 kB/s | ETA: 00:00:00 | 100%
+accel.hwh                 | 303 kB | 303.6 kB/s | ETA: 00:00:00 | 100%
+e3d_mlp.py                | 15 kB |  15.4 kB/s | ETA: 00:00:00 | 100%
+e3d_mlp.ipynb             | 3 kB |   3.3 kB/s | ETA: 00:00:00 | 100%
+e3d_data.npz              | 4397 kB | 4397.6 kB/s | ETA: 00:00:00 | 100%
+golden_model.py           | 15 kB |  16.0 kB/s | ETA: 00:00:00 | 100%
+quantize.py               | 21 kB |  21.0 kB/s | ETA: 00:00:00 | 100%
+data.py                   | 3 kB |   3.8 kB/s | ETA: 00:00:00 | 100%
+== repo md5 (PC)
+7e2e11575b09222c4e2f5d33dcd53d17 *overlays/e3b/accel.bit
+9ac63b7ca19845916f097455d29acf89 *overlays/e3b/accel.hwh
+43a7ee11972c5456696ba0f7a92c247e *sw/e3d_mlp.py
+4681b3d0fc0d57b7c03efd2f46869046 *sw/e3d_mlp.ipynb
+2bbb734660527b2113c1609fde20363b *sw/e3d_data.npz
+9b824e84e5148e2bd74aaade7d6c7caf *python/golden_model.py
+32216f98e15b349e1c395a4220357cd0 *python/quantize.py
+e1755fe8e05a31b73e53f0d5081c7105 *python/data.py
+== board md5
+7e2e11575b09222c4e2f5d33dcd53d17  accel.bit
+9ac63b7ca19845916f097455d29acf89  accel.hwh
+43a7ee11972c5456696ba0f7a92c247e  e3d_mlp.py
+4681b3d0fc0d57b7c03efd2f46869046  e3d_mlp.ipynb
+2bbb734660527b2113c1609fde20363b  e3d_data.npz
+9b824e84e5148e2bd74aaade7d6c7caf  golden_model.py
+32216f98e15b349e1c395a4220357cd0  quantize.py
+e1755fe8e05a31b73e53f0d5081c7105  data.py

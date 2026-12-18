@@ -1,0 +1,30 @@
+E3d prediction, written 2026-12-18 before the first board run of sw/e3d_mlp.py.
+
+Setup: E3b overlay (unchanged), N=8, B=4 output beats per int32 row, FCLK0 100 MHz.
+The ARM tiles both layers into 8x8 weight jobs: layer 1 = 98 k-tiles x 8 n-tiles
+= 784 jobs; layer 2 = 8 k-tiles x 2 n-tiles (10 outputs padded to 16) = 16 jobs.
+800 jobs per batch, whatever the batch size M.
+
+1. Data: bit-exact on every intermediate tensor (xq, acc1 before ReLU, a1q,
+   acc2, integer scores) and therefore the same prediction as the golden model
+   on every image. Reason: every tile was bit-exact in E3c (116/116, M up to
+   1024); cross-tile sums are exact int64 adds on the ARM; requantize/ReLU are
+   integer NumPy on the ARM, re-implemented in the driver and checked against
+   quantize.apply_multiplier's convention.
+   Least sure: the driver's own vectorized requantize on the one class whose
+   shift is negative (m2_shift = -1 for class 5) -- that path is checked
+   separately by comparing to the golden tensors.
+2. Golden on the board == golden on the PC (same IEEE float32 /255 input,
+   same float64 s_x; rint and clip are exact). If they differ, the input
+   quantization is platform-dependent and that is a finding.
+3. Counters: every job CYC_TOTAL = 3N-1+4M = 23+4M, IN_WAIT = OUT_WAIT = 0
+   (as in E3c). Fabric cycles per batch = 800 x (23+4M):
+     M=1:    800 x 27   =    21,600 cycles (0.216 ms)
+     M=16:   800 x 87   =    69,600 cycles (0.696 ms)
+     M=100:  800 x 423  =   338,400 cycles (3.384 ms)
+     M=1000: 800 x 4023 = 3,218,400 cycles (32.18 ms)
+4. Wall time (hint only, not a paper number): E3c measured ~110 us of Python
+   per job, so ~800 x 0.11-0.2 ms = 90-160 ms per batch plus the tile copies.
+   Per image: ~100-160 ms at M=1, ~1-1.6 ms at M=100, and at M=1000 the copies
+   and the 32 ms of fabric time start to matter (~0.15-0.3 ms per image).
+   The ARM's per-job overhead, not the fabric, dominates at every M here.

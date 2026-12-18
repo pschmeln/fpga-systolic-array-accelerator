@@ -1,0 +1,40 @@
+E3d board run, sw/e3d_mlp.py. Command (over SSH as xilinx; password elided):
+$ echo <pw> | sudo -S -p '' bash -c 'source /etc/profile.d/pynq_venv.sh; source /etc/profile.d/xrt_setup.sh; cd ~xilinx/jupyter_notebooks/e3d; python3 e3d_mlp.py; echo EXIT $?'
+$ md5sum (before run)
+7e2e11575b09222c4e2f5d33dcd53d17  accel.bit
+9ac63b7ca19845916f097455d29acf89  accel.hwh
+43a7ee11972c5456696ba0f7a92c247e  e3d_mlp.py
+2bbb734660527b2113c1609fde20363b  e3d_data.npz
+9b824e84e5148e2bd74aaade7d6c7caf  golden_model.py
+32216f98e15b349e1c395a4220357cd0  quantize.py
+e1755fe8e05a31b73e53f0d5081c7105  data.py
+pynq 3.1.1   numpy 1.21.5   start 2026-12-18 22:31:42 UTC
+FCLK0 = 100.000 MHz   INFO = 0x08200808
+CSV run,batches,images,M,jobs,jobs_clean,in_wait_sum,out_wait_sum,fabric_cycles,predicted_cycles,wall_s,wall_ms_per_image,img_bit_exact,top1_agree,result
+CSV first100_M100,1,100,100,800,800,0,0,338400,338400,2.584,25.84,100/100,100/100,PASS
+  first100_M100: hw top-1 vs labels 99/100 (informational; accuracy is E4)
+CSV first100_M16,7,100,16,5600,5600,0,0,448800,448800,15.178,151.78,100/100,100/100,PASS
+CSV first8_M1,8,8,1,6400,6400,0,0,172800,172800,16.442,2055.19,8/8,8/8,PASS
+CSV edge_M15,1,15,15,800,800,0,0,66400,66400,2.169,144.63,15/15,15/15,PASS
+  edge min_margin_2     src  8094 label  2 golden 8 hw 8 scores_hw [-3949, 6784, 10496, -683, -5964, -548, -12920, -2370, 10498, -2781] bit-exact True
+  edge min_margin_15    src  1790 label  2 golden 7 hw 7 scores_hw [-9752, -3370, 8498, 7740, -1510, -6346, -11718, 8513, 5540, 1061] bit-exact True
+  edge min_margin_17    src  4359 label  5 golden 3 hw 3 scores_hw [-601, -3825, 2127, 9401, -11384, 9384, -6172, 1228, -133, 259] bit-exact True
+  edge quant_flip       src   274 label  9 golden 9 hw 9 scores_hw [-7881, -3384, -3626, 14110, -5496, -2771, -15565, 5290, 5221, 14142] bit-exact True
+  edge quant_flip       src  1671 label  7 golden 3 hw 3 scores_hw [-611, -3727, -2484, 14825, -10152, -3042, -17431, 13922, 1655, 5803] bit-exact True
+  edge quant_flip       src  1748 label  0 golden 7 hw 7 scores_hw [14140, -11192, 2781, -10438, -2253, 2594, 7557, 14188, -11100, -8594] bit-exact True
+  edge misclassified    src     8 label  5 golden 6 hw 6 scores_hw [-6131, -3509, -1656, -11673, -738, 11353, 11848, -2887, 2389, 2410] bit-exact True
+  edge misclassified    src   247 label  4 golden 2 hw 2 scores_hw [-2962, -1186, 15623, -5668, 4110, -2398, 9224, -3013, 2157, -17316] bit-exact True
+  edge max_acc1         src  7848 label  2 golden 2 hw 2 scores_hw [-5466, 845, 16601, 3690, 8935, -8456, -5974, -6123, -10479, 7431] bit-exact True
+  edge min_acc2         src  5879 label  2 golden 2 hw 2 scores_hw [-14926, 5424, 30838, 14244, -2769, -3771, 7418, -6042, 5779, -34351] bit-exact True
+  edge max_scores       src   923 label  3 golden 3 hw 3 scores_hw [-20212, -4009, 9160, 44833, -13240, 7028, -32035, 4933, 2977, 1224] bit-exact True
+  edge blank            src    -1 label -1 golden 5 hw 5 scores_hw [-534, -466, 1521, -370, -1163, 3351, 1396, 148, -1006, -2937] bit-exact True
+  edge saturated        src    -1 label -1 golden 9 hw 9 scores_hw [1900, -6895, -10540, -5550, 5763, 3872, -2037, -2384, 6598, 8395] bit-exact True
+  edge checkerboard     src    -1 label -1 golden 8 hw 8 scores_hw [585, -3865, -4609, -3090, 2718, 1276, -629, -2009, 5707, 3389] bit-exact True
+  edge noise            src    -1 label -1 golden 8 hw 8 scores_hw [2252, -3138, -3150, -1340, 1682, -1374, -1091, -2755, 5313, 3518] bit-exact True
+CSV smoke_M1000,1,1000,1000,800,800,0,0,3218400,3218400,6.340,6.34,1000/1000,1000/1000,PASS
+  smoke_M1000: hw top-1 vs labels 981/1000 (informational; accuracy is E4)
+CSV first100_M100_nocheck,1,100,100,800,800,0,0,338400,338400,1.548,15.48,100/100,100/100,PASS
+CSV first8_M1_nocheck,8,8,1,6400,6400,0,0,172800,172800,10.859,1357.43,8/8,8/8,PASS
+runs 7, failed 0
+RESULT: PASS
+EXIT 0
