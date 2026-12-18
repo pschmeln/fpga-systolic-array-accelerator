@@ -37,5 +37,10 @@ Open Implemented Design → Device shows the 4 LED pins in bank 34.
   invalid argument`); the identical rerun passed. An intermittent problem in the tool
   on this PC, not in the design.
 
+- LED pins (R14, P14, N16, M14, LVCMOS33) come from three community sources
+  that agree (a PYNQ-Z2 pinout wiki, the Xilinx XUP lab 5 constraints, an MIT
+  course base.xdc); TUL's official master XDC was not opened directly. The LED
+  walk order in the board check confirms or refutes them.
+
 **Board result: pending** (Peter, `agents/YOUR_TASKS.md` B2). Until then this
 shows only that 2025.1 can build the overlay, not that PYNQ 3.1 accepts it.
