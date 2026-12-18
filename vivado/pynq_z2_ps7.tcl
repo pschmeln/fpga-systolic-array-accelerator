@@ -16,31 +16,26 @@
 #   Vivado's 33.333 MHz default: Vivado planned IO PLL 1600 MHz with divisors
 #   4 x 4, and on the board that became 1000 / 16 = 62.5 MHz.
 #
-# SOURCE OF THE VALUES
-#   The PS7 parameters of the board's own base overlay, read from
+# SOURCE OF THE VALUES (Dec 18 decision: match the board's PS7 in full)
+#   The whole PS7 configuration of the board's own base overlay: every PCW_*
+#   parameter of processing_system7 in
 #   /usr/local/share/pynq-venv/lib/python3.10/site-packages/pynq/overlays/base/base.hwh
-#   on the PYNQ-Z2 image v3.1.1 (file MD5 098a519f0ab6dfa850fb4e57a481acc7,
-#   copied 2026-12-18). No PYNQ-Z2 Vivado board files are installed on this PC,
-#   so the board preset could not be used; base.hwh is what the board actually
-#   boots with. Only the clock-defining user parameters are set here; the PLL
-#   feedback dividers and FCLK divisors are derived by Vivado and then checked.
+#   on the PYNQ-Z2 image v3.1.1 (MD5 098a519f0ab6dfa850fb4e57a481acc7), i.e.
+#   peripherals, MIO, PLLs, clock sources and divisors, DDR. It is turned into
+#   vivado/pynq_z2_ps7_base.tcl by scripts/hwh_ps7_to_tcl.py. Only the PS <-> PL
+#   interface (which AXI ports, PL interrupts, extra resets) is left to each
+#   overlay. This is what PYNQ's own overlays do: their PS7 is the base one.
 #
-#   base.hwh value                       used here
-#   PCW_CRYSTAL_PERIPHERAL_FREQMHZ 50    set
-#   PCW_APU_PERIPHERAL_FREQMHZ     650   set  (ARM PLL FBDIV 26)
-#   PCW_UIPARAM_DDR_FREQ_MHZ       525   set  (DDR PLL FBDIV 21)
-#   PCW_FPGA0_PERIPHERAL_FREQMHZ   100   set
-#   PCW_IOPLL_CTRL_FBDIV           20    checked (derived)
-#   PCW_FCLK0_PERIPHERAL_DIVISOR0/1 5/2  checked as a product (derived)
-#
-# KNOWN GAP (2026-12-18): these four settings are NOT enough. With no PS
-#   peripherals enabled, Vivado picks IO PLL = 50 x 32 = 1600 MHz and FCLK0
-#   divisors 4 x 4, so pynq_z2_check_hwh fails (correctly). base.hwh gets
-#   FBDIV 20 because it enables ENET0 (125 MHz), UART0, SD0, QSPI, USB0, I2C0/1.
-#   Fix pending a decision: either enable the same peripherals as base.hwh, or
-#   set PCW_OVERRIDE_BASIC_CLOCK 1 with IO PLL FBDIV 20 and divisors 5 / 2.
+# WHY NOT JUST THE CLOCK INPUTS (tried first, Dec 18; insufficient)
+#   Setting crystal 50 / APU 650 / DDR 525 / FCLK0 100 alone left no PS
+#   peripherals enabled, so Vivado was free to pick IO PLL = 50 x 32 = 1600 MHz
+#   with FCLK0 divisors 4 x 4 -> 62.5 MHz on the board. base.hwh reaches IO PLL
+#   FBDIV 20 (1000 MHz) because its enabled peripherals (ENET0 125 MHz, UART0,
+#   SD0, QSPI, USB0, I2C0/1) constrain the choice. pynq_z2_check_hwh caught it.
 #   Evidence: results/b2/raw/rebuild_attempts_2026-12-18.txt
 # =============================================================================
+
+source [file join [file dirname [info script]] pynq_z2_ps7_base.tcl]
 
 namespace eval pynq_z2 {
     # What the PYNQ-Z2 boot loader leaves in the PS (from base.hwh, see above).
@@ -50,15 +45,23 @@ namespace eval pynq_z2 {
     variable ddrpll_fbdiv 21
 }
 
-# Apply the PYNQ-Z2 PS clock settings to a processing_system7 cell.
-# fclk0_mhz: requested PL clock 0 (default 100).
+# Apply the PYNQ-Z2 base-overlay PS7 configuration to a processing_system7
+# cell, then the requested FCLK0. Errors if any copied parameter did not take
+# (so a read-only or rejected parameter can't slip through silently).
+# fclk0_mhz: requested PL clock 0 (default 100, same as base).
 proc pynq_z2_ps7_config {ps {fclk0_mhz 100}} {
-    set_property -dict [list \
-        CONFIG.PCW_CRYSTAL_PERIPHERAL_FREQMHZ {50} \
-        CONFIG.PCW_APU_PERIPHERAL_FREQMHZ     {650} \
-        CONFIG.PCW_UIPARAM_DDR_FREQ_MHZ       {525} \
-        CONFIG.PCW_FPGA0_PERIPHERAL_FREQMHZ   $fclk0_mhz \
-    ] $ps
+    set_property -dict $pynq_z2::base_ps7_config $ps
+    set_property CONFIG.PCW_FPGA0_PERIPHERAL_FREQMHZ $fclk0_mhz $ps
+    set bad {}
+    dict for {k v} $pynq_z2::base_ps7_config {
+        # FCLK0's own derived values change if a non-base FCLK0 is requested.
+        if {$fclk0_mhz != 100 && [regexp {FPGA0|FCLK0|CLK0_FREQ} $k]} { continue }
+        if {[get_property $k $ps] ne $v} { lappend bad "$k=[get_property $k $ps] (base $v)" }
+    }
+    if {[llength $bad]} {
+        error "pynq_z2_ps7_config: [llength $bad] parameter(s) differ from base.hwh: [join $bad {; }]"
+    }
+    puts "pynq_z2_ps7_config: [dict size $pynq_z2::base_ps7_config] PS7 parameters match base.hwh (md5 $pynq_z2::base_hwh_md5)"
 }
 
 # Read every PCW_* parameter of the ps7 module in a .hwh into a dict.

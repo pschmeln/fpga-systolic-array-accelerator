@@ -15,9 +15,10 @@
 #       -> AXI interconnect -> axi_gpio (4 bits, all outputs) -> led[3:0]
 #   Part xc7z020clg400-1 (no board files needed). PYNQ keeps the PS as it
 #   booted and copies only the FCLK divisors from the .hwh, so the PS7 must be
-#   configured for the board's real 50 MHz crystal; vivado/pynq_z2_ps7.tcl does
-#   that and, after the build, fails it unless the .hwh gives FCLK0 = 100 MHz
-#   on the board. (Dec 18: the first build omitted this and ran at 62.5 MHz.)
+#   configured exactly as the board booted; vivado/pynq_z2_ps7.tcl copies the
+#   whole PS7 config of the board's base.hwh and, after the build, fails it
+#   unless the .hwh gives FCLK0 = 100 MHz on the board. (Dec 18: the first
+#   build left the PS at Vivado defaults and ran at 62.5 MHz.)
 #
 # HOW TO RUN -- either way works
 #   A) Vivado GUI: Tools -> Run Tcl Script... -> vivado/b2_gpio_overlay.tcl
@@ -33,8 +34,12 @@
 # =============================================================================
 set repo [file normalize [file join [file dirname [info script]] ..]]
 set out  C:/fpga/b2
-foreach a $argv {
+# Accept "out=<dir>" and also "out <dir>": vivado.bat (cmd.exe) splits
+# arguments at '=', so out=C:/vb/b2 arrives as two words.
+for {set i 0} {$i < [llength $argv]} {incr i} {
+    set a [lindex $argv $i]
     if {[regexp {^out=(.+)$} $a -> v]} { set out [file normalize $v] }
+    if {$a eq "out" && $i + 1 < [llength $argv]} { set out [file normalize [lindex $argv [incr i]]] }
 }
 source [file join $repo vivado pynq_z2_ps7.tcl]
 set bd   gpio_test
@@ -48,7 +53,7 @@ set ps [create_bd_cell -type ip -vlnv xilinx.com:ip:processing_system7 ps7]
 set_property CONFIG.PCW_USE_M_AXI_GP0 {1} $ps
 apply_bd_automation -rule xilinx.com:bd_rule:processing_system7 \
     -config {make_external "FIXED_IO, DDR" apply_board_preset "0" Master "Disable" Slave "Disable"} $ps
-pynq_z2_ps7_config $ps 100   ;# 50 MHz crystal, ARM 650, DDR 525, FCLK0 100
+pynq_z2_ps7_config $ps 100   ;# the board's base.hwh PS7 config in full, FCLK0 100
 
 # --- AXI GPIO -> LEDs -------------------------------------------------------
 set gpio [create_bd_cell -type ip -vlnv xilinx.com:ip:axi_gpio leds_gpio]

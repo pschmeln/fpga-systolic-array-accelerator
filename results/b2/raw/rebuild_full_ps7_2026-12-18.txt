@@ -1,0 +1,41 @@
+B2 rebuild #3 (full base.hwh PS7 config), 2026-12-18 (PC clock). Vivado 2025.1, vivado/b2_gpio_overlay.tcl + pynq_z2_ps7.tcl + pynq_z2_ps7_base.tcl
+Command: vivado -mode batch -source vivado/b2_gpio_overlay.tcl -tclargs out=C:/vb/b2
+  vivado.bat split 'out=C:/vb/b2' at '=', so the project was built in the default C:/fpga/b2 (same path as the two failed runs).
+  The script now also accepts 'out <dir>'. The short-path build was therefore not needed and not used.
+
+== Environment check before the run (read-only)
+Longest generated path in the failed C:/fpga/b2 tree: 134 chars (Windows limit 260) -> path length ruled out.
+Vivado processes running: none. One java.exe = Xilinx installer client (C:\Xilinx\xic, 'com.xilinx.xic.XIC -c -t'), not Vivado; not ours, left alone.
+ps7 IP template files named in the errors exist and are readable (xdc.xit 802 B, svcosim_sim_wrapper.xit 23380 B, processing_system7.ttcl 155270 B, all dated 2025-05-22).
+Antivirus: Windows Defender AMRunningMode = Not running (real-time off). McAfee registered as the active AV (SecurityCenter2 productState 266240). Exclusions not readable without admin; nothing changed.
+
+== Build result
+ERROR lines: 0
+CRITICAL WARNING lines: 0
+pynq_z2_ps7_config: 833 PS7 parameters match base.hwh (md5 098a519f0ab6dfa850fb4e57a481acc7)
+Parsing XDC File [C:/fpga/ai-accelerator/vivado/b2_pynq_z2_leds.xdc]
+Finished Parsing XDC File [C:/fpga/ai-accelerator/vivado/b2_pynq_z2_leds.xdc]
+pynq_z2_check_hwh: C:/fpga/b2/b2_gpio.gen/sources_1/bd/gpio_test/hw_handoff/gpio_test.hwh
+FCLK0 divisors 5 x 2; board IO PLL 50 x 20 = 1000 MHz -> 1000 / (5 x 2) = 100.000 MHz
+PASS PS crystal (MHz)       got 50         want 50
+PASS IO PLL FBDIV           got 20         want 20
+PASS ARM PLL FBDIV          got 26         want 26
+PASS DDR PLL FBDIV          got 21         want 21
+PASS FCLK0 source           got IO PLL     want IO PLL
+PASS FCLK0 on board (MHz)   got 100.000    want 100
+RESULT: PASS
+B2 build done: C:/fpga/ai-accelerator/overlays/b2_gpio
+
+base.hwh vs new gpio_test.hwh: PS7 PCW_* parameters 876 vs 876
+differences: 11
+  PL-interface PCW_IRQ_F2P_INTR: base=1 new=0
+  PL-interface PCW_M_AXI_GP1_FREQMHZ: base=100 new=10
+  PL-interface PCW_NUM_F2P_INTR_INPUTS: base=16 new=1
+  PL-interface PCW_S_AXI_GP0_FREQMHZ: base=100 new=10
+  PL-interface PCW_S_AXI_HP0_FREQMHZ: base=142 new=10
+  PL-interface PCW_S_AXI_HP2_FREQMHZ: base=100 new=10
+  PL-interface PCW_USE_FABRIC_INTERRUPT: base=1 new=0
+  PL-interface PCW_USE_M_AXI_GP1: base=1 new=0
+  PL-interface PCW_USE_S_AXI_GP0: base=1 new=0
+  PL-interface PCW_USE_S_AXI_HP0: base=1 new=0
+  PL-interface PCW_USE_S_AXI_HP2: base=1 new=0

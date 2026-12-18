@@ -106,3 +106,66 @@ The overlay in `overlays/b2_gpio/` and the reports in this folder are still the
   50 x 32 = 1600 MHz and divisors 4 x 4, which is again 62.5 MHz on the board.
   The check caught it. base.hwh reaches FBDIV 20 because it enables Ethernet
   (125 MHz), UART, SD, QSPI, USB and I2C.
+
+## Rebuild with the board's full PS7 configuration, 2026-12-18: RESULT PASS (4/4)
+
+Decision (Dec 18): match the board's PS7 configuration from `base.hwh` in
+full (peripherals, MIO, PLLs, clock sources, DDR), not hand-set dividers.
+PYNQ never reprograms the PLLs, so the only safe overlay is one whose PS view
+matches what the board booted with; PYNQ's own overlays do the same.
+
+**Why the 50 MHz-crystal-only fix was insufficient.** Setting crystal 50,
+APU 650, DDR 525 and FCLK0 100 left every PS peripheral disabled. With nothing
+else constraining it, Vivado chose IO PLL = 50 x 32 = 1600 MHz and FCLK0
+divisors 4 x 4. The board's IO PLL is 1000 MHz (FBDIV 20), so that .hwh would
+again have given 1000 / 16 = 62.5 MHz. base.hwh lands on FBDIV 20 because its
+enabled peripherals (Ethernet at 125 MHz, UART, SD, QSPI, USB, I2C) must all
+divide evenly from the IO PLL. `pynq_z2_check_hwh` caught this before any
+file was copied (`raw/rebuild_attempts_2026-12-18.txt`).
+
+What changed:
+- `scripts/hwh_ps7_to_tcl.py base.hwh vivado/pynq_z2_ps7_base.tcl` copies all
+  876 PCW_* parameters of the base PS7 except 43 PS-to-PL interface ones
+  (which AXI ports, PL interrupts, extra resets, and the read-only
+  `*_AXI_*_FREQMHZ`) into a Tcl dict: 833 parameters.
+- `pynq_z2_ps7_config` applies that dict and errors if any of the 833 did not
+  take. Log: "833 PS7 parameters match base.hwh (md5 098a519f...)".
+- `pynq_z2_check_hwh` stays as the gate (PASS, `hwh_clock_check.txt`).
+- New .hwh vs base.hwh: all PS-internal parameters equal; the 11 differences
+  are PL-interface only (`raw/rebuild_full_ps7_2026-12-18.txt`).
+- FCLK1-3 are now enabled at the base values (142.857 / 200 / 100 MHz), so
+  loading this overlay leaves them as the base overlay sets them; they are
+  unconnected in this design.
+
+Build: 0 errors, 0 critical warnings. PL unchanged: 426 LUTs, 551 FFs,
+WNS +3.16 ns (same as Dec 17). Overlay MD5: bit d8514dcc..., hwh 5eedbe9f...
+
+**The Common 17-232 IP-generation error did not recur.** Diagnosis before
+the run (read-only): longest generated path 134 characters (limit 260, ruled
+out); no Vivado processes running; the template files named in the errors
+exist and are readable; Windows Defender real-time is off and McAfee is the
+registered active antivirus (exclusions not readable without admin; nothing
+changed). The run meant to use a short path (`C:/vb/b2`) actually built in
+`C:/fpga/b2` because vivado.bat splits `out=...` at `=` (the script now also
+accepts `out <dir>`), so this run tested the same path as the failures and
+passed. Like the Dec 17 `proc_sys_reset` error, it looks intermittent and
+environmental (on-access scanning is the main suspect, unproven). If it comes
+back: rerun once; if it repeats, ask Peter to add `C:\fpga` and
+`C:\Xilinx` exclusions in McAfee.
+
+Board run (`raw/board_prep_rebuild_2026-12-18.txt`,
+`raw/b2_run_rebuild_2026-12-18.txt`): MD5s match the repo; old folder renamed
+`b2_superseded_62p5mhz` on the board.
+
+| Check | Result |
+| --- | --- |
+| Overlay loads | PASS |
+| AXI GPIO at 0x41200000 | PASS |
+| FCLK0 = 100 MHz (`Clocks.fclk0_mhz`) | PASS: 100.000 MHz |
+| 16/16 LED patterns write/read back | PASS |
+| FPGA0_CLK_CTRL register | 0x00200500: IO PLL, divisors 5 x 2; IO PLL FBDIV 20 -> 1000 / 10 = 100 MHz |
+| LED walk | not re-observed; Peter's Dec 18 observation applies (LED logic, pins and XDC unchanged; only the PS7 configuration changed) |
+
+**Verdict: B2 built.** Vivado 2025.1 overlays load and run on PYNQ 3.1.1 with
+FCLK0 = 100 MHz, provided the PS7 is the board's base configuration. FCLK0 is
+derived from the registers plus the 50 MHz crystal, not counted in the PL.

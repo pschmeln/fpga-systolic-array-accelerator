@@ -1,0 +1,32 @@
+B2 board run after the full-PS7 rebuild, 2026-12-18 (board clock UTC). Done by the Worker over the LAN (SSH as xilinx, host key pinned as in board_prep_2026-12-18.txt).
+No notebook kernels were running (ps aux). The old b2 folder (62.5 MHz build) was renamed to b2_superseded_62p5mhz, not deleted.
+
+$ mv ~/jupyter_notebooks/b2 ~/jupyter_notebooks/b2_superseded_62p5mhz && mkdir ~/jupyter_notebooks/b2
+Fri Dec 18 09:10:35 PM UTC 2026
+b1_check.ipynb
+b2
+b2_superseded_62p5mhz
+base
+common
+getting_started
+loaded.xclbin
+logictools
+pynq_peripherals
+Untitled1.ipynb
+Untitled.ipynb
+Welcome to Pynq.ipynb
+$ pscp gpio_test.bit gpio_test.hwh b2_gpio_test.py b2_clock_regs.py -> ~/jupyter_notebooks/b2/
+gpio_test.bit             | 3950 kB | 303.9 kB/s | ETA: 00:00:00 | 100%
+gpio_test.hwh             | 146 kB | 146.8 kB/s | ETA: 00:00:00 | 100%
+b2_gpio_test.py           | 2 kB |   2.1 kB/s | ETA: 00:00:00 | 100%
+b2_clock_regs.py          | 1 kB |   1.3 kB/s | ETA: 00:00:00 | 100%
+== board md5
+d8514dccb8ea78c8f19dd3eafefc61e6  gpio_test.bit
+5eedbe9f6aba93988e932066df31316e  gpio_test.hwh
+3d9179e30ba2c3b5afd367fd4ab3c761  b2_gpio_test.py
+ee9f47b532819861153c1cc01f383a67  b2_clock_regs.py
+== repo md5
+d8514dccb8ea78c8f19dd3eafefc61e6 *overlays/b2_gpio/gpio_test.bit
+5eedbe9f6aba93988e932066df31316e *overlays/b2_gpio/gpio_test.hwh
+3d9179e30ba2c3b5afd367fd4ab3c761 *sw/b2_gpio_test.py
+ee9f47b532819861153c1cc01f383a67 *sw/b2_clock_regs.py
