@@ -1,0 +1,16 @@
+E3b prediction, written 2026-12-18 BEFORE the first build (Worker).
+
+Design: ps7 (base.hwh PS7, FCLK0 100 MHz, GP0 master, HP0 64-bit slave)
+        axi_dma simple mode, 26-bit length, all widths 64, burst 16, no interrupts
+        systolic_axi (N=8, OUT_W=64) as a module reference
+DSP48E1  : 64 exactly (the array; the DMA and interconnects use none)
+BRAM     : 0-4 tiles (DMA data FIFOs; may come out as LUTRAM)
+LUT      : 3,500-4,500 (wrapper ~500, DMA ~1,800, GP0 + HP0 interconnects ~1,500)
+FF       : 5,000-7,000 (wrapper+array ~2,100: 704 array, 224 input skew, 896 de-skew,
+           ~300 counters/AXI-Lite; DMA ~2,500; interconnects ~1,500)
+Timing   : meets 100 MHz, WNS between +2 and +4 ns. Critical path most likely in the
+           wrapper: the 32-bit compare cnt < M+2N-2 -> adv -> enable fanout to the
+           64 DSPs and ~1,100 skew/de-skew FFs. WHS > 0.
+Addresses: axi_dma at 0x40400000 (64K), systolic_axi at 0x43C00000 (Vivado default for
+           a custom AXI-Lite slave on GP0; range rounded up to 4K or 64K).
+Gate     : pynq_z2_check_hwh PASS (FCLK0 = 100.000 MHz on the board).

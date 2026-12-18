@@ -27,6 +27,15 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+# Use the repo's Python venv (numpy etc.) without the caller having to
+# activate it. An already-active venv is left alone. A missing .venv is not an
+# error here: the first python3 call fails loudly if a package is missing.
+if [ -z "${VIRTUAL_ENV:-}" ] && [ -f .venv/bin/activate ]; then
+    # shellcheck disable=SC1091
+    source .venv/bin/activate
+fi
+echo "python3: $(command -v python3)"
+
 RETRAIN=0
 EPOCHS=30
 for arg in "$@"; do
