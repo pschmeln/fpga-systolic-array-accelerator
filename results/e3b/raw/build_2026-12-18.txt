@@ -1,0 +1,2032 @@
+#-----------------------------------------------------------
+# Vivado v2025.1 (64-bit)
+# SW Build 6140274 on Thu May 22 00:12:29 MDT 2025
+# IP Build 6138677 on Thu May 22 03:10:11 MDT 2025
+# SharedData Build 6139179 on Tue May 20 17:58:58 MDT 2025
+# Start of session at: Fri Dec 18 16:36:36 2026
+# Process ID         : 47972
+# Current directory  : C:/fpga/ai-accelerator
+# Command line       : vivado.exe -mode batch -nojournal -log C:/fpga/e3b_build.log -source vivado/e3b_overlay.tcl -tclargs out C:/fpga/e3b
+# Log file           : C:/fpga/e3b_build.log
+# Journal file       : 
+# Running On         : PeterLaptop
+# Platform           : Windows Server 2016 or Windows 10
+# Operating System   : 26300
+# Processor Detail   : Intel(R) Core(TM) i9-14900HX
+# CPU Frequency      : 2419 MHz
+# CPU Physical cores : 24
+# CPU Logical cores  : 32
+# Host memory        : 34053 MB
+# Swap memory        : 9711 MB
+# Total Virtual      : 43764 MB
+# Available Virtual  : 8779 MB
+#-----------------------------------------------------------
+source vivado/e3b_overlay.tcl
+# set repo [file normalize [file join [file dirname [info script]] ..]]
+# set out  C:/fpga/e3b
+# for {set i 0} {$i < [llength $argv]} {incr i} {
+#     set a [lindex $argv $i]
+#     if {[regexp {^out=(.+)$} $a -> v]} { set out [file normalize $v] }
+#     if {$a eq "out" && $i + 1 < [llength $argv]} { set out [file normalize [lindex $argv [incr i]]] }
+# }
+# source [file join $repo vivado pynq_z2_ps7.tcl]
+## source [file join [file dirname [info script]] pynq_z2_ps7_base.tcl]
+### namespace eval pynq_z2 {
+###     variable base_hwh_md5 098a519f0ab6dfa850fb4e57a481acc7
+###     variable base_ps7_config [dict create \
+###         CONFIG.PCW_ACT_APU_PERIPHERAL_FREQMHZ {650.000000} \
+###         CONFIG.PCW_ACT_CAN0_PERIPHERAL_FREQMHZ {23.8095} \
+###         CONFIG.PCW_ACT_CAN1_PERIPHERAL_FREQMHZ {23.8095} \
+###         CONFIG.PCW_ACT_CAN_PERIPHERAL_FREQMHZ {10.000000} \
+###         CONFIG.PCW_ACT_DCI_PERIPHERAL_FREQMHZ {10.096154} \
+###         CONFIG.PCW_ACT_ENET0_PERIPHERAL_FREQMHZ {125.000000} \
+###         CONFIG.PCW_ACT_ENET1_PERIPHERAL_FREQMHZ {10.000000} \
+###         CONFIG.PCW_ACT_FPGA0_PERIPHERAL_FREQMHZ {100.000000} \
+###         CONFIG.PCW_ACT_FPGA1_PERIPHERAL_FREQMHZ {142.857132} \
+###         CONFIG.PCW_ACT_FPGA2_PERIPHERAL_FREQMHZ {200.000000} \
+###         CONFIG.PCW_ACT_FPGA3_PERIPHERAL_FREQMHZ {100.000000} \
+###         CONFIG.PCW_ACT_I2C_PERIPHERAL_FREQMHZ {50} \
+###         CONFIG.PCW_ACT_PCAP_PERIPHERAL_FREQMHZ {200.000000} \
+###         CONFIG.PCW_ACT_QSPI_PERIPHERAL_FREQMHZ {200.000000} \
+###         CONFIG.PCW_ACT_SDIO_PERIPHERAL_FREQMHZ {50.000000} \
+###         CONFIG.PCW_ACT_SMC_PERIPHERAL_FREQMHZ {10.000000} \
+###         CONFIG.PCW_ACT_SPI_PERIPHERAL_FREQMHZ {10.000000} \
+###         CONFIG.PCW_ACT_TPIU_PERIPHERAL_FREQMHZ {200.000000} \
+###         CONFIG.PCW_ACT_TTC0_CLK0_PERIPHERAL_FREQMHZ {108.333336} \
+###         CONFIG.PCW_ACT_TTC0_CLK1_PERIPHERAL_FREQMHZ {108.333336} \
+###         CONFIG.PCW_ACT_TTC0_CLK2_PERIPHERAL_FREQMHZ {108.333336} \
+###         CONFIG.PCW_ACT_TTC1_CLK0_PERIPHERAL_FREQMHZ {108.333336} \
+###         CONFIG.PCW_ACT_TTC1_CLK1_PERIPHERAL_FREQMHZ {108.333336} \
+###         CONFIG.PCW_ACT_TTC1_CLK2_PERIPHERAL_FREQMHZ {108.333336} \
+###         CONFIG.PCW_ACT_TTC_PERIPHERAL_FREQMHZ {50} \
+###         CONFIG.PCW_ACT_UART_PERIPHERAL_FREQMHZ {100.000000} \
+###         CONFIG.PCW_ACT_USB0_PERIPHERAL_FREQMHZ {60} \
+###         CONFIG.PCW_ACT_USB1_PERIPHERAL_FREQMHZ {60} \
+###         CONFIG.PCW_ACT_WDT_PERIPHERAL_FREQMHZ {108.333336} \
+###         CONFIG.PCW_APU_CLK_RATIO_ENABLE {6:2:1} \
+###         CONFIG.PCW_APU_PERIPHERAL_FREQMHZ {650} \
+###         CONFIG.PCW_ARMPLL_CTRL_FBDIV {26} \
+###         CONFIG.PCW_CAN0_BASEADDR {0xE0008000} \
+###         CONFIG.PCW_CAN0_CAN0_IO {<Select>} \
+###         CONFIG.PCW_CAN0_GRP_CLK_ENABLE {0} \
+###         CONFIG.PCW_CAN0_GRP_CLK_IO {<Select>} \
+###         CONFIG.PCW_CAN0_HIGHADDR {0xE0008FFF} \
+###         CONFIG.PCW_CAN0_PERIPHERAL_CLKSRC {External} \
+###         CONFIG.PCW_CAN0_PERIPHERAL_ENABLE {0} \
+###         CONFIG.PCW_CAN0_PERIPHERAL_FREQMHZ {-1} \
+###         CONFIG.PCW_CAN1_BASEADDR {0xE0009000} \
+###         CONFIG.PCW_CAN1_CAN1_IO {<Select>} \
+###         CONFIG.PCW_CAN1_GRP_CLK_ENABLE {0} \
+###         CONFIG.PCW_CAN1_GRP_CLK_IO {<Select>} \
+###         CONFIG.PCW_CAN1_HIGHADDR {0xE0009FFF} \
+###         CONFIG.PCW_CAN1_PERIPHERAL_CLKSRC {External} \
+###         CONFIG.PCW_CAN1_PERIPHERAL_ENABLE {0} \
+###         CONFIG.PCW_CAN1_PERIPHERAL_FREQMHZ {-1} \
+###         CONFIG.PCW_CAN_PERIPHERAL_CLKSRC {IO PLL} \
+###         CONFIG.PCW_CAN_PERIPHERAL_DIVISOR0 {1} \
+###         CONFIG.PCW_CAN_PERIPHERAL_DIVISOR1 {1} \
+###         CONFIG.PCW_CAN_PERIPHERAL_FREQMHZ {100} \
+###         CONFIG.PCW_CAN_PERIPHERAL_VALID {0} \
+###         CONFIG.PCW_CLK0_FREQ {100000000} \
+###         CONFIG.PCW_CLK1_FREQ {142857132} \
+###         CONFIG.PCW_CLK2_FREQ {200000000} \
+###         CONFIG.PCW_CLK3_FREQ {100000000} \
+###         CONFIG.PCW_CORE0_FIQ_INTR {0} \
+###         CONFIG.PCW_CORE0_IRQ_INTR {0} \
+###         CONFIG.PCW_CORE1_FIQ_INTR {0} \
+###         CONFIG.PCW_CORE1_IRQ_INTR {0} \
+###         CONFIG.PCW_CPU_CPU_6X4X_MAX_RANGE {667} \
+###         CONFIG.PCW_CPU_CPU_PLL_FREQMHZ {1300.000} \
+###         CONFIG.PCW_CPU_PERIPHERAL_CLKSRC {ARM PLL} \
+###         CONFIG.PCW_CPU_PERIPHERAL_DIVISOR0 {2} \
+###         CONFIG.PCW_CRYSTAL_PERIPHERAL_FREQMHZ {50} \
+###         CONFIG.PCW_DCI_PERIPHERAL_CLKSRC {DDR PLL} \
+###         CONFIG.PCW_DCI_PERIPHERAL_DIVISOR0 {52} \
+###         CONFIG.PCW_DCI_PERIPHERAL_DIVISOR1 {2} \
+###         CONFIG.PCW_DCI_PERIPHERAL_FREQMHZ {10.159} \
+###         CONFIG.PCW_DDRPLL_CTRL_FBDIV {21} \
+###         CONFIG.PCW_DDR_DDR_PLL_FREQMHZ {1050.000} \
+###         CONFIG.PCW_DDR_HPRLPR_QUEUE_PARTITION {HPR(0)/LPR(32)} \
+###         CONFIG.PCW_DDR_HPR_TO_CRITICAL_PRIORITY_LEVEL {15} \
+###         CONFIG.PCW_DDR_LPR_TO_CRITICAL_PRIORITY_LEVEL {2} \
+###         CONFIG.PCW_DDR_PERIPHERAL_CLKSRC {DDR PLL} \
+###         CONFIG.PCW_DDR_PERIPHERAL_DIVISOR0 {2} \
+###         CONFIG.PCW_DDR_PORT0_HPR_ENABLE {0} \
+###         CONFIG.PCW_DDR_PORT1_HPR_ENABLE {0} \
+###         CONFIG.PCW_DDR_PORT2_HPR_ENABLE {0} \
+###         CONFIG.PCW_DDR_PORT3_HPR_ENABLE {0} \
+###         CONFIG.PCW_DDR_PRIORITY_READPORT_0 {<Select>} \
+###         CONFIG.PCW_DDR_PRIORITY_READPORT_1 {<Select>} \
+###         CONFIG.PCW_DDR_PRIORITY_READPORT_2 {<Select>} \
+###         CONFIG.PCW_DDR_PRIORITY_READPORT_3 {<Select>} \
+###         CONFIG.PCW_DDR_PRIORITY_WRITEPORT_0 {<Select>} \
+###         CONFIG.PCW_DDR_PRIORITY_WRITEPORT_1 {<Select>} \
+###         CONFIG.PCW_DDR_PRIORITY_WRITEPORT_2 {<Select>} \
+###         CONFIG.PCW_DDR_PRIORITY_WRITEPORT_3 {<Select>} \
+###         CONFIG.PCW_DDR_RAM_BASEADDR {0x00100000} \
+###         CONFIG.PCW_DDR_RAM_HIGHADDR {0x1FFFFFFF} \
+###         CONFIG.PCW_DDR_WRITE_TO_CRITICAL_PRIORITY_LEVEL {2} \
+###         CONFIG.PCW_DM_WIDTH {4} \
+###         CONFIG.PCW_DQS_WIDTH {4} \
+###         CONFIG.PCW_DQ_WIDTH {32} \
+###         CONFIG.PCW_DUAL_PARALLEL_QSPI_DATA_MODE {<Select>} \
+###         CONFIG.PCW_DUAL_STACK_QSPI_DATA_MODE {<Select>} \
+###         CONFIG.PCW_ENET0_BASEADDR {0xE000B000} \
+###         CONFIG.PCW_ENET0_ENET0_IO {MIO 16 .. 27} \
+###         CONFIG.PCW_ENET0_GRP_MDIO_ENABLE {1} \
+###         CONFIG.PCW_ENET0_GRP_MDIO_IO {MIO 52 .. 53} \
+###         CONFIG.PCW_ENET0_HIGHADDR {0xE000BFFF} \
+###         CONFIG.PCW_ENET0_PERIPHERAL_CLKSRC {IO PLL} \
+###         CONFIG.PCW_ENET0_PERIPHERAL_DIVISOR0 {8} \
+###         CONFIG.PCW_ENET0_PERIPHERAL_DIVISOR1 {1} \
+###         CONFIG.PCW_ENET0_PERIPHERAL_ENABLE {1} \
+###         CONFIG.PCW_ENET0_PERIPHERAL_FREQMHZ {1000 Mbps} \
+###         CONFIG.PCW_ENET0_RESET_ENABLE {0} \
+###         CONFIG.PCW_ENET0_RESET_IO {<Select>} \
+###         CONFIG.PCW_ENET1_BASEADDR {0xE000C000} \
+###         CONFIG.PCW_ENET1_ENET1_IO {<Select>} \
+###         CONFIG.PCW_ENET1_GRP_MDIO_ENABLE {0} \
+###         CONFIG.PCW_ENET1_GRP_MDIO_IO {<Select>} \
+###         CONFIG.PCW_ENET1_HIGHADDR {0xE000CFFF} \
+###         CONFIG.PCW_ENET1_PERIPHERAL_CLKSRC {IO PLL} \
+###         CONFIG.PCW_ENET1_PERIPHERAL_DIVISOR0 {1} \
+###         CONFIG.PCW_ENET1_PERIPHERAL_DIVISOR1 {1} \
+###         CONFIG.PCW_ENET1_PERIPHERAL_ENABLE {0} \
+###         CONFIG.PCW_ENET1_PERIPHERAL_FREQMHZ {1000 Mbps} \
+###         CONFIG.PCW_ENET1_RESET_ENABLE {0} \
+###         CONFIG.PCW_ENET1_RESET_IO {<Select>} \
+###         CONFIG.PCW_ENET_RESET_ENABLE {0} \
+###         CONFIG.PCW_ENET_RESET_POLARITY {Active Low} \
+###         CONFIG.PCW_ENET_RESET_SELECT {<Select>} \
+###         CONFIG.PCW_EN_4K_TIMER {0} \
+###         CONFIG.PCW_EN_CAN0 {0} \
+###         CONFIG.PCW_EN_CAN1 {0} \
+###         CONFIG.PCW_EN_CLK0_PORT {1} \
+###         CONFIG.PCW_EN_CLK1_PORT {1} \
+###         CONFIG.PCW_EN_CLK2_PORT {1} \
+###         CONFIG.PCW_EN_CLK3_PORT {1} \
+###         CONFIG.PCW_EN_CLKTRIG0_PORT {0} \
+###         CONFIG.PCW_EN_CLKTRIG1_PORT {0} \
+###         CONFIG.PCW_EN_CLKTRIG2_PORT {0} \
+###         CONFIG.PCW_EN_CLKTRIG3_PORT {0} \
+###         CONFIG.PCW_EN_DDR {1} \
+###         CONFIG.PCW_EN_EMIO_CAN0 {0} \
+###         CONFIG.PCW_EN_EMIO_CAN1 {0} \
+###         CONFIG.PCW_EN_EMIO_CD_SDIO0 {0} \
+###         CONFIG.PCW_EN_EMIO_CD_SDIO1 {0} \
+###         CONFIG.PCW_EN_EMIO_ENET0 {0} \
+###         CONFIG.PCW_EN_EMIO_ENET1 {0} \
+###         CONFIG.PCW_EN_EMIO_GPIO {1} \
+###         CONFIG.PCW_EN_EMIO_I2C0 {0} \
+###         CONFIG.PCW_EN_EMIO_I2C1 {1} \
+###         CONFIG.PCW_EN_EMIO_MODEM_UART0 {0} \
+###         CONFIG.PCW_EN_EMIO_MODEM_UART1 {0} \
+###         CONFIG.PCW_EN_EMIO_PJTAG {0} \
+###         CONFIG.PCW_EN_EMIO_SDIO0 {0} \
+###         CONFIG.PCW_EN_EMIO_SDIO1 {0} \
+###         CONFIG.PCW_EN_EMIO_SPI0 {0} \
+###         CONFIG.PCW_EN_EMIO_SPI1 {0} \
+###         CONFIG.PCW_EN_EMIO_SRAM_INT {0} \
+###         CONFIG.PCW_EN_EMIO_TRACE {0} \
+###         CONFIG.PCW_EN_EMIO_TTC0 {0} \
+###         CONFIG.PCW_EN_EMIO_TTC1 {0} \
+###         CONFIG.PCW_EN_EMIO_UART0 {0} \
+###         CONFIG.PCW_EN_EMIO_UART1 {0} \
+###         CONFIG.PCW_EN_EMIO_WDT {0} \
+###         CONFIG.PCW_EN_EMIO_WP_SDIO0 {0} \
+###         CONFIG.PCW_EN_EMIO_WP_SDIO1 {0} \
+###         CONFIG.PCW_EN_ENET0 {1} \
+###         CONFIG.PCW_EN_ENET1 {0} \
+###         CONFIG.PCW_EN_GPIO {0} \
+###         CONFIG.PCW_EN_I2C0 {1} \
+###         CONFIG.PCW_EN_I2C1 {1} \
+###         CONFIG.PCW_EN_MODEM_UART0 {0} \
+###         CONFIG.PCW_EN_MODEM_UART1 {0} \
+###         CONFIG.PCW_EN_PJTAG {0} \
+###         CONFIG.PCW_EN_PTP_ENET0 {0} \
+###         CONFIG.PCW_EN_PTP_ENET1 {0} \
+###         CONFIG.PCW_EN_QSPI {1} \
+###         CONFIG.PCW_EN_RST0_PORT {1} \
+###         CONFIG.PCW_EN_SDIO0 {1} \
+###         CONFIG.PCW_EN_SDIO1 {0} \
+###         CONFIG.PCW_EN_SMC {0} \
+###         CONFIG.PCW_EN_SPI0 {0} \
+###         CONFIG.PCW_EN_SPI1 {0} \
+###         CONFIG.PCW_EN_TRACE {0} \
+###         CONFIG.PCW_EN_TTC0 {0} \
+###         CONFIG.PCW_EN_TTC1 {0} \
+###         CONFIG.PCW_EN_UART0 {1} \
+###         CONFIG.PCW_EN_UART1 {0} \
+###         CONFIG.PCW_EN_USB0 {1} \
+###         CONFIG.PCW_EN_USB1 {0} \
+###         CONFIG.PCW_EN_WDT {0} \
+###         CONFIG.PCW_FCLK0_PERIPHERAL_CLKSRC {IO PLL} \
+###         CONFIG.PCW_FCLK0_PERIPHERAL_DIVISOR0 {5} \
+###         CONFIG.PCW_FCLK0_PERIPHERAL_DIVISOR1 {2} \
+###         CONFIG.PCW_FCLK1_PERIPHERAL_CLKSRC {IO PLL} \
+###         CONFIG.PCW_FCLK1_PERIPHERAL_DIVISOR0 {7} \
+###         CONFIG.PCW_FCLK1_PERIPHERAL_DIVISOR1 {1} \
+###         CONFIG.PCW_FCLK2_PERIPHERAL_CLKSRC {IO PLL} \
+###         CONFIG.PCW_FCLK2_PERIPHERAL_DIVISOR0 {5} \
+###         CONFIG.PCW_FCLK2_PERIPHERAL_DIVISOR1 {1} \
+###         CONFIG.PCW_FCLK3_PERIPHERAL_CLKSRC {IO PLL} \
+###         CONFIG.PCW_FCLK3_PERIPHERAL_DIVISOR0 {5} \
+###         CONFIG.PCW_FCLK3_PERIPHERAL_DIVISOR1 {2} \
+###         CONFIG.PCW_FCLK_CLK0_BUF {TRUE} \
+###         CONFIG.PCW_FCLK_CLK1_BUF {TRUE} \
+###         CONFIG.PCW_FCLK_CLK2_BUF {TRUE} \
+###         CONFIG.PCW_FCLK_CLK3_BUF {TRUE} \
+###         CONFIG.PCW_FPGA0_PERIPHERAL_FREQMHZ {100} \
+###         CONFIG.PCW_FPGA1_PERIPHERAL_FREQMHZ {142} \
+###         CONFIG.PCW_FPGA2_PERIPHERAL_FREQMHZ {200} \
+###         CONFIG.PCW_FPGA3_PERIPHERAL_FREQMHZ {100} \
+###         CONFIG.PCW_FPGA_FCLK0_ENABLE {1} \
+###         CONFIG.PCW_FPGA_FCLK1_ENABLE {1} \
+###         CONFIG.PCW_FPGA_FCLK2_ENABLE {1} \
+###         CONFIG.PCW_FPGA_FCLK3_ENABLE {1} \
+###         CONFIG.PCW_FTM_CTI_IN0 {<Select>} \
+###         CONFIG.PCW_FTM_CTI_IN1 {<Select>} \
+###         CONFIG.PCW_FTM_CTI_IN2 {<Select>} \
+###         CONFIG.PCW_FTM_CTI_IN3 {<Select>} \
+###         CONFIG.PCW_FTM_CTI_OUT0 {<Select>} \
+###         CONFIG.PCW_FTM_CTI_OUT1 {<Select>} \
+###         CONFIG.PCW_FTM_CTI_OUT2 {<Select>} \
+###         CONFIG.PCW_FTM_CTI_OUT3 {<Select>} \
+###         CONFIG.PCW_GP0_EN_MODIFIABLE_TXN {1} \
+###         CONFIG.PCW_GP0_NUM_READ_THREADS {4} \
+###         CONFIG.PCW_GP0_NUM_WRITE_THREADS {4} \
+###         CONFIG.PCW_GP1_EN_MODIFIABLE_TXN {1} \
+###         CONFIG.PCW_GP1_NUM_READ_THREADS {4} \
+###         CONFIG.PCW_GP1_NUM_WRITE_THREADS {4} \
+###         CONFIG.PCW_GPIO_BASEADDR {0xE000A000} \
+###         CONFIG.PCW_GPIO_EMIO_GPIO_ENABLE {1} \
+###         CONFIG.PCW_GPIO_EMIO_GPIO_IO {10} \
+###         CONFIG.PCW_GPIO_EMIO_GPIO_WIDTH {10} \
+###         CONFIG.PCW_GPIO_HIGHADDR {0xE000AFFF} \
+###         CONFIG.PCW_GPIO_MIO_GPIO_ENABLE {0} \
+###         CONFIG.PCW_GPIO_MIO_GPIO_IO {<Select>} \
+###         CONFIG.PCW_GPIO_PERIPHERAL_ENABLE {0} \
+###         CONFIG.PCW_I2C0_BASEADDR {0xE0004000} \
+###         CONFIG.PCW_I2C0_GRP_INT_ENABLE {1} \
+###         CONFIG.PCW_I2C0_GRP_INT_IO {EMIO} \
+###         CONFIG.PCW_I2C0_HIGHADDR {0xE0004FFF} \
+###         CONFIG.PCW_I2C0_I2C0_IO {MIO 50 .. 51} \
+###         CONFIG.PCW_I2C0_PERIPHERAL_ENABLE {1} \
+###         CONFIG.PCW_I2C0_RESET_ENABLE {0} \
+###         CONFIG.PCW_I2C0_RESET_IO {<Select>} \
+###         CONFIG.PCW_I2C1_BASEADDR {0xE0005000} \
+###         CONFIG.PCW_I2C1_GRP_INT_ENABLE {1} \
+###         CONFIG.PCW_I2C1_GRP_INT_IO {EMIO} \
+###         CONFIG.PCW_I2C1_HIGHADDR {0xE0005FFF} \
+###         CONFIG.PCW_I2C1_I2C1_IO {EMIO} \
+###         CONFIG.PCW_I2C1_PERIPHERAL_ENABLE {1} \
+###         CONFIG.PCW_I2C1_RESET_ENABLE {0} \
+###         CONFIG.PCW_I2C1_RESET_IO {<Select>} \
+###         CONFIG.PCW_I2C_PERIPHERAL_FREQMHZ {108.333336} \
+###         CONFIG.PCW_I2C_RESET_ENABLE {0} \
+###         CONFIG.PCW_I2C_RESET_POLARITY {Active Low} \
+###         CONFIG.PCW_I2C_RESET_SELECT {<Select>} \
+###         CONFIG.PCW_IMPORT_BOARD_PRESET {None} \
+###         CONFIG.PCW_INCLUDE_ACP_TRANS_CHECK {0} \
+###         CONFIG.PCW_INCLUDE_TRACE_BUFFER {0} \
+###         CONFIG.PCW_IOPLL_CTRL_FBDIV {20} \
+###         CONFIG.PCW_IO_IO_PLL_FREQMHZ {1000.000} \
+###         CONFIG.PCW_IRQ_F2P_MODE {DIRECT} \
+###         CONFIG.PCW_MIO_0_DIRECTION {<Select>} \
+###         CONFIG.PCW_MIO_0_IOTYPE {<Select>} \
+###         CONFIG.PCW_MIO_0_PULLUP {<Select>} \
+###         CONFIG.PCW_MIO_0_SLEW {<Select>} \
+###         CONFIG.PCW_MIO_10_DIRECTION {<Select>} \
+###         CONFIG.PCW_MIO_10_IOTYPE {<Select>} \
+###         CONFIG.PCW_MIO_10_PULLUP {<Select>} \
+###         CONFIG.PCW_MIO_10_SLEW {<Select>} \
+###         CONFIG.PCW_MIO_11_DIRECTION {<Select>} \
+###         CONFIG.PCW_MIO_11_IOTYPE {<Select>} \
+###         CONFIG.PCW_MIO_11_PULLUP {<Select>} \
+###         CONFIG.PCW_MIO_11_SLEW {<Select>} \
+###         CONFIG.PCW_MIO_12_DIRECTION {<Select>} \
+###         CONFIG.PCW_MIO_12_IOTYPE {<Select>} \
+###         CONFIG.PCW_MIO_12_PULLUP {<Select>} \
+###         CONFIG.PCW_MIO_12_SLEW {<Select>} \
+###         CONFIG.PCW_MIO_13_DIRECTION {<Select>} \
+###         CONFIG.PCW_MIO_13_IOTYPE {<Select>} \
+###         CONFIG.PCW_MIO_13_PULLUP {<Select>} \
+###         CONFIG.PCW_MIO_13_SLEW {<Select>} \
+###         CONFIG.PCW_MIO_14_DIRECTION {in} \
+###         CONFIG.PCW_MIO_14_IOTYPE {LVCMOS 3.3V} \
+###         CONFIG.PCW_MIO_14_PULLUP {enabled} \
+###         CONFIG.PCW_MIO_14_SLEW {slow} \
+###         CONFIG.PCW_MIO_15_DIRECTION {out} \
+###         CONFIG.PCW_MIO_15_IOTYPE {LVCMOS 3.3V} \
+###         CONFIG.PCW_MIO_15_PULLUP {enabled} \
+###         CONFIG.PCW_MIO_15_SLEW {slow} \
+###         CONFIG.PCW_MIO_16_DIRECTION {out} \
+###         CONFIG.PCW_MIO_16_IOTYPE {LVCMOS 1.8V} \
+###         CONFIG.PCW_MIO_16_PULLUP {enabled} \
+###         CONFIG.PCW_MIO_16_SLEW {slow} \
+###         CONFIG.PCW_MIO_17_DIRECTION {out} \
+###         CONFIG.PCW_MIO_17_IOTYPE {LVCMOS 1.8V} \
+###         CONFIG.PCW_MIO_17_PULLUP {enabled} \
+###         CONFIG.PCW_MIO_17_SLEW {slow} \
+###         CONFIG.PCW_MIO_18_DIRECTION {out} \
+###         CONFIG.PCW_MIO_18_IOTYPE {LVCMOS 1.8V} \
+###         CONFIG.PCW_MIO_18_PULLUP {enabled} \
+###         CONFIG.PCW_MIO_18_SLEW {slow} \
+###         CONFIG.PCW_MIO_19_DIRECTION {out} \
+###         CONFIG.PCW_MIO_19_IOTYPE {LVCMOS 1.8V} \
+###         CONFIG.PCW_MIO_19_PULLUP {enabled} \
+###         CONFIG.PCW_MIO_19_SLEW {slow} \
+###         CONFIG.PCW_MIO_1_DIRECTION {out} \
+###         CONFIG.PCW_MIO_1_IOTYPE {LVCMOS 3.3V} \
+###         CONFIG.PCW_MIO_1_PULLUP {enabled} \
+###         CONFIG.PCW_MIO_1_SLEW {slow} \
+###         CONFIG.PCW_MIO_20_DIRECTION {out} \
+###         CONFIG.PCW_MIO_20_IOTYPE {LVCMOS 1.8V} \
+###         CONFIG.PCW_MIO_20_PULLUP {enabled} \
+###         CONFIG.PCW_MIO_20_SLEW {slow} \
+###         CONFIG.PCW_MIO_21_DIRECTION {out} \
+###         CONFIG.PCW_MIO_21_IOTYPE {LVCMOS 1.8V} \
+###         CONFIG.PCW_MIO_21_PULLUP {enabled} \
+###         CONFIG.PCW_MIO_21_SLEW {slow} \
+###         CONFIG.PCW_MIO_22_DIRECTION {in} \
+###         CONFIG.PCW_MIO_22_IOTYPE {LVCMOS 1.8V} \
+###         CONFIG.PCW_MIO_22_PULLUP {enabled} \
+###         CONFIG.PCW_MIO_22_SLEW {slow} \
+###         CONFIG.PCW_MIO_23_DIRECTION {in} \
+###         CONFIG.PCW_MIO_23_IOTYPE {LVCMOS 1.8V} \
+###         CONFIG.PCW_MIO_23_PULLUP {enabled} \
+###         CONFIG.PCW_MIO_23_SLEW {slow} \
+###         CONFIG.PCW_MIO_24_DIRECTION {in} \
+###         CONFIG.PCW_MIO_24_IOTYPE {LVCMOS 1.8V} \
+###         CONFIG.PCW_MIO_24_PULLUP {enabled} \
+###         CONFIG.PCW_MIO_24_SLEW {slow} \
+###         CONFIG.PCW_MIO_25_DIRECTION {in} \
+###         CONFIG.PCW_MIO_25_IOTYPE {LVCMOS 1.8V} \
+###         CONFIG.PCW_MIO_25_PULLUP {enabled} \
+###         CONFIG.PCW_MIO_25_SLEW {slow} \
+###         CONFIG.PCW_MIO_26_DIRECTION {in} \
+###         CONFIG.PCW_MIO_26_IOTYPE {LVCMOS 1.8V} \
+###         CONFIG.PCW_MIO_26_PULLUP {enabled} \
+###         CONFIG.PCW_MIO_26_SLEW {slow} \
+###         CONFIG.PCW_MIO_27_DIRECTION {in} \
+###         CONFIG.PCW_MIO_27_IOTYPE {LVCMOS 1.8V} \
+###         CONFIG.PCW_MIO_27_PULLUP {enabled} \
+###         CONFIG.PCW_MIO_27_SLEW {slow} \
+###         CONFIG.PCW_MIO_28_DIRECTION {inout} \
+###         CONFIG.PCW_MIO_28_IOTYPE {LVCMOS 1.8V} \
+###         CONFIG.PCW_MIO_28_PULLUP {enabled} \
+###         CONFIG.PCW_MIO_28_SLEW {slow} \
+###         CONFIG.PCW_MIO_29_DIRECTION {in} \
+###         CONFIG.PCW_MIO_29_IOTYPE {LVCMOS 1.8V} \
+###         CONFIG.PCW_MIO_29_PULLUP {enabled} \
+###         CONFIG.PCW_MIO_29_SLEW {slow} \
+###         CONFIG.PCW_MIO_2_DIRECTION {inout} \
+###         CONFIG.PCW_MIO_2_IOTYPE {LVCMOS 3.3V} \
+###         CONFIG.PCW_MIO_2_PULLUP {disabled} \
+###         CONFIG.PCW_MIO_2_SLEW {slow} \
+###         CONFIG.PCW_MIO_30_DIRECTION {out} \
+###         CONFIG.PCW_MIO_30_IOTYPE {LVCMOS 1.8V} \
+###         CONFIG.PCW_MIO_30_PULLUP {enabled} \
+###         CONFIG.PCW_MIO_30_SLEW {slow} \
+###         CONFIG.PCW_MIO_31_DIRECTION {in} \
+###         CONFIG.PCW_MIO_31_IOTYPE {LVCMOS 1.8V} \
+###         CONFIG.PCW_MIO_31_PULLUP {enabled} \
+###         CONFIG.PCW_MIO_31_SLEW {slow} \
+###         CONFIG.PCW_MIO_32_DIRECTION {inout} \
+###         CONFIG.PCW_MIO_32_IOTYPE {LVCMOS 1.8V} \
+###         CONFIG.PCW_MIO_32_PULLUP {enabled} \
+###         CONFIG.PCW_MIO_32_SLEW {slow} \
+###         CONFIG.PCW_MIO_33_DIRECTION {inout} \
+###         CONFIG.PCW_MIO_33_IOTYPE {LVCMOS 1.8V} \
+###         CONFIG.PCW_MIO_33_PULLUP {enabled} \
+###         CONFIG.PCW_MIO_33_SLEW {slow} \
+###         CONFIG.PCW_MIO_34_DIRECTION {inout} \
+###         CONFIG.PCW_MIO_34_IOTYPE {LVCMOS 1.8V} \
+###         CONFIG.PCW_MIO_34_PULLUP {enabled} \
+###         CONFIG.PCW_MIO_34_SLEW {slow} \
+###         CONFIG.PCW_MIO_35_DIRECTION {inout} \
+###         CONFIG.PCW_MIO_35_IOTYPE {LVCMOS 1.8V} \
+###         CONFIG.PCW_MIO_35_PULLUP {enabled} \
+###         CONFIG.PCW_MIO_35_SLEW {slow} \
+###         CONFIG.PCW_MIO_36_DIRECTION {in} \
+###         CONFIG.PCW_MIO_36_IOTYPE {LVCMOS 1.8V} \
+###         CONFIG.PCW_MIO_36_PULLUP {enabled} \
+###         CONFIG.PCW_MIO_36_SLEW {slow} \
+###         CONFIG.PCW_MIO_37_DIRECTION {inout} \
+###         CONFIG.PCW_MIO_37_IOTYPE {LVCMOS 1.8V} \
+###         CONFIG.PCW_MIO_37_PULLUP {enabled} \
+###         CONFIG.PCW_MIO_37_SLEW {slow} \
+###         CONFIG.PCW_MIO_38_DIRECTION {inout} \
+###         CONFIG.PCW_MIO_38_IOTYPE {LVCMOS 1.8V} \
+###         CONFIG.PCW_MIO_38_PULLUP {enabled} \
+###         CONFIG.PCW_MIO_38_SLEW {slow} \
+###         CONFIG.PCW_MIO_39_DIRECTION {inout} \
+###         CONFIG.PCW_MIO_39_IOTYPE {LVCMOS 1.8V} \
+###         CONFIG.PCW_MIO_39_PULLUP {enabled} \
+###         CONFIG.PCW_MIO_39_SLEW {slow} \
+###         CONFIG.PCW_MIO_3_DIRECTION {inout} \
+###         CONFIG.PCW_MIO_3_IOTYPE {LVCMOS 3.3V} \
+###         CONFIG.PCW_MIO_3_PULLUP {disabled} \
+###         CONFIG.PCW_MIO_3_SLEW {slow} \
+###         CONFIG.PCW_MIO_40_DIRECTION {inout} \
+###         CONFIG.PCW_MIO_40_IOTYPE {LVCMOS 1.8V} \
+###         CONFIG.PCW_MIO_40_PULLUP {enabled} \
+###         CONFIG.PCW_MIO_40_SLEW {slow} \
+###         CONFIG.PCW_MIO_41_DIRECTION {inout} \
+###         CONFIG.PCW_MIO_41_IOTYPE {LVCMOS 1.8V} \
+###         CONFIG.PCW_MIO_41_PULLUP {enabled} \
+###         CONFIG.PCW_MIO_41_SLEW {slow} \
+###         CONFIG.PCW_MIO_42_DIRECTION {inout} \
+###         CONFIG.PCW_MIO_42_IOTYPE {LVCMOS 1.8V} \
+###         CONFIG.PCW_MIO_42_PULLUP {enabled} \
+###         CONFIG.PCW_MIO_42_SLEW {slow} \
+###         CONFIG.PCW_MIO_43_DIRECTION {inout} \
+###         CONFIG.PCW_MIO_43_IOTYPE {LVCMOS 1.8V} \
+###         CONFIG.PCW_MIO_43_PULLUP {enabled} \
+###         CONFIG.PCW_MIO_43_SLEW {slow} \
+###         CONFIG.PCW_MIO_44_DIRECTION {inout} \
+###         CONFIG.PCW_MIO_44_IOTYPE {LVCMOS 1.8V} \
+###         CONFIG.PCW_MIO_44_PULLUP {enabled} \
+###         CONFIG.PCW_MIO_44_SLEW {slow} \
+###         CONFIG.PCW_MIO_45_DIRECTION {inout} \
+###         CONFIG.PCW_MIO_45_IOTYPE {LVCMOS 1.8V} \
+###         CONFIG.PCW_MIO_45_PULLUP {enabled} \
+###         CONFIG.PCW_MIO_45_SLEW {slow} \
+###         CONFIG.PCW_MIO_46_DIRECTION {<Select>} \
+###         CONFIG.PCW_MIO_46_IOTYPE {<Select>} \
+###         CONFIG.PCW_MIO_46_PULLUP {<Select>} \
+###         CONFIG.PCW_MIO_46_SLEW {<Select>} \
+###         CONFIG.PCW_MIO_47_DIRECTION {in} \
+###         CONFIG.PCW_MIO_47_IOTYPE {LVCMOS 1.8V} \
+###         CONFIG.PCW_MIO_47_PULLUP {enabled} \
+###         CONFIG.PCW_MIO_47_SLEW {slow} \
+###         CONFIG.PCW_MIO_48_DIRECTION {<Select>} \
+###         CONFIG.PCW_MIO_48_IOTYPE {<Select>} \
+###         CONFIG.PCW_MIO_48_PULLUP {<Select>} \
+###         CONFIG.PCW_MIO_48_SLEW {<Select>} \
+###         CONFIG.PCW_MIO_49_DIRECTION {<Select>} \
+###         CONFIG.PCW_MIO_49_IOTYPE {<Select>} \
+###         CONFIG.PCW_MIO_49_PULLUP {<Select>} \
+###         CONFIG.PCW_MIO_49_SLEW {<Select>} \
+###         CONFIG.PCW_MIO_4_DIRECTION {inout} \
+###         CONFIG.PCW_MIO_4_IOTYPE {LVCMOS 3.3V} \
+###         CONFIG.PCW_MIO_4_PULLUP {disabled} \
+###         CONFIG.PCW_MIO_4_SLEW {slow} \
+###         CONFIG.PCW_MIO_50_DIRECTION {inout} \
+###         CONFIG.PCW_MIO_50_IOTYPE {LVCMOS 1.8V} \
+###         CONFIG.PCW_MIO_50_PULLUP {enabled} \
+###         CONFIG.PCW_MIO_50_SLEW {slow} \
+###         CONFIG.PCW_MIO_51_DIRECTION {inout} \
+###         CONFIG.PCW_MIO_51_IOTYPE {LVCMOS 1.8V} \
+###         CONFIG.PCW_MIO_51_PULLUP {enabled} \
+###         CONFIG.PCW_MIO_51_SLEW {slow} \
+###         CONFIG.PCW_MIO_52_DIRECTION {out} \
+###         CONFIG.PCW_MIO_52_IOTYPE {LVCMOS 1.8V} \
+###         CONFIG.PCW_MIO_52_PULLUP {enabled} \
+###         CONFIG.PCW_MIO_52_SLEW {slow} \
+###         CONFIG.PCW_MIO_53_DIRECTION {inout} \
+###         CONFIG.PCW_MIO_53_IOTYPE {LVCMOS 1.8V} \
+###         CONFIG.PCW_MIO_53_PULLUP {enabled} \
+###         CONFIG.PCW_MIO_53_SLEW {slow} \
+###         CONFIG.PCW_MIO_5_DIRECTION {inout} \
+###         CONFIG.PCW_MIO_5_IOTYPE {LVCMOS 3.3V} \
+###         CONFIG.PCW_MIO_5_PULLUP {disabled} \
+###         CONFIG.PCW_MIO_5_SLEW {slow} \
+###         CONFIG.PCW_MIO_6_DIRECTION {out} \
+###         CONFIG.PCW_MIO_6_IOTYPE {LVCMOS 3.3V} \
+###         CONFIG.PCW_MIO_6_PULLUP {disabled} \
+###         CONFIG.PCW_MIO_6_SLEW {slow} \
+###         CONFIG.PCW_MIO_7_DIRECTION {<Select>} \
+###         CONFIG.PCW_MIO_7_IOTYPE {<Select>} \
+###         CONFIG.PCW_MIO_7_PULLUP {<Select>} \
+###         CONFIG.PCW_MIO_7_SLEW {<Select>} \
+###         CONFIG.PCW_MIO_8_DIRECTION {out} \
+###         CONFIG.PCW_MIO_8_IOTYPE {LVCMOS 3.3V} \
+###         CONFIG.PCW_MIO_8_PULLUP {disabled} \
+###         CONFIG.PCW_MIO_8_SLEW {slow} \
+###         CONFIG.PCW_MIO_9_DIRECTION {<Select>} \
+###         CONFIG.PCW_MIO_9_IOTYPE {<Select>} \
+###         CONFIG.PCW_MIO_9_PULLUP {<Select>} \
+###         CONFIG.PCW_MIO_9_SLEW {<Select>} \
+###         CONFIG.PCW_MIO_PRIMITIVE {54} \
+###         CONFIG.PCW_MIO_TREE_PERIPHERALS {unassigned#Quad SPI Flash#Quad SPI Flash#Quad SPI Flash#Quad SPI Flash#Quad SPI Flash#Quad SPI Flash#unassigned#Quad SPI Flash#unassigned#unassigned#unassigned#unassigned#unassigned#UART 0#UART 0#Enet 0#Enet 0#Enet 0#Enet 0#Enet 0#Enet 0#Enet 0#Enet 0#Enet 0#Enet 0#Enet 0#Enet 0#USB 0#USB 0#USB 0#USB 0#USB 0#USB 0#USB 0#USB 0#USB 0#USB 0#USB 0#USB 0#SD 0#SD 0#SD 0#SD 0#SD 0#SD 0#unassigned#SD 0#unassigned#unassigned#I2C 0#I2C 0#Enet 0#Enet 0} \
+###         CONFIG.PCW_MIO_TREE_SIGNALS {unassigned#qspi0_ss_b#qspi0_io[0]#qspi0_io[1]#qspi0_io[2]#qspi0_io[3]/HOLD_B#qspi0_sclk#unassigned#qspi_fbclk#unassigned#unassigned#unassigned#unassigned#unassigned#rx#tx#tx_clk#txd[0]#txd[1]#txd[2]#txd[3]#tx_ctl#rx_clk#rxd[0]#rxd[1]#rxd[2]#rxd[3]#rx_ctl#data[4]#dir#stp#nxt#data[0]#data[1]#data[2]#data[3]#clk#data[5]#data[6]#data[7]#clk#cmd#data[0]#data[1]#data[2]#data[3]#unassigned#cd#unassigned#unassigned#scl#sda#mdc#mdio} \
+###         CONFIG.PCW_M_AXI_GP0_ENABLE_STATIC_REMAP {0} \
+###         CONFIG.PCW_M_AXI_GP0_ID_WIDTH {12} \
+###         CONFIG.PCW_M_AXI_GP0_SUPPORT_NARROW_BURST {0} \
+###         CONFIG.PCW_M_AXI_GP0_THREAD_ID_WIDTH {12} \
+###         CONFIG.PCW_M_AXI_GP1_ENABLE_STATIC_REMAP {0} \
+###         CONFIG.PCW_M_AXI_GP1_ID_WIDTH {12} \
+###         CONFIG.PCW_M_AXI_GP1_SUPPORT_NARROW_BURST {0} \
+###         CONFIG.PCW_M_AXI_GP1_THREAD_ID_WIDTH {12} \
+###         CONFIG.PCW_NAND_CYCLES_T_AR {1} \
+###         CONFIG.PCW_NAND_CYCLES_T_CLR {1} \
+###         CONFIG.PCW_NAND_CYCLES_T_RC {11} \
+###         CONFIG.PCW_NAND_CYCLES_T_REA {1} \
+###         CONFIG.PCW_NAND_CYCLES_T_RR {1} \
+###         CONFIG.PCW_NAND_CYCLES_T_WC {11} \
+###         CONFIG.PCW_NAND_CYCLES_T_WP {1} \
+###         CONFIG.PCW_NAND_GRP_D8_ENABLE {0} \
+###         CONFIG.PCW_NAND_GRP_D8_IO {<Select>} \
+###         CONFIG.PCW_NAND_NAND_IO {<Select>} \
+###         CONFIG.PCW_NAND_PERIPHERAL_ENABLE {0} \
+###         CONFIG.PCW_NOR_CS0_T_CEOE {1} \
+###         CONFIG.PCW_NOR_CS0_T_PC {1} \
+###         CONFIG.PCW_NOR_CS0_T_RC {11} \
+###         CONFIG.PCW_NOR_CS0_T_TR {1} \
+###         CONFIG.PCW_NOR_CS0_T_WC {11} \
+###         CONFIG.PCW_NOR_CS0_T_WP {1} \
+###         CONFIG.PCW_NOR_CS0_WE_TIME {0} \
+###         CONFIG.PCW_NOR_CS1_T_CEOE {1} \
+###         CONFIG.PCW_NOR_CS1_T_PC {1} \
+###         CONFIG.PCW_NOR_CS1_T_RC {11} \
+###         CONFIG.PCW_NOR_CS1_T_TR {1} \
+###         CONFIG.PCW_NOR_CS1_T_WC {11} \
+###         CONFIG.PCW_NOR_CS1_T_WP {1} \
+###         CONFIG.PCW_NOR_CS1_WE_TIME {0} \
+###         CONFIG.PCW_NOR_GRP_A25_ENABLE {0} \
+###         CONFIG.PCW_NOR_GRP_A25_IO {<Select>} \
+###         CONFIG.PCW_NOR_GRP_CS0_ENABLE {0} \
+###         CONFIG.PCW_NOR_GRP_CS0_IO {<Select>} \
+###         CONFIG.PCW_NOR_GRP_CS1_ENABLE {0} \
+###         CONFIG.PCW_NOR_GRP_CS1_IO {<Select>} \
+###         CONFIG.PCW_NOR_GRP_SRAM_CS0_ENABLE {0} \
+###         CONFIG.PCW_NOR_GRP_SRAM_CS0_IO {<Select>} \
+###         CONFIG.PCW_NOR_GRP_SRAM_CS1_ENABLE {0} \
+###         CONFIG.PCW_NOR_GRP_SRAM_CS1_IO {<Select>} \
+###         CONFIG.PCW_NOR_GRP_SRAM_INT_ENABLE {0} \
+###         CONFIG.PCW_NOR_GRP_SRAM_INT_IO {<Select>} \
+###         CONFIG.PCW_NOR_NOR_IO {<Select>} \
+###         CONFIG.PCW_NOR_PERIPHERAL_ENABLE {0} \
+###         CONFIG.PCW_NOR_SRAM_CS0_T_CEOE {1} \
+###         CONFIG.PCW_NOR_SRAM_CS0_T_PC {1} \
+###         CONFIG.PCW_NOR_SRAM_CS0_T_RC {11} \
+###         CONFIG.PCW_NOR_SRAM_CS0_T_TR {1} \
+###         CONFIG.PCW_NOR_SRAM_CS0_T_WC {11} \
+###         CONFIG.PCW_NOR_SRAM_CS0_T_WP {1} \
+###         CONFIG.PCW_NOR_SRAM_CS0_WE_TIME {0} \
+###         CONFIG.PCW_NOR_SRAM_CS1_T_CEOE {1} \
+###         CONFIG.PCW_NOR_SRAM_CS1_T_PC {1} \
+###         CONFIG.PCW_NOR_SRAM_CS1_T_RC {11} \
+###         CONFIG.PCW_NOR_SRAM_CS1_T_TR {1} \
+###         CONFIG.PCW_NOR_SRAM_CS1_T_WC {11} \
+###         CONFIG.PCW_NOR_SRAM_CS1_T_WP {1} \
+###         CONFIG.PCW_NOR_SRAM_CS1_WE_TIME {0} \
+###         CONFIG.PCW_OVERRIDE_BASIC_CLOCK {0} \
+###         CONFIG.PCW_P2F_CAN0_INTR {0} \
+###         CONFIG.PCW_P2F_CAN1_INTR {0} \
+###         CONFIG.PCW_P2F_CTI_INTR {0} \
+###         CONFIG.PCW_P2F_DMAC0_INTR {0} \
+###         CONFIG.PCW_P2F_DMAC1_INTR {0} \
+###         CONFIG.PCW_P2F_DMAC2_INTR {0} \
+###         CONFIG.PCW_P2F_DMAC3_INTR {0} \
+###         CONFIG.PCW_P2F_DMAC4_INTR {0} \
+###         CONFIG.PCW_P2F_DMAC5_INTR {0} \
+###         CONFIG.PCW_P2F_DMAC6_INTR {0} \
+###         CONFIG.PCW_P2F_DMAC7_INTR {0} \
+###         CONFIG.PCW_P2F_DMAC_ABORT_INTR {0} \
+###         CONFIG.PCW_P2F_ENET0_INTR {0} \
+###         CONFIG.PCW_P2F_ENET1_INTR {0} \
+###         CONFIG.PCW_P2F_GPIO_INTR {0} \
+###         CONFIG.PCW_P2F_I2C0_INTR {0} \
+###         CONFIG.PCW_P2F_I2C1_INTR {0} \
+###         CONFIG.PCW_P2F_QSPI_INTR {0} \
+###         CONFIG.PCW_P2F_SDIO0_INTR {0} \
+###         CONFIG.PCW_P2F_SDIO1_INTR {0} \
+###         CONFIG.PCW_P2F_SMC_INTR {0} \
+###         CONFIG.PCW_P2F_SPI0_INTR {0} \
+###         CONFIG.PCW_P2F_SPI1_INTR {0} \
+###         CONFIG.PCW_P2F_UART0_INTR {0} \
+###         CONFIG.PCW_P2F_UART1_INTR {0} \
+###         CONFIG.PCW_P2F_USB0_INTR {0} \
+###         CONFIG.PCW_P2F_USB1_INTR {0} \
+###         CONFIG.PCW_PACKAGE_DDR_BOARD_DELAY0 {0.223} \
+###         CONFIG.PCW_PACKAGE_DDR_BOARD_DELAY1 {0.212} \
+###         CONFIG.PCW_PACKAGE_DDR_BOARD_DELAY2 {0.085} \
+###         CONFIG.PCW_PACKAGE_DDR_BOARD_DELAY3 {0.092} \
+###         CONFIG.PCW_PACKAGE_DDR_DQS_TO_CLK_DELAY_0 {0.040} \
+###         CONFIG.PCW_PACKAGE_DDR_DQS_TO_CLK_DELAY_1 {0.058} \
+###         CONFIG.PCW_PACKAGE_DDR_DQS_TO_CLK_DELAY_2 {-0.009} \
+###         CONFIG.PCW_PACKAGE_DDR_DQS_TO_CLK_DELAY_3 {-0.033} \
+###         CONFIG.PCW_PACKAGE_NAME {clg400} \
+###         CONFIG.PCW_PCAP_PERIPHERAL_CLKSRC {IO PLL} \
+###         CONFIG.PCW_PCAP_PERIPHERAL_DIVISOR0 {5} \
+###         CONFIG.PCW_PCAP_PERIPHERAL_FREQMHZ {200} \
+###         CONFIG.PCW_PERIPHERAL_BOARD_PRESET {None} \
+###         CONFIG.PCW_PJTAG_PERIPHERAL_ENABLE {0} \
+###         CONFIG.PCW_PJTAG_PJTAG_IO {<Select>} \
+###         CONFIG.PCW_PLL_BYPASSMODE_ENABLE {0} \
+###         CONFIG.PCW_PRESET_BANK0_VOLTAGE {LVCMOS 3.3V} \
+###         CONFIG.PCW_PRESET_BANK1_VOLTAGE {LVCMOS 1.8V} \
+###         CONFIG.PCW_PS7_SI_REV {PRODUCTION} \
+###         CONFIG.PCW_QSPI_GRP_FBCLK_ENABLE {1} \
+###         CONFIG.PCW_QSPI_GRP_FBCLK_IO {MIO 8} \
+###         CONFIG.PCW_QSPI_GRP_IO1_ENABLE {0} \
+###         CONFIG.PCW_QSPI_GRP_IO1_IO {<Select>} \
+###         CONFIG.PCW_QSPI_GRP_SINGLE_SS_ENABLE {1} \
+###         CONFIG.PCW_QSPI_GRP_SINGLE_SS_IO {MIO 1 .. 6} \
+###         CONFIG.PCW_QSPI_GRP_SS1_ENABLE {0} \
+###         CONFIG.PCW_QSPI_GRP_SS1_IO {<Select>} \
+###         CONFIG.PCW_QSPI_INTERNAL_HIGHADDRESS {0xFCFFFFFF} \
+###         CONFIG.PCW_QSPI_PERIPHERAL_CLKSRC {IO PLL} \
+###         CONFIG.PCW_QSPI_PERIPHERAL_DIVISOR0 {5} \
+###         CONFIG.PCW_QSPI_PERIPHERAL_ENABLE {1} \
+###         CONFIG.PCW_QSPI_PERIPHERAL_FREQMHZ {200} \
+###         CONFIG.PCW_QSPI_QSPI_IO {MIO 1 .. 6} \
+###         CONFIG.PCW_SD0_GRP_CD_ENABLE {1} \
+###         CONFIG.PCW_SD0_GRP_CD_IO {MIO 47} \
+###         CONFIG.PCW_SD0_GRP_POW_ENABLE {0} \
+###         CONFIG.PCW_SD0_GRP_POW_IO {<Select>} \
+###         CONFIG.PCW_SD0_GRP_WP_ENABLE {0} \
+###         CONFIG.PCW_SD0_GRP_WP_IO {<Select>} \
+###         CONFIG.PCW_SD0_PERIPHERAL_ENABLE {1} \
+###         CONFIG.PCW_SD0_SD0_IO {MIO 40 .. 45} \
+###         CONFIG.PCW_SD1_GRP_CD_ENABLE {0} \
+###         CONFIG.PCW_SD1_GRP_CD_IO {<Select>} \
+###         CONFIG.PCW_SD1_GRP_POW_ENABLE {0} \
+###         CONFIG.PCW_SD1_GRP_POW_IO {<Select>} \
+###         CONFIG.PCW_SD1_GRP_WP_ENABLE {0} \
+###         CONFIG.PCW_SD1_GRP_WP_IO {<Select>} \
+###         CONFIG.PCW_SD1_PERIPHERAL_ENABLE {0} \
+###         CONFIG.PCW_SD1_SD1_IO {<Select>} \
+###         CONFIG.PCW_SDIO0_BASEADDR {0xE0100000} \
+###         CONFIG.PCW_SDIO0_HIGHADDR {0xE0100FFF} \
+###         CONFIG.PCW_SDIO1_BASEADDR {0xE0101000} \
+###         CONFIG.PCW_SDIO1_HIGHADDR {0xE0101FFF} \
+###         CONFIG.PCW_SDIO_PERIPHERAL_CLKSRC {IO PLL} \
+###         CONFIG.PCW_SDIO_PERIPHERAL_DIVISOR0 {20} \
+###         CONFIG.PCW_SDIO_PERIPHERAL_FREQMHZ {50} \
+###         CONFIG.PCW_SDIO_PERIPHERAL_VALID {1} \
+###         CONFIG.PCW_SINGLE_QSPI_DATA_MODE {x4} \
+###         CONFIG.PCW_SMC_CYCLE_T0 {NA} \
+###         CONFIG.PCW_SMC_CYCLE_T1 {NA} \
+###         CONFIG.PCW_SMC_CYCLE_T2 {NA} \
+###         CONFIG.PCW_SMC_CYCLE_T3 {NA} \
+###         CONFIG.PCW_SMC_CYCLE_T4 {NA} \
+###         CONFIG.PCW_SMC_CYCLE_T5 {NA} \
+###         CONFIG.PCW_SMC_CYCLE_T6 {NA} \
+###         CONFIG.PCW_SMC_PERIPHERAL_CLKSRC {IO PLL} \
+###         CONFIG.PCW_SMC_PERIPHERAL_DIVISOR0 {1} \
+###         CONFIG.PCW_SMC_PERIPHERAL_FREQMHZ {100} \
+###         CONFIG.PCW_SMC_PERIPHERAL_VALID {0} \
+###         CONFIG.PCW_SPI0_BASEADDR {0xE0006000} \
+###         CONFIG.PCW_SPI0_GRP_SS0_ENABLE {0} \
+###         CONFIG.PCW_SPI0_GRP_SS0_IO {<Select>} \
+###         CONFIG.PCW_SPI0_GRP_SS1_ENABLE {0} \
+###         CONFIG.PCW_SPI0_GRP_SS1_IO {<Select>} \
+###         CONFIG.PCW_SPI0_GRP_SS2_ENABLE {0} \
+###         CONFIG.PCW_SPI0_GRP_SS2_IO {<Select>} \
+###         CONFIG.PCW_SPI0_HIGHADDR {0xE0006FFF} \
+###         CONFIG.PCW_SPI0_PERIPHERAL_ENABLE {0} \
+###         CONFIG.PCW_SPI0_SPI0_IO {<Select>} \
+###         CONFIG.PCW_SPI1_BASEADDR {0xE0007000} \
+###         CONFIG.PCW_SPI1_GRP_SS0_ENABLE {0} \
+###         CONFIG.PCW_SPI1_GRP_SS0_IO {<Select>} \
+###         CONFIG.PCW_SPI1_GRP_SS1_ENABLE {0} \
+###         CONFIG.PCW_SPI1_GRP_SS1_IO {<Select>} \
+###         CONFIG.PCW_SPI1_GRP_SS2_ENABLE {0} \
+###         CONFIG.PCW_SPI1_GRP_SS2_IO {<Select>} \
+###         CONFIG.PCW_SPI1_HIGHADDR {0xE0007FFF} \
+###         CONFIG.PCW_SPI1_PERIPHERAL_ENABLE {0} \
+###         CONFIG.PCW_SPI1_SPI1_IO {<Select>} \
+###         CONFIG.PCW_SPI_PERIPHERAL_CLKSRC {IO PLL} \
+###         CONFIG.PCW_SPI_PERIPHERAL_DIVISOR0 {1} \
+###         CONFIG.PCW_SPI_PERIPHERAL_FREQMHZ {166.666666} \
+###         CONFIG.PCW_SPI_PERIPHERAL_VALID {0} \
+###         CONFIG.PCW_S_AXI_ACP_ARUSER_VAL {31} \
+###         CONFIG.PCW_S_AXI_ACP_AWUSER_VAL {31} \
+###         CONFIG.PCW_S_AXI_ACP_ID_WIDTH {3} \
+###         CONFIG.PCW_S_AXI_GP0_ID_WIDTH {6} \
+###         CONFIG.PCW_S_AXI_GP1_ID_WIDTH {6} \
+###         CONFIG.PCW_S_AXI_HP0_DATA_WIDTH {64} \
+###         CONFIG.PCW_S_AXI_HP0_ID_WIDTH {6} \
+###         CONFIG.PCW_S_AXI_HP1_DATA_WIDTH {64} \
+###         CONFIG.PCW_S_AXI_HP1_ID_WIDTH {6} \
+###         CONFIG.PCW_S_AXI_HP2_DATA_WIDTH {64} \
+###         CONFIG.PCW_S_AXI_HP2_ID_WIDTH {6} \
+###         CONFIG.PCW_S_AXI_HP3_DATA_WIDTH {64} \
+###         CONFIG.PCW_S_AXI_HP3_ID_WIDTH {6} \
+###         CONFIG.PCW_TPIU_PERIPHERAL_CLKSRC {External} \
+###         CONFIG.PCW_TPIU_PERIPHERAL_DIVISOR0 {1} \
+###         CONFIG.PCW_TPIU_PERIPHERAL_FREQMHZ {200} \
+###         CONFIG.PCW_TRACE_BUFFER_CLOCK_DELAY {12} \
+###         CONFIG.PCW_TRACE_BUFFER_FIFO_SIZE {128} \
+###         CONFIG.PCW_TRACE_GRP_16BIT_ENABLE {0} \
+###         CONFIG.PCW_TRACE_GRP_16BIT_IO {<Select>} \
+###         CONFIG.PCW_TRACE_GRP_2BIT_ENABLE {0} \
+###         CONFIG.PCW_TRACE_GRP_2BIT_IO {<Select>} \
+###         CONFIG.PCW_TRACE_GRP_32BIT_ENABLE {0} \
+###         CONFIG.PCW_TRACE_GRP_32BIT_IO {<Select>} \
+###         CONFIG.PCW_TRACE_GRP_4BIT_ENABLE {0} \
+###         CONFIG.PCW_TRACE_GRP_4BIT_IO {<Select>} \
+###         CONFIG.PCW_TRACE_GRP_8BIT_ENABLE {0} \
+###         CONFIG.PCW_TRACE_GRP_8BIT_IO {<Select>} \
+###         CONFIG.PCW_TRACE_INTERNAL_WIDTH {2} \
+###         CONFIG.PCW_TRACE_PERIPHERAL_ENABLE {0} \
+###         CONFIG.PCW_TRACE_PIPELINE_WIDTH {8} \
+###         CONFIG.PCW_TRACE_TRACE_IO {<Select>} \
+###         CONFIG.PCW_TTC0_BASEADDR {0xE0104000} \
+###         CONFIG.PCW_TTC0_CLK0_PERIPHERAL_CLKSRC {CPU_1X} \
+###         CONFIG.PCW_TTC0_CLK0_PERIPHERAL_DIVISOR0 {1} \
+###         CONFIG.PCW_TTC0_CLK0_PERIPHERAL_FREQMHZ {133.333333} \
+###         CONFIG.PCW_TTC0_CLK1_PERIPHERAL_CLKSRC {CPU_1X} \
+###         CONFIG.PCW_TTC0_CLK1_PERIPHERAL_DIVISOR0 {1} \
+###         CONFIG.PCW_TTC0_CLK1_PERIPHERAL_FREQMHZ {133.333333} \
+###         CONFIG.PCW_TTC0_CLK2_PERIPHERAL_CLKSRC {CPU_1X} \
+###         CONFIG.PCW_TTC0_CLK2_PERIPHERAL_DIVISOR0 {1} \
+###         CONFIG.PCW_TTC0_CLK2_PERIPHERAL_FREQMHZ {133.333333} \
+###         CONFIG.PCW_TTC0_HIGHADDR {0xE0104fff} \
+###         CONFIG.PCW_TTC0_PERIPHERAL_ENABLE {0} \
+###         CONFIG.PCW_TTC0_TTC0_IO {<Select>} \
+###         CONFIG.PCW_TTC1_BASEADDR {0xE0105000} \
+###         CONFIG.PCW_TTC1_CLK0_PERIPHERAL_CLKSRC {CPU_1X} \
+###         CONFIG.PCW_TTC1_CLK0_PERIPHERAL_DIVISOR0 {1} \
+###         CONFIG.PCW_TTC1_CLK0_PERIPHERAL_FREQMHZ {133.333333} \
+###         CONFIG.PCW_TTC1_CLK1_PERIPHERAL_CLKSRC {CPU_1X} \
+###         CONFIG.PCW_TTC1_CLK1_PERIPHERAL_DIVISOR0 {1} \
+###         CONFIG.PCW_TTC1_CLK1_PERIPHERAL_FREQMHZ {133.333333} \
+###         CONFIG.PCW_TTC1_CLK2_PERIPHERAL_CLKSRC {CPU_1X} \
+###         CONFIG.PCW_TTC1_CLK2_PERIPHERAL_DIVISOR0 {1} \
+###         CONFIG.PCW_TTC1_CLK2_PERIPHERAL_FREQMHZ {133.333333} \
+###         CONFIG.PCW_TTC1_HIGHADDR {0xE0105fff} \
+###         CONFIG.PCW_TTC1_PERIPHERAL_ENABLE {0} \
+###         CONFIG.PCW_TTC1_TTC1_IO {<Select>} \
+###         CONFIG.PCW_TTC_PERIPHERAL_FREQMHZ {50} \
+###         CONFIG.PCW_UART0_BASEADDR {0xE0000000} \
+###         CONFIG.PCW_UART0_BAUD_RATE {115200} \
+###         CONFIG.PCW_UART0_GRP_FULL_ENABLE {0} \
+###         CONFIG.PCW_UART0_GRP_FULL_IO {<Select>} \
+###         CONFIG.PCW_UART0_HIGHADDR {0xE0000FFF} \
+###         CONFIG.PCW_UART0_PERIPHERAL_ENABLE {1} \
+###         CONFIG.PCW_UART0_UART0_IO {MIO 14 .. 15} \
+###         CONFIG.PCW_UART1_BASEADDR {0xE0001000} \
+###         CONFIG.PCW_UART1_BAUD_RATE {115200} \
+###         CONFIG.PCW_UART1_GRP_FULL_ENABLE {0} \
+###         CONFIG.PCW_UART1_GRP_FULL_IO {<Select>} \
+###         CONFIG.PCW_UART1_HIGHADDR {0xE0001FFF} \
+###         CONFIG.PCW_UART1_PERIPHERAL_ENABLE {0} \
+###         CONFIG.PCW_UART1_UART1_IO {<Select>} \
+###         CONFIG.PCW_UART_PERIPHERAL_CLKSRC {IO PLL} \
+###         CONFIG.PCW_UART_PERIPHERAL_DIVISOR0 {10} \
+###         CONFIG.PCW_UART_PERIPHERAL_FREQMHZ {100} \
+###         CONFIG.PCW_UART_PERIPHERAL_VALID {1} \
+###         CONFIG.PCW_UIPARAM_ACT_DDR_FREQ_MHZ {525.000000} \
+###         CONFIG.PCW_UIPARAM_DDR_ADV_ENABLE {0} \
+###         CONFIG.PCW_UIPARAM_DDR_AL {0} \
+###         CONFIG.PCW_UIPARAM_DDR_BANK_ADDR_COUNT {3} \
+###         CONFIG.PCW_UIPARAM_DDR_BL {8} \
+###         CONFIG.PCW_UIPARAM_DDR_BOARD_DELAY0 {0.223} \
+###         CONFIG.PCW_UIPARAM_DDR_BOARD_DELAY1 {0.212} \
+###         CONFIG.PCW_UIPARAM_DDR_BOARD_DELAY2 {0.085} \
+###         CONFIG.PCW_UIPARAM_DDR_BOARD_DELAY3 {0.092} \
+###         CONFIG.PCW_UIPARAM_DDR_BUS_WIDTH {16 Bit} \
+###         CONFIG.PCW_UIPARAM_DDR_CL {7} \
+###         CONFIG.PCW_UIPARAM_DDR_CLOCK_0_LENGTH_MM {25.8} \
+###         CONFIG.PCW_UIPARAM_DDR_CLOCK_0_PACKAGE_LENGTH {80.4535} \
+###         CONFIG.PCW_UIPARAM_DDR_CLOCK_0_PROPOGATION_DELAY {160} \
+###         CONFIG.PCW_UIPARAM_DDR_CLOCK_1_LENGTH_MM {25.8} \
+###         CONFIG.PCW_UIPARAM_DDR_CLOCK_1_PACKAGE_LENGTH {80.4535} \
+###         CONFIG.PCW_UIPARAM_DDR_CLOCK_1_PROPOGATION_DELAY {160} \
+###         CONFIG.PCW_UIPARAM_DDR_CLOCK_2_LENGTH_MM {0} \
+###         CONFIG.PCW_UIPARAM_DDR_CLOCK_2_PACKAGE_LENGTH {80.4535} \
+###         CONFIG.PCW_UIPARAM_DDR_CLOCK_2_PROPOGATION_DELAY {160} \
+###         CONFIG.PCW_UIPARAM_DDR_CLOCK_3_LENGTH_MM {0} \
+###         CONFIG.PCW_UIPARAM_DDR_CLOCK_3_PACKAGE_LENGTH {80.4535} \
+###         CONFIG.PCW_UIPARAM_DDR_CLOCK_3_PROPOGATION_DELAY {160} \
+###         CONFIG.PCW_UIPARAM_DDR_CLOCK_STOP_EN {0} \
+###         CONFIG.PCW_UIPARAM_DDR_COL_ADDR_COUNT {10} \
+###         CONFIG.PCW_UIPARAM_DDR_CWL {6} \
+###         CONFIG.PCW_UIPARAM_DDR_DEVICE_CAPACITY {4096 MBits} \
+###         CONFIG.PCW_UIPARAM_DDR_DQS_0_LENGTH_MM {15.6} \
+###         CONFIG.PCW_UIPARAM_DDR_DQS_0_PACKAGE_LENGTH {105.056} \
+###         CONFIG.PCW_UIPARAM_DDR_DQS_0_PROPOGATION_DELAY {160} \
+###         CONFIG.PCW_UIPARAM_DDR_DQS_1_LENGTH_MM {18.8} \
+###         CONFIG.PCW_UIPARAM_DDR_DQS_1_PACKAGE_LENGTH {66.904} \
+###         CONFIG.PCW_UIPARAM_DDR_DQS_1_PROPOGATION_DELAY {160} \
+###         CONFIG.PCW_UIPARAM_DDR_DQS_2_LENGTH_MM {0} \
+###         CONFIG.PCW_UIPARAM_DDR_DQS_2_PACKAGE_LENGTH {89.1715} \
+###         CONFIG.PCW_UIPARAM_DDR_DQS_2_PROPOGATION_DELAY {160} \
+###         CONFIG.PCW_UIPARAM_DDR_DQS_3_LENGTH_MM {0} \
+###         CONFIG.PCW_UIPARAM_DDR_DQS_3_PACKAGE_LENGTH {113.63} \
+###         CONFIG.PCW_UIPARAM_DDR_DQS_3_PROPOGATION_DELAY {160} \
+###         CONFIG.PCW_UIPARAM_DDR_DQS_TO_CLK_DELAY_0 {0.040} \
+###         CONFIG.PCW_UIPARAM_DDR_DQS_TO_CLK_DELAY_1 {0.058} \
+###         CONFIG.PCW_UIPARAM_DDR_DQS_TO_CLK_DELAY_2 {0.000} \
+###         CONFIG.PCW_UIPARAM_DDR_DQS_TO_CLK_DELAY_3 {0.000} \
+###         CONFIG.PCW_UIPARAM_DDR_DQ_0_LENGTH_MM {16.5} \
+###         CONFIG.PCW_UIPARAM_DDR_DQ_0_PACKAGE_LENGTH {98.503} \
+###         CONFIG.PCW_UIPARAM_DDR_DQ_0_PROPOGATION_DELAY {160} \
+###         CONFIG.PCW_UIPARAM_DDR_DQ_1_LENGTH_MM {18} \
+###         CONFIG.PCW_UIPARAM_DDR_DQ_1_PACKAGE_LENGTH {68.5855} \
+###         CONFIG.PCW_UIPARAM_DDR_DQ_1_PROPOGATION_DELAY {160} \
+###         CONFIG.PCW_UIPARAM_DDR_DQ_2_LENGTH_MM {0} \
+###         CONFIG.PCW_UIPARAM_DDR_DQ_2_PACKAGE_LENGTH {90.295} \
+###         CONFIG.PCW_UIPARAM_DDR_DQ_2_PROPOGATION_DELAY {160} \
+###         CONFIG.PCW_UIPARAM_DDR_DQ_3_LENGTH_MM {0} \
+###         CONFIG.PCW_UIPARAM_DDR_DQ_3_PACKAGE_LENGTH {103.977} \
+###         CONFIG.PCW_UIPARAM_DDR_DQ_3_PROPOGATION_DELAY {160} \
+###         CONFIG.PCW_UIPARAM_DDR_DRAM_WIDTH {16 Bits} \
+###         CONFIG.PCW_UIPARAM_DDR_ECC {Disabled} \
+###         CONFIG.PCW_UIPARAM_DDR_ENABLE {1} \
+###         CONFIG.PCW_UIPARAM_DDR_FREQ_MHZ {525} \
+###         CONFIG.PCW_UIPARAM_DDR_HIGH_TEMP {Normal (0-85)} \
+###         CONFIG.PCW_UIPARAM_DDR_MEMORY_TYPE {DDR 3} \
+###         CONFIG.PCW_UIPARAM_DDR_PARTNO {Custom} \
+###         CONFIG.PCW_UIPARAM_DDR_ROW_ADDR_COUNT {15} \
+###         CONFIG.PCW_UIPARAM_DDR_SPEED_BIN {DDR3_1066F} \
+###         CONFIG.PCW_UIPARAM_DDR_TRAIN_DATA_EYE {1} \
+###         CONFIG.PCW_UIPARAM_DDR_TRAIN_READ_GATE {1} \
+###         CONFIG.PCW_UIPARAM_DDR_TRAIN_WRITE_LEVEL {1} \
+###         CONFIG.PCW_UIPARAM_DDR_T_FAW {40.0} \
+###         CONFIG.PCW_UIPARAM_DDR_T_RAS_MIN {35.0} \
+###         CONFIG.PCW_UIPARAM_DDR_T_RC {50.625} \
+###         CONFIG.PCW_UIPARAM_DDR_T_RCD {13.125} \
+###         CONFIG.PCW_UIPARAM_DDR_T_RP {13.125} \
+###         CONFIG.PCW_UIPARAM_DDR_USE_INTERNAL_VREF {0} \
+###         CONFIG.PCW_UIPARAM_GENERATE_SUMMARY {NA} \
+###         CONFIG.PCW_USB0_BASEADDR {0xE0102000} \
+###         CONFIG.PCW_USB0_HIGHADDR {0xE0102fff} \
+###         CONFIG.PCW_USB0_PERIPHERAL_ENABLE {1} \
+###         CONFIG.PCW_USB0_PERIPHERAL_FREQMHZ {60} \
+###         CONFIG.PCW_USB0_RESET_ENABLE {0} \
+###         CONFIG.PCW_USB0_RESET_IO {<Select>} \
+###         CONFIG.PCW_USB0_USB0_IO {MIO 28 .. 39} \
+###         CONFIG.PCW_USB1_BASEADDR {0xE0103000} \
+###         CONFIG.PCW_USB1_HIGHADDR {0xE0103fff} \
+###         CONFIG.PCW_USB1_PERIPHERAL_ENABLE {0} \
+###         CONFIG.PCW_USB1_PERIPHERAL_FREQMHZ {60} \
+###         CONFIG.PCW_USB1_RESET_ENABLE {0} \
+###         CONFIG.PCW_USB1_RESET_IO {<Select>} \
+###         CONFIG.PCW_USB1_USB1_IO {<Select>} \
+###         CONFIG.PCW_USB_RESET_ENABLE {0} \
+###         CONFIG.PCW_USB_RESET_POLARITY {Active Low} \
+###         CONFIG.PCW_USB_RESET_SELECT {<Select>} \
+###         CONFIG.PCW_VALUE_SILVERSION {3} \
+###         CONFIG.PCW_WDT_PERIPHERAL_CLKSRC {CPU_1X} \
+###         CONFIG.PCW_WDT_PERIPHERAL_DIVISOR0 {1} \
+###         CONFIG.PCW_WDT_PERIPHERAL_ENABLE {0} \
+###         CONFIG.PCW_WDT_PERIPHERAL_FREQMHZ {133.333333} \
+###         CONFIG.PCW_WDT_WDT_IO {<Select>} \
+###     ]
+### }
+## namespace eval pynq_z2 {
+##     # What the PYNQ-Z2 boot loader leaves in the PS (from base.hwh, see above).
+##     variable crystal_mhz  50
+##     variable iopll_fbdiv  20
+##     variable armpll_fbdiv 26
+##     variable ddrpll_fbdiv 21
+## }
+## proc pynq_z2_ps7_config {ps {fclk0_mhz 100}} {
+##     set_property -dict $pynq_z2::base_ps7_config $ps
+##     set_property CONFIG.PCW_FPGA0_PERIPHERAL_FREQMHZ $fclk0_mhz $ps
+##     set bad {}
+##     dict for {k v} $pynq_z2::base_ps7_config {
+##         # FCLK0's own derived values change if a non-base FCLK0 is requested.
+##         if {$fclk0_mhz != 100 && [regexp {FPGA0|FCLK0|CLK0_FREQ} $k]} { continue }
+##         if {[get_property $k $ps] ne $v} { lappend bad "$k=[get_property $k $ps] (base $v)" }
+##     }
+##     if {[llength $bad]} {
+##         error "pynq_z2_ps7_config: [llength $bad] parameter(s) differ from base.hwh: [join $bad {; }]"
+##     }
+##     puts "pynq_z2_ps7_config: [dict size $pynq_z2::base_ps7_config] PS7 parameters match base.hwh (md5 $pynq_z2::base_hwh_md5)"
+## }
+## proc pynq_z2_hwh_params {hwh} {
+##     set fh [open $hwh r]; set txt [read $fh]; close $fh
+##     set d [dict create]
+##     foreach {- name val} [regexp -all -inline {NAME="(PCW_[A-Z0-9_]+)" VALUE="([^"]*)"} $txt] {
+##         if {[dict exists $d $name] && [dict get $d $name] ne $val} {
+##             error "pynq_z2_check_hwh: $name has two values in $hwh"
+##         }
+##         dict set d $name $val
+##     }
+##     return $d
+## }
+## proc pynq_z2_check_hwh {hwh {report_file ""} {fclk0_mhz 100}} {
+##     set p [pynq_z2_hwh_params $hwh]
+##     set need {PCW_CRYSTAL_PERIPHERAL_FREQMHZ PCW_IOPLL_CTRL_FBDIV PCW_ARMPLL_CTRL_FBDIV
+##               PCW_DDRPLL_CTRL_FBDIV PCW_FCLK0_PERIPHERAL_CLKSRC
+##               PCW_FCLK0_PERIPHERAL_DIVISOR0 PCW_FCLK0_PERIPHERAL_DIVISOR1}
+##     foreach n $need {
+##         if {![dict exists $p $n]} { error "pynq_z2_check_hwh: $n missing from $hwh" }
+##     }
+##     set xtal [dict get $p PCW_CRYSTAL_PERIPHERAL_FREQMHZ]
+##     set iofb [dict get $p PCW_IOPLL_CTRL_FBDIV]
+##     set d0   [dict get $p PCW_FCLK0_PERIPHERAL_DIVISOR0]
+##     set d1   [dict get $p PCW_FCLK0_PERIPHERAL_DIVISOR1]
+##     set src  [dict get $p PCW_FCLK0_PERIPHERAL_CLKSRC]
+##     # What the board will really produce: boot-loader IO PLL / the .hwh divisors.
+##     set board_io  [expr {$pynq_z2::crystal_mhz * $pynq_z2::iopll_fbdiv}]
+##     set board_f0  [expr {double($board_io) / ($d0 * $d1)}]
+## 
+##     set rows {}
+##     set fails 0
+##     foreach {what got want ok} [list \
+##         "PS crystal (MHz)"          $xtal [expr {$pynq_z2::crystal_mhz}] [expr {$xtal == $pynq_z2::crystal_mhz}] \
+##         "IO PLL FBDIV"              $iofb $pynq_z2::iopll_fbdiv  [expr {$iofb == $pynq_z2::iopll_fbdiv}] \
+##         "ARM PLL FBDIV"             [dict get $p PCW_ARMPLL_CTRL_FBDIV] $pynq_z2::armpll_fbdiv \
+##                                     [expr {[dict get $p PCW_ARMPLL_CTRL_FBDIV] == $pynq_z2::armpll_fbdiv}] \
+##         "DDR PLL FBDIV"             [dict get $p PCW_DDRPLL_CTRL_FBDIV] $pynq_z2::ddrpll_fbdiv \
+##                                     [expr {[dict get $p PCW_DDRPLL_CTRL_FBDIV] == $pynq_z2::ddrpll_fbdiv}] \
+##         "FCLK0 source"              $src "IO PLL" [expr {$src eq "IO PLL"}] \
+##         "FCLK0 on board (MHz)"      [format %.3f $board_f0] $fclk0_mhz \
+##                                     [expr {abs($board_f0 - $fclk0_mhz) < 1e-9}] \
+##     ] {
+##         lappend rows [format "%-4s %-22s got %-10s want %s" [expr {$ok ? "PASS" : "FAIL"}] $what $got $want]
+##         if {!$ok} { incr fails }
+##     }
+##     set hdr [list "pynq_z2_check_hwh: $hwh" \
+##         "FCLK0 divisors $d0 x $d1; board IO PLL $pynq_z2::crystal_mhz x $pynq_z2::iopll_fbdiv = $board_io MHz -> $board_io / ($d0 x $d1) = [format %.3f $board_f0] MHz"]
+##     set out [join [concat $hdr $rows [list "RESULT: [expr {$fails ? "FAIL ($fails)" : "PASS"}]"]] "\n"]
+##     puts $out
+##     if {$report_file ne ""} {
+##         set fh [open $report_file w]; puts $fh $out; close $fh
+##     }
+##     if {$fails} { error "pynq_z2_check_hwh: $fails check(s) failed for $hwh; see above" }
+##     return 1
+## }
+# set proj e3b_accel
+# set bd   accel
+# set part xc7z020clg400-1
+# set rtl  [file join $repo rtl]
+# create_project $proj $out -part $part -force
+create_project: Time (s): cpu = 00:00:10 ; elapsed = 00:00:09 . Memory (MB): peak = 519.234 ; gain = 212.684
+# add_files -norecurse [list [file join $rtl mac_cell.v] [file join $rtl systolic_array.v] \
+#                            [file join $rtl systolic_axi.v]]
+# set_property verilog_define {SYNTHESIS=1} [get_filesets sources_1]
+# update_compile_order -fileset sources_1
+# create_bd_design accel
+Wrote  : <C:\fpga\e3b\e3b_accel.srcs\sources_1\bd\accel\accel.bd> 
+# set ps [create_bd_cell -type ip -vlnv xilinx.com:ip:processing_system7 ps7]
+# set_property CONFIG.PCW_USE_M_AXI_GP0 {1} $ps
+# apply_bd_automation -rule xilinx.com:bd_rule:processing_system7 \
+#     -config {make_external "FIXED_IO, DDR" apply_board_preset "0" Master "Disable" Slave "Disable"} $ps
+WARNING: [Boardtcl 53-1] No current board_part set.
+# pynq_z2_ps7_config $ps 100   
+pynq_z2_ps7_config: 833 PS7 parameters match base.hwh (md5 098a519f0ab6dfa850fb4e57a481acc7)
+# set_property -dict [list CONFIG.PCW_USE_S_AXI_HP0 {1} CONFIG.PCW_S_AXI_HP0_DATA_WIDTH {64}] $ps
+# set dma [create_bd_cell -type ip -vlnv xilinx.com:ip:axi_dma axi_dma]
+# set_property -dict [list \
+#     CONFIG.c_include_sg               {0} \
+#     CONFIG.c_sg_length_width          {26} \
+#     CONFIG.c_include_mm2s             {1} \
+#     CONFIG.c_include_s2mm             {1} \
+#     CONFIG.c_addr_width               {32} \
+#     CONFIG.c_m_axi_mm2s_data_width    {64} \
+#     CONFIG.c_m_axis_mm2s_tdata_width  {64} \
+#     CONFIG.c_m_axi_s2mm_data_width    {64} \
+#     CONFIG.c_s_axis_s2mm_tdata_width  {64} \
+#     CONFIG.c_mm2s_burst_size          {16} \
+#     CONFIG.c_s2mm_burst_size          {16} \
+# ] $dma
+WARNING: [IP_Flow 19-587] [HDL Parser] HDL port or parameter 'beat' has a dependency on the module local parameter or undefined parameter 'BEAT_W'.
+WARNING: [IP_Flow 19-587] [HDL Parser] HDL port or parameter 'busy' has a dependency on the module local parameter or undefined parameter 'S_IDLE'.
+WARNING: [IP_Flow 19-587] [HDL Parser] HDL port or parameter 'beat_last' has a dependency on the module local parameter or undefined parameter 'B'.
+WARNING: [IP_Flow 19-587] [HDL Parser] HDL port or parameter 'beat_last' has a dependency on the module local parameter or undefined parameter 'BEAT_W'.
+WARNING: [IP_Flow 19-587] [HDL Parser] HDL port or parameter 'run_ok' has a dependency on the module local parameter or undefined parameter 'S_RUN'.
+WARNING: [IP_Flow 19-587] [HDL Parser] HDL port or parameter 'in_final' has a dependency on the module local parameter or undefined parameter 'S_RUN'.
+WARNING: [IP_Flow 19-587] [HDL Parser] HDL port or parameter 'job_end' has a dependency on the module local parameter or undefined parameter 'S_RUN'.
+WARNING: [IP_Flow 19-587] [HDL Parser] HDL port or parameter 'y_row' has a dependency on the module local parameter or undefined parameter 'ROW_W'.
+INFO: [IP_Flow 19-5107] Inferred bus interface 'm_axis' of definition 'xilinx.com:interface:axis:1.0' (from Xilinx Repository).
+INFO: [IP_Flow 19-5107] Inferred bus interface 's_axis' of definition 'xilinx.com:interface:axis:1.0' (from Xilinx Repository).
+INFO: [IP_Flow 19-5107] Inferred bus interface 's_axi' of definition 'xilinx.com:interface:aximm:1.0' (from Xilinx Repository).
+INFO: [IP_Flow 19-5107] Inferred bus interface 'aresetn' of definition 'xilinx.com:signal:reset:1.0' (from Xilinx Repository).
+INFO: [IP_Flow 19-5107] Inferred bus interface 'aclk' of definition 'xilinx.com:signal:clock:1.0' (from Xilinx Repository).
+INFO: [IP_Flow 19-4728] Bus Interface 'aresetn': Added interface parameter 'POLARITY' with value 'ACTIVE_LOW'.
+INFO: [IP_Flow 19-4728] Bus Interface 'aclk': Added interface parameter 'ASSOCIATED_BUSIF' with value 'm_axis'.
+INFO: [IP_Flow 19-4728] Bus Interface 'aclk': Added interface parameter 'ASSOCIATED_RESET' with value 'aresetn'.
+WARNING: [IP_Flow 19-11770] Clock interface 'aclk' has no FREQ_HZ parameter.
+# set acc [create_bd_cell -type module -reference systolic_axi systolic]
+# set_property -dict [list CONFIG.N {8} CONFIG.DATA_W {8} CONFIG.ACC_W {32} CONFIG.OUT_W {64}] $acc
+# foreach slv [list axi_dma/S_AXI_LITE systolic/s_axi] {
+#     apply_bd_automation -rule xilinx.com:bd_rule:axi4 \
+#         -config [list Clk_master {/ps7/FCLK_CLK0 (100 MHz)} Clk_slave {Auto} Clk_xbar {Auto} \
+#                       Master {/ps7/M_AXI_GP0} Slave /$slv intc_ip {Auto} master_apm {0}] \
+#         [get_bd_intf_pins $slv]
+# }
+Slave segment '/axi_dma/S_AXI_LITE/Reg' is being assigned into address space '/ps7/Data' at <0x4040_0000 [ 64K ]>.
+Slave segment '/systolic/s_axi/reg0' is being assigned into address space '/ps7/Data' at <0x4000_0000 [ 4K ]>.
+# set mem [create_bd_cell -type ip -vlnv xilinx.com:ip:axi_interconnect axi_mem_intercon]
+# set_property -dict [list CONFIG.NUM_SI {2} CONFIG.NUM_MI {1}] $mem
+# connect_bd_intf_net [get_bd_intf_pins axi_dma/M_AXI_MM2S] [get_bd_intf_pins axi_mem_intercon/S00_AXI]
+# connect_bd_intf_net [get_bd_intf_pins axi_dma/M_AXI_S2MM] [get_bd_intf_pins axi_mem_intercon/S01_AXI]
+# connect_bd_intf_net [get_bd_intf_pins axi_mem_intercon/M00_AXI] [get_bd_intf_pins ps7/S_AXI_HP0]
+# connect_bd_intf_net [get_bd_intf_pins axi_dma/M_AXIS_MM2S] [get_bd_intf_pins systolic/s_axis]
+# connect_bd_intf_net [get_bd_intf_pins systolic/m_axis]     [get_bd_intf_pins axi_dma/S_AXIS_S2MM]
+# set rst [get_bd_cells -filter {VLNV =~ "*proc_sys_reset*"}]
+# if {[llength $rst] != 1} { error "expected one proc_sys_reset, found: $rst" }
+# proc e3b_unwired {pin} { expr {[llength [get_bd_nets -quiet -of_objects $pin]] == 0} }
+# foreach c [list ps7 axi_dma systolic axi_mem_intercon] {
+#     foreach pin [get_bd_pins -of_objects [get_bd_cells $c] -filter {TYPE == clk && DIR == I}] {
+#         if {[e3b_unwired $pin]} { connect_bd_net [get_bd_pins ps7/FCLK_CLK0] $pin }
+#     }
+#     foreach pin [get_bd_pins -of_objects [get_bd_cells $c] -filter {TYPE == rst && DIR == I}] {
+#         if {![e3b_unwired $pin]} { continue }
+#         if {[get_property NAME $pin] eq "ARESETN"} {
+#             connect_bd_net [get_bd_pins $rst/interconnect_aresetn] $pin
+#         } else {
+#             connect_bd_net [get_bd_pins $rst/peripheral_aresetn] $pin
+#         }
+#     }
+# }
+WARNING: [BD 5-235] No pins matched 'get_bd_pins -of_objects /rst_ps7_100M -filter {TYPE == rst && DIR == I}'
+# assign_bd_address
+INFO: [BD 41-3093] Triggering Legacy Auto Assign Algorithm
+Slave segment '/ps7/S_AXI_HP0/HP0_DDR_LOWOCM' is being assigned into address space '/axi_dma/Data_MM2S' at <0x0000_0000 [ 512M ]>.
+Slave segment '/ps7/S_AXI_HP0/HP0_DDR_LOWOCM' is being assigned into address space '/axi_dma/Data_S2MM' at <0x0000_0000 [ 512M ]>.
+# validate_bd_design
+# foreach sp {axi_dma/Data_MM2S axi_dma/Data_S2MM} {
+#     set segs [get_bd_addr_segs -of_objects [get_bd_addr_spaces $sp]]
+#     if {[llength [lsearch -all -glob $segs *HP0_DDR*]] != 1} {
+#         error "E3b gate: $sp does not reach DDR through HP0 (segments: $segs)"
+#     }
+# }
+# set ps_segs [get_bd_addr_segs -of_objects [get_bd_addr_spaces ps7/Data]]
+# foreach want {*axi_dma* *systolic*} {
+#     if {[llength [lsearch -all -glob $ps_segs $want]] != 1} {
+#         error "E3b gate: ps7/Data has no single segment matching $want (segments: $ps_segs)"
+#     }
+# }
+# puts "E3b gate: address paths OK"
+E3b gate: address paths OK
+# save_bd_design
+Wrote  : <C:\fpga\e3b\e3b_accel.srcs\sources_1\bd\accel\accel.bd> 
+# set bdfile [get_files $bd.bd]
+# make_wrapper -files $bdfile -top
+INFO: [BD 41-1662] The design 'accel.bd' is already validated. Therefore parameter propagation will not be re-run.
+WARNING: [BD 41-2384] Width mismatch when connecting pin: '/axi_mem_intercon/xbar/m_axi_bid'(1) to pin: '/axi_mem_intercon/m00_couplers/S_AXI_bid'(6) - Only lower order bits will be connected.
+WARNING: [BD 41-2384] Width mismatch when connecting pin: '/axi_mem_intercon/xbar/m_axi_rid'(1) to pin: '/axi_mem_intercon/m00_couplers/S_AXI_rid'(6) - Only lower order bits will be connected.
+WARNING: [BD 41-2384] Width mismatch when connecting pin: '/ps7/S_AXI_HP0_WID'(6) to pin: '/axi_mem_intercon/M00_AXI_wid'(1) - Only lower order bits will be connected.
+WARNING: [BD 41-2384] Width mismatch when connecting pin: '/ps7/S_AXI_HP0_ARID'(6) to pin: '/axi_mem_intercon/M00_AXI_arid'(1) - Only lower order bits will be connected.
+WARNING: [BD 41-2384] Width mismatch when connecting pin: '/ps7/S_AXI_HP0_AWID'(6) to pin: '/axi_mem_intercon/M00_AXI_awid'(1) - Only lower order bits will be connected.
+Verilog Output written to : C:/fpga/e3b/e3b_accel.gen/sources_1/bd/accel/synth/accel.v
+WARNING: [BD 41-2384] Width mismatch when connecting pin: '/axi_mem_intercon/xbar/m_axi_bid'(1) to pin: '/axi_mem_intercon/m00_couplers/S_AXI_bid'(6) - Only lower order bits will be connected.
+WARNING: [BD 41-2384] Width mismatch when connecting pin: '/axi_mem_intercon/xbar/m_axi_rid'(1) to pin: '/axi_mem_intercon/m00_couplers/S_AXI_rid'(6) - Only lower order bits will be connected.
+WARNING: [BD 41-2384] Width mismatch when connecting pin: '/ps7/S_AXI_HP0_WID'(6) to pin: '/axi_mem_intercon/M00_AXI_wid'(1) - Only lower order bits will be connected.
+WARNING: [BD 41-2384] Width mismatch when connecting pin: '/ps7/S_AXI_HP0_ARID'(6) to pin: '/axi_mem_intercon/M00_AXI_arid'(1) - Only lower order bits will be connected.
+WARNING: [BD 41-2384] Width mismatch when connecting pin: '/ps7/S_AXI_HP0_AWID'(6) to pin: '/axi_mem_intercon/M00_AXI_awid'(1) - Only lower order bits will be connected.
+Verilog Output written to : C:/fpga/e3b/e3b_accel.gen/sources_1/bd/accel/sim/accel.v
+Verilog Output written to : C:/fpga/e3b/e3b_accel.gen/sources_1/bd/accel/hdl/accel_wrapper.v
+# add_files -norecurse [file join $out $proj.gen sources_1 bd $bd hdl ${bd}_wrapper.v]
+# set_property top ${bd}_wrapper [current_fileset]
+# update_compile_order -fileset sources_1
+# launch_runs impl_1 -to_step write_bitstream -jobs 4
+INFO: [BD 41-1662] The design 'accel.bd' is already validated. Therefore parameter propagation will not be re-run.
+WARNING: [BD 41-2384] Width mismatch when connecting pin: '/axi_mem_intercon/xbar/m_axi_bid'(1) to pin: '/axi_mem_intercon/m00_couplers/S_AXI_bid'(6) - Only lower order bits will be connected.
+WARNING: [BD 41-2384] Width mismatch when connecting pin: '/axi_mem_intercon/xbar/m_axi_rid'(1) to pin: '/axi_mem_intercon/m00_couplers/S_AXI_rid'(6) - Only lower order bits will be connected.
+WARNING: [BD 41-2384] Width mismatch when connecting pin: '/ps7/S_AXI_HP0_WID'(6) to pin: '/axi_mem_intercon/M00_AXI_wid'(1) - Only lower order bits will be connected.
+WARNING: [BD 41-2384] Width mismatch when connecting pin: '/ps7/S_AXI_HP0_ARID'(6) to pin: '/axi_mem_intercon/M00_AXI_arid'(1) - Only lower order bits will be connected.
+WARNING: [BD 41-2384] Width mismatch when connecting pin: '/ps7/S_AXI_HP0_AWID'(6) to pin: '/axi_mem_intercon/M00_AXI_awid'(1) - Only lower order bits will be connected.
+Verilog Output written to : C:/fpga/e3b/e3b_accel.gen/sources_1/bd/accel/synth/accel.v
+WARNING: [BD 41-2384] Width mismatch when connecting pin: '/axi_mem_intercon/xbar/m_axi_bid'(1) to pin: '/axi_mem_intercon/m00_couplers/S_AXI_bid'(6) - Only lower order bits will be connected.
+WARNING: [BD 41-2384] Width mismatch when connecting pin: '/axi_mem_intercon/xbar/m_axi_rid'(1) to pin: '/axi_mem_intercon/m00_couplers/S_AXI_rid'(6) - Only lower order bits will be connected.
+WARNING: [BD 41-2384] Width mismatch when connecting pin: '/ps7/S_AXI_HP0_WID'(6) to pin: '/axi_mem_intercon/M00_AXI_wid'(1) - Only lower order bits will be connected.
+WARNING: [BD 41-2384] Width mismatch when connecting pin: '/ps7/S_AXI_HP0_ARID'(6) to pin: '/axi_mem_intercon/M00_AXI_arid'(1) - Only lower order bits will be connected.
+WARNING: [BD 41-2384] Width mismatch when connecting pin: '/ps7/S_AXI_HP0_AWID'(6) to pin: '/axi_mem_intercon/M00_AXI_awid'(1) - Only lower order bits will be connected.
+Verilog Output written to : C:/fpga/e3b/e3b_accel.gen/sources_1/bd/accel/sim/accel.v
+Verilog Output written to : C:/fpga/e3b/e3b_accel.gen/sources_1/bd/accel/hdl/accel_wrapper.v
+INFO: [IP_Flow 19-5611] Unable to find an associated reset port for the interface 'M_AXI_GP0'. A default connection has been created.
+INFO: [IP_Flow 19-5611] Unable to find an associated reset port for the interface 'S_AXI_HP0'. A default connection has been created.
+INFO: [BD 41-1029] Generation completed for the IP Integrator block ps7 .
+INFO: [BD 41-1029] Generation completed for the IP Integrator block axi_dma .
+INFO: [BD 41-1029] Generation completed for the IP Integrator block systolic .
+INFO: [BD 41-1029] Generation completed for the IP Integrator block ps7_axi_periph/xbar .
+WARNING: [IP_Flow 19-4994] Overwriting existing constraint file 'c:/fpga/e3b/e3b_accel.gen/sources_1/bd/accel/ip/accel_ps7_axi_periph_imp_auto_pc_0/accel_ps7_axi_periph_imp_auto_pc_0_ooc.xdc'
+INFO: [BD 41-1029] Generation completed for the IP Integrator block ps7_axi_periph/s00_couplers/auto_pc .
+INFO: [BD 41-1029] Generation completed for the IP Integrator block rst_ps7_100M .
+INFO: [BD 41-1029] Generation completed for the IP Integrator block axi_mem_intercon/xbar .
+WARNING: [IP_Flow 19-4994] Overwriting existing constraint file 'c:/fpga/e3b/e3b_accel.gen/sources_1/bd/accel/ip/accel_axi_mem_intercon_imp_auto_pc_0/accel_axi_mem_intercon_imp_auto_pc_0_ooc.xdc'
+INFO: [BD 41-1029] Generation completed for the IP Integrator block axi_mem_intercon/s00_couplers/auto_pc .
+WARNING: [IP_Flow 19-4994] Overwriting existing constraint file 'c:/fpga/e3b/e3b_accel.gen/sources_1/bd/accel/ip/accel_axi_mem_intercon_imp_auto_pc_1/accel_axi_mem_intercon_imp_auto_pc_1_ooc.xdc'
+INFO: [BD 41-1029] Generation completed for the IP Integrator block axi_mem_intercon/s01_couplers/auto_pc .
+Exporting to file C:/fpga/e3b/e3b_accel.gen/sources_1/bd/accel/hw_handoff/accel.hwh
+Generated Hardware Definition File C:/fpga/e3b/e3b_accel.gen/sources_1/bd/accel/synth/accel.hwdef
+[Fri Dec 18 16:37:43 2026] Launched accel_axi_mem_intercon_imp_auto_pc_0_synth_1, accel_axi_mem_intercon_imp_auto_pc_1_synth_1, accel_systolic_0_synth_1, accel_axi_dma_0_synth_1, accel_axi_mem_intercon_imp_xbar_0_synth_1, accel_ps7_axi_periph_imp_xbar_0_synth_1, accel_ps7_0_synth_1, accel_rst_ps7_100M_0_synth_1, accel_ps7_axi_periph_imp_auto_pc_0_synth_1, synth_1...
+Run output will be captured here:
+accel_axi_mem_intercon_imp_auto_pc_0_synth_1: C:/fpga/e3b/e3b_accel.runs/accel_axi_mem_intercon_imp_auto_pc_0_synth_1/runme.log
+accel_axi_mem_intercon_imp_auto_pc_1_synth_1: C:/fpga/e3b/e3b_accel.runs/accel_axi_mem_intercon_imp_auto_pc_1_synth_1/runme.log
+accel_systolic_0_synth_1: C:/fpga/e3b/e3b_accel.runs/accel_systolic_0_synth_1/runme.log
+accel_axi_dma_0_synth_1: C:/fpga/e3b/e3b_accel.runs/accel_axi_dma_0_synth_1/runme.log
+accel_axi_mem_intercon_imp_xbar_0_synth_1: C:/fpga/e3b/e3b_accel.runs/accel_axi_mem_intercon_imp_xbar_0_synth_1/runme.log
+accel_ps7_axi_periph_imp_xbar_0_synth_1: C:/fpga/e3b/e3b_accel.runs/accel_ps7_axi_periph_imp_xbar_0_synth_1/runme.log
+accel_ps7_0_synth_1: C:/fpga/e3b/e3b_accel.runs/accel_ps7_0_synth_1/runme.log
+accel_rst_ps7_100M_0_synth_1: C:/fpga/e3b/e3b_accel.runs/accel_rst_ps7_100M_0_synth_1/runme.log
+accel_ps7_axi_periph_imp_auto_pc_0_synth_1: C:/fpga/e3b/e3b_accel.runs/accel_ps7_axi_periph_imp_auto_pc_0_synth_1/runme.log
+synth_1: C:/fpga/e3b/e3b_accel.runs/synth_1/runme.log
+[Fri Dec 18 16:37:43 2026] Launched impl_1...
+Run output will be captured here: C:/fpga/e3b/e3b_accel.runs/impl_1/runme.log
+launch_runs: Time (s): cpu = 00:00:20 ; elapsed = 00:00:30 . Memory (MB): peak = 753.836 ; gain = 38.930
+# wait_on_run impl_1
+[Fri Dec 18 16:37:43 2026] Waiting for impl_1 to finish...
+
+*** Running vivado
+    with args -log accel_wrapper.vdi -applog -m64 -product Vivado -messageDb vivado.pb -mode batch -source accel_wrapper.tcl -notrace
+
+
+
+****** Vivado v2025.1 (64-bit)
+  **** SW Build 6140274 on Thu May 22 00:12:29 MDT 2025
+  **** IP Build 6138677 on Thu May 22 03:10:11 MDT 2025
+  **** SharedData Build 6139179 on Tue May 20 17:58:58 MDT 2025
+  **** Start of session at: Fri Dec 18 16:42:01 2026
+    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+    ** Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.
+
+source accel_wrapper.tcl -notrace
+create_project: Time (s): cpu = 00:00:08 ; elapsed = 00:00:08 . Memory (MB): peak = 519.586 ; gain = 212.180
+INFO: [IP_Flow 19-234] Refreshing IP repositories
+INFO: [IP_Flow 19-1704] No user IP repositories specified
+INFO: [IP_Flow 19-2313] Loaded Vivado IP repository 'C:/Xilinx/2025.1/Vivado/data/ip'.
+Command: link_design -top accel_wrapper -part xc7z020clg400-1
+Design is defaulting to srcset: sources_1
+Design is defaulting to constrset: constrs_1
+INFO: [Device 21-403] Loading part xc7z020clg400-1
+INFO: [Project 1-5699] Read binary netlist with skipMacroContent - 1
+INFO: [Project 1-454] Reading design checkpoint 'c:/fpga/e3b/e3b_accel.gen/sources_1/bd/accel/ip/accel_axi_dma_0/accel_axi_dma_0.dcp' for cell 'accel_i/axi_dma'
+INFO: [Project 1-454] Reading design checkpoint 'c:/fpga/e3b/e3b_accel.gen/sources_1/bd/accel/ip/accel_ps7_0/accel_ps7_0.dcp' for cell 'accel_i/ps7'
+INFO: [Project 1-454] Reading design checkpoint 'c:/fpga/e3b/e3b_accel.gen/sources_1/bd/accel/ip/accel_rst_ps7_100M_0/accel_rst_ps7_100M_0.dcp' for cell 'accel_i/rst_ps7_100M'
+INFO: [Project 1-454] Reading design checkpoint 'c:/fpga/e3b/e3b_accel.gen/sources_1/bd/accel/ip/accel_systolic_0/accel_systolic_0.dcp' for cell 'accel_i/systolic'
+INFO: [Project 1-454] Reading design checkpoint 'c:/fpga/e3b/e3b_accel.gen/sources_1/bd/accel/ip/accel_axi_mem_intercon_imp_xbar_0/accel_axi_mem_intercon_imp_xbar_0.dcp' for cell 'accel_i/axi_mem_intercon/xbar'
+INFO: [Project 1-454] Reading design checkpoint 'c:/fpga/e3b/e3b_accel.gen/sources_1/bd/accel/ip/accel_axi_mem_intercon_imp_auto_pc_0/accel_axi_mem_intercon_imp_auto_pc_0.dcp' for cell 'accel_i/axi_mem_intercon/s00_couplers/auto_pc'
+INFO: [Project 1-454] Reading design checkpoint 'c:/fpga/e3b/e3b_accel.gen/sources_1/bd/accel/ip/accel_axi_mem_intercon_imp_auto_pc_1/accel_axi_mem_intercon_imp_auto_pc_1.dcp' for cell 'accel_i/axi_mem_intercon/s01_couplers/auto_pc'
+INFO: [Project 1-454] Reading design checkpoint 'c:/fpga/e3b/e3b_accel.gen/sources_1/bd/accel/ip/accel_ps7_axi_periph_imp_xbar_0/accel_ps7_axi_periph_imp_xbar_0.dcp' for cell 'accel_i/ps7_axi_periph/xbar'
+INFO: [Project 1-454] Reading design checkpoint 'c:/fpga/e3b/e3b_accel.gen/sources_1/bd/accel/ip/accel_ps7_axi_periph_imp_auto_pc_0/accel_ps7_axi_periph_imp_auto_pc_0.dcp' for cell 'accel_i/ps7_axi_periph/s00_couplers/auto_pc'
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.254 . Memory (MB): peak = 827.809 ; gain = 0.000
+INFO: [Netlist 29-17] Analyzing 240 Unisim elements for replacement
+INFO: [Netlist 29-28] Unisim Transformation completed in 0 CPU seconds
+INFO: [Project 1-479] Netlist was created with Vivado 2025.1
+INFO: [Project 1-570] Preparing netlist for logic optimization
+Parsing XDC File [c:/fpga/e3b/e3b_accel.gen/sources_1/bd/accel/ip/accel_ps7_0/accel_ps7_0.xdc] for cell 'accel_i/ps7/inst'
+Finished Parsing XDC File [c:/fpga/e3b/e3b_accel.gen/sources_1/bd/accel/ip/accel_ps7_0/accel_ps7_0.xdc] for cell 'accel_i/ps7/inst'
+Parsing XDC File [c:/fpga/e3b/e3b_accel.gen/sources_1/bd/accel/ip/accel_axi_dma_0/accel_axi_dma_0.xdc] for cell 'accel_i/axi_dma/U0'
+Finished Parsing XDC File [c:/fpga/e3b/e3b_accel.gen/sources_1/bd/accel/ip/accel_axi_dma_0/accel_axi_dma_0.xdc] for cell 'accel_i/axi_dma/U0'
+Parsing XDC File [c:/fpga/e3b/e3b_accel.gen/sources_1/bd/accel/ip/accel_rst_ps7_100M_0/accel_rst_ps7_100M_0_board.xdc] for cell 'accel_i/rst_ps7_100M/U0'
+Finished Parsing XDC File [c:/fpga/e3b/e3b_accel.gen/sources_1/bd/accel/ip/accel_rst_ps7_100M_0/accel_rst_ps7_100M_0_board.xdc] for cell 'accel_i/rst_ps7_100M/U0'
+Parsing XDC File [c:/fpga/e3b/e3b_accel.gen/sources_1/bd/accel/ip/accel_axi_dma_0/accel_axi_dma_0_clocks.xdc] for cell 'accel_i/axi_dma/U0'
+Finished Parsing XDC File [c:/fpga/e3b/e3b_accel.gen/sources_1/bd/accel/ip/accel_axi_dma_0/accel_axi_dma_0_clocks.xdc] for cell 'accel_i/axi_dma/U0'
+INFO: [Project 1-1714] 10 XPM XDC files have been applied to the design.
+INFO: [Opt 31-138] Pushed 0 inverter(s) to 0 load pin(s).
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.007 . Memory (MB): peak = 1546.207 ; gain = 0.000
+INFO: [Project 1-111] Unisim Transformation Summary:
+  A total of 5 instances were transformed.
+  RAM32M => RAM32M (RAMD32(x6), RAMS32(x2)): 4 instances
+  RAM32X1D => RAM32X1D (RAMD32(x2)): 1 instance 
+
+21 Infos, 0 Warnings, 0 Critical Warnings and 0 Errors encountered.
+link_design completed successfully
+link_design: Time (s): cpu = 00:00:16 ; elapsed = 00:00:20 . Memory (MB): peak = 1546.207 ; gain = 988.738
+Command: opt_design
+Attempting to get a license for feature 'Implementation' and/or device 'xc7z020'
+INFO: [Common 17-349] Got license for feature 'Implementation' and/or device 'xc7z020'
+Running DRC as a precondition to command opt_design
+
+Starting DRC Task
+INFO: [DRC 23-27] Running DRC with 2 threads
+INFO: [Project 1-461] DRC finished with 0 Errors
+INFO: [Project 1-462] Please refer to the DRC report (report_drc) for more information.
+
+Time (s): cpu = 00:00:02 ; elapsed = 00:00:02 . Memory (MB): peak = 1546.207 ; gain = 0.000
+
+Starting Cache Timing Information Task
+INFO: [Timing 38-35] Done setting XDC timing constraints.
+Ending Cache Timing Information Task | Checksum: 190c78393
+
+Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.717 . Memory (MB): peak = 1546.207 ; gain = 0.000
+
+Starting Logic Optimization Task
+
+Phase 1 Initialization
+
+Phase 1.1 Core Generation And Design Setup
+Phase 1.1 Core Generation And Design Setup | Checksum: 190c78393
+
+Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.013 . Memory (MB): peak = 1951.141 ; gain = 0.000
+
+Phase 1.2 Setup Constraints And Sort Netlist
+Phase 1.2 Setup Constraints And Sort Netlist | Checksum: 190c78393
+
+Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.021 . Memory (MB): peak = 1951.141 ; gain = 0.000
+Phase 1 Initialization | Checksum: 190c78393
+
+Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.024 . Memory (MB): peak = 1951.141 ; gain = 0.000
+
+Phase 2 Timer Update And Timing Data Collection
+
+Phase 2.1 Timer Update
+Phase 2.1 Timer Update | Checksum: 190c78393
+
+Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.230 . Memory (MB): peak = 1951.141 ; gain = 0.000
+
+Phase 2.2 Timing Data Collection
+Phase 2.2 Timing Data Collection | Checksum: 190c78393
+
+Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.263 . Memory (MB): peak = 1951.141 ; gain = 0.000
+Phase 2 Timer Update And Timing Data Collection | Checksum: 190c78393
+
+Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.266 . Memory (MB): peak = 1951.141 ; gain = 0.000
+
+Phase 3 Retarget
+INFO: [Opt 31-1851] Number of loadless carry chains removed were: 0
+INFO: [Opt 31-1834] Total Chains To Be Transformed Were: 0 AND Number of Transformed insts Created are: 0
+INFO: [Opt 31-1566] Pulled 1 inverters resulting in an inversion of 19 pins
+INFO: [Opt 31-138] Pushed 3 inverter(s) to 7 load pin(s).
+INFO: [Opt 31-49] Retargeted 0 cell(s).
+Phase 3 Retarget | Checksum: 16e6aadd7
+
+Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.595 . Memory (MB): peak = 1951.141 ; gain = 0.000
+Retarget | Checksum: 16e6aadd7
+INFO: [Opt 31-389] Phase Retarget created 37 cells and removed 125 cells
+INFO: [Opt 31-1021] In phase Retarget, 27 netlist objects are constrained preventing optimization. Please run opt_design with -debug_log to get more detail. 
+
+Phase 4 Constant propagation
+INFO: [Opt 31-138] Pushed 0 inverter(s) to 0 load pin(s).
+Phase 4 Constant propagation | Checksum: 1b88dce1b
+
+Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.761 . Memory (MB): peak = 1951.141 ; gain = 0.000
+Constant propagation | Checksum: 1b88dce1b
+INFO: [Opt 31-389] Phase Constant propagation created 8 cells and removed 196 cells
+INFO: [Opt 31-1021] In phase Constant propagation, 27 netlist objects are constrained preventing optimization. Please run opt_design with -debug_log to get more detail. 
+
+Phase 5 Sweep
+INFO: [Constraints 18-11670] Building netlist checker database with flags, 0x8
+Done building netlist checker database: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.006 . Memory (MB): peak = 1951.141 ; gain = 0.000
+INFO: [Constraints 18-11670] Building netlist checker database with flags, 0x8
+Done building netlist checker database: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.008 . Memory (MB): peak = 1951.141 ; gain = 0.000
+Phase 5 Sweep | Checksum: 1762827ec
+
+Time (s): cpu = 00:00:01 ; elapsed = 00:00:01 . Memory (MB): peak = 1951.141 ; gain = 0.000
+Sweep | Checksum: 1762827ec
+INFO: [Opt 31-389] Phase Sweep created 0 cells and removed 212 cells
+INFO: [Opt 31-1021] In phase Sweep, 97 netlist objects are constrained preventing optimization. Please run opt_design with -debug_log to get more detail. 
+
+Phase 6 BUFG optimization
+Phase 6 BUFG optimization | Checksum: 1762827ec
+
+Time (s): cpu = 00:00:01 ; elapsed = 00:00:01 . Memory (MB): peak = 1951.141 ; gain = 0.000
+BUFG optimization | Checksum: 1762827ec
+INFO: [Opt 31-662] Phase BUFG optimization created 0 cells of which 0 are BUFGs and removed 0 cells.
+
+Phase 7 Shift Register Optimization
+INFO: [Opt 31-1064] SRL Remap converted 0 SRLs to 0 registers and converted 0 registers of register chains to 0 SRLs
+Phase 7 Shift Register Optimization | Checksum: 1762827ec
+
+Time (s): cpu = 00:00:01 ; elapsed = 00:00:01 . Memory (MB): peak = 1951.141 ; gain = 0.000
+Shift Register Optimization | Checksum: 1762827ec
+INFO: [Opt 31-389] Phase Shift Register Optimization created 0 cells and removed 0 cells
+
+Phase 8 Post Processing Netlist
+Phase 8 Post Processing Netlist | Checksum: 1918c45d2
+
+Time (s): cpu = 00:00:01 ; elapsed = 00:00:02 . Memory (MB): peak = 1951.141 ; gain = 0.000
+Post Processing Netlist | Checksum: 1918c45d2
+INFO: [Opt 31-389] Phase Post Processing Netlist created 0 cells and removed 0 cells
+INFO: [Opt 31-1021] In phase Post Processing Netlist, 33 netlist objects are constrained preventing optimization. Please run opt_design with -debug_log to get more detail. 
+
+Phase 9 Finalization
+
+Phase 9.1 Finalizing Design Cores and Updating Shapes
+Phase 9.1 Finalizing Design Cores and Updating Shapes | Checksum: ae6d5430
+
+Time (s): cpu = 00:00:01 ; elapsed = 00:00:02 . Memory (MB): peak = 1951.141 ; gain = 0.000
+
+Phase 9.2 Verifying Netlist Connectivity
+
+Starting Connectivity Check Task
+
+Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.024 . Memory (MB): peak = 1951.141 ; gain = 0.000
+Phase 9.2 Verifying Netlist Connectivity | Checksum: ae6d5430
+
+Time (s): cpu = 00:00:01 ; elapsed = 00:00:02 . Memory (MB): peak = 1951.141 ; gain = 0.000
+Phase 9 Finalization | Checksum: ae6d5430
+
+Time (s): cpu = 00:00:01 ; elapsed = 00:00:02 . Memory (MB): peak = 1951.141 ; gain = 0.000
+Opt_design Change Summary
+=========================
+
+
+-------------------------------------------------------------------------------------------------------------------------
+|  Phase                        |  #Cells created  |  #Cells Removed  |  #Constrained objects preventing optimizations  |
+-------------------------------------------------------------------------------------------------------------------------
+|  Retarget                     |              37  |             125  |                                             27  |
+|  Constant propagation         |               8  |             196  |                                             27  |
+|  Sweep                        |               0  |             212  |                                             97  |
+|  BUFG optimization            |               0  |               0  |                                              0  |
+|  Shift Register Optimization  |               0  |               0  |                                              0  |
+|  Post Processing Netlist      |               0  |               0  |                                             33  |
+-------------------------------------------------------------------------------------------------------------------------
+
+
+Ending Logic Optimization Task | Checksum: ae6d5430
+
+Time (s): cpu = 00:00:01 ; elapsed = 00:00:02 . Memory (MB): peak = 1951.141 ; gain = 0.000
+
+Starting Power Optimization Task
+INFO: [Pwropt 34-132] Skipping clock gating for clocks with a period < 2.00 ns.
+INFO: [Pwropt 34-9] Applying IDT optimizations ...
+INFO: [Pwropt 34-10] Applying ODC optimizations ...
+INFO: [Timing 38-35] Done setting XDC timing constraints.
+Running Vector-less Activity Propagation...
+
+Finished Running Vector-less Activity Propagation
+
+
+Starting PowerOpt Patch Enables Task
+INFO: [Pwropt 34-162] WRITE_MODE attribute of 0 BRAM(s) out of a total of 4 has been updated to save power. Run report_power_opt to get a complete listing of the BRAMs updated.
+INFO: [Pwropt 34-201] Structural ODC has moved 2 WE to EN ports
+Number of BRAM Ports augmented: 7 newly gated: 2 Total Ports: 8
+Ending PowerOpt Patch Enables Task | Checksum: 1c6d5c1d8
+
+Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.080 . Memory (MB): peak = 2089.777 ; gain = 0.000
+Ending Power Optimization Task | Checksum: 1c6d5c1d8
+
+Time (s): cpu = 00:00:05 ; elapsed = 00:00:04 . Memory (MB): peak = 2089.777 ; gain = 138.637
+
+Starting Final Cleanup Task
+
+Starting Logic Optimization Task
+INFO: [Timing 38-35] Done setting XDC timing constraints.
+Ending Logic Optimization Task | Checksum: 100dd3c87
+
+Time (s): cpu = 00:00:01 ; elapsed = 00:00:01 . Memory (MB): peak = 2089.777 ; gain = 0.000
+Ending Final Cleanup Task | Checksum: 100dd3c87
+
+Time (s): cpu = 00:00:05 ; elapsed = 00:00:05 . Memory (MB): peak = 2089.777 ; gain = 0.000
+
+Starting Netlist Obfuscation Task
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.004 . Memory (MB): peak = 2089.777 ; gain = 0.000
+Ending Netlist Obfuscation Task | Checksum: 100dd3c87
+
+Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.008 . Memory (MB): peak = 2089.777 ; gain = 0.000
+INFO: [Common 17-83] Releasing license: Implementation
+53 Infos, 0 Warnings, 0 Critical Warnings and 0 Errors encountered.
+opt_design completed successfully
+opt_design: Time (s): cpu = 00:00:18 ; elapsed = 00:00:17 . Memory (MB): peak = 2089.777 ; gain = 543.570
+INFO: [Vivado 12-24828] Executing command : report_drc -file accel_wrapper_drc_opted.rpt -pb accel_wrapper_drc_opted.pb -rpx accel_wrapper_drc_opted.rpx
+Command: report_drc -file accel_wrapper_drc_opted.rpt -pb accel_wrapper_drc_opted.pb -rpx accel_wrapper_drc_opted.rpx
+INFO: [IP_Flow 19-1839] IP Catalog is up to date.
+INFO: [DRC 23-27] Running DRC with 2 threads
+INFO: [Vivado_Tcl 2-168] The results of DRC are in file C:/fpga/e3b/e3b_accel.runs/impl_1/accel_wrapper_drc_opted.rpt.
+report_drc completed successfully
+INFO: [Timing 38-480] Writing timing data to binary archive.
+Wrote PlaceDB: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.014 . Memory (MB): peak = 2089.777 ; gain = 0.000
+Wrote PulsedLatchDB: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 2089.777 ; gain = 0.000
+Writing XDEF routing.
+Write ShapeDB Complete: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.019 . Memory (MB): peak = 2089.777 ; gain = 0.000
+Writing XDEF routing logical nets.
+Writing XDEF routing special nets.
+Wrote RouteStorage: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.042 . Memory (MB): peak = 2089.777 ; gain = 0.000
+Wrote Netlist Cache: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.001 . Memory (MB): peak = 2089.777 ; gain = 0.000
+Wrote Device Cache: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.015 . Memory (MB): peak = 2089.777 ; gain = 0.000
+Write Physdb Complete: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.081 . Memory (MB): peak = 2089.777 ; gain = 0.000
+INFO: [Common 17-1381] The checkpoint 'C:/fpga/e3b/e3b_accel.runs/impl_1/accel_wrapper_opt.dcp' has been generated.
+Command: place_design
+Attempting to get a license for feature 'Implementation' and/or device 'xc7z020'
+INFO: [Common 17-349] Got license for feature 'Implementation' and/or device 'xc7z020'
+INFO: [Common 17-83] Releasing license: Implementation
+INFO: [DRC 23-27] Running DRC with 2 threads
+INFO: [Vivado_Tcl 4-198] DRC finished with 0 Errors
+INFO: [Vivado_Tcl 4-199] Please refer to the DRC report (report_drc) for more information.
+Running DRC as a precondition to command place_design
+INFO: [DRC 23-27] Running DRC with 2 threads
+INFO: [Vivado_Tcl 4-198] DRC finished with 0 Errors, 12 Warnings
+INFO: [Vivado_Tcl 4-199] Please refer to the DRC report (report_drc) for more information.
+INFO: [Place 30-611] Multithreading enabled for place_design using a maximum of 2 CPUs
+
+Starting Placer Task
+
+Phase 1 Placer Initialization
+
+Phase 1.1 Placer Initialization Netlist Sorting
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.004 . Memory (MB): peak = 2089.777 ; gain = 0.000
+Phase 1.1 Placer Initialization Netlist Sorting | Checksum: 80f91fdc
+
+Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.008 . Memory (MB): peak = 2089.777 ; gain = 0.000
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.004 . Memory (MB): peak = 2089.777 ; gain = 0.000
+
+Phase 1.2 IO Placement/ Clock Placement/ Build Placer Device
+INFO: [Timing 38-35] Done setting XDC timing constraints.
+Phase 1.2 IO Placement/ Clock Placement/ Build Placer Device | Checksum: 53205b40
+
+Time (s): cpu = 00:00:01 ; elapsed = 00:00:01 . Memory (MB): peak = 2089.777 ; gain = 0.000
+
+Phase 1.3 Build Placer Netlist Model
+Phase 1.3 Build Placer Netlist Model | Checksum: 13e0a0960
+
+Time (s): cpu = 00:00:04 ; elapsed = 00:00:04 . Memory (MB): peak = 2089.777 ; gain = 0.000
+
+Phase 1.4 Constrain Clocks/Macros
+Phase 1.4 Constrain Clocks/Macros | Checksum: 13e0a0960
+
+Time (s): cpu = 00:00:04 ; elapsed = 00:00:04 . Memory (MB): peak = 2089.777 ; gain = 0.000
+Phase 1 Placer Initialization | Checksum: 13e0a0960
+
+Time (s): cpu = 00:00:04 ; elapsed = 00:00:04 . Memory (MB): peak = 2089.777 ; gain = 0.000
+
+Phase 2 Global Placement
+
+Phase 2.1 Floorplanning
+Phase 2.1 Floorplanning | Checksum: 199cf19f7
+
+Time (s): cpu = 00:00:05 ; elapsed = 00:00:04 . Memory (MB): peak = 2089.777 ; gain = 0.000
+
+Phase 2.2 Update Timing before SLR Path Opt
+Phase 2.2 Update Timing before SLR Path Opt | Checksum: 1244ba30b
+
+Time (s): cpu = 00:00:05 ; elapsed = 00:00:05 . Memory (MB): peak = 2089.777 ; gain = 0.000
+
+Phase 2.3 Post-Processing in Floorplanning
+Phase 2.3 Post-Processing in Floorplanning | Checksum: 1244ba30b
+
+Time (s): cpu = 00:00:05 ; elapsed = 00:00:05 . Memory (MB): peak = 2089.777 ; gain = 0.000
+
+Phase 2.4 Global Place Phase1
+Phase 2.4 Global Place Phase1 | Checksum: 1433d56cb
+
+Time (s): cpu = 00:00:11 ; elapsed = 00:00:09 . Memory (MB): peak = 2089.777 ; gain = 0.000
+
+Phase 2.5 Global Place Phase2
+
+Phase 2.5.1 UpdateTiming Before Physical Synthesis
+Phase 2.5.1 UpdateTiming Before Physical Synthesis | Checksum: 1ff335f80
+
+Time (s): cpu = 00:00:12 ; elapsed = 00:00:10 . Memory (MB): peak = 2089.777 ; gain = 0.000
+
+Phase 2.5.2 Physical Synthesis In Placer
+INFO: [Physopt 32-1035] Found 0 LUTNM shape to break, 296 LUT instances to create LUTNM shape
+INFO: [Physopt 32-1044] Break lutnm for timing: one critical 0, two critical 0, total 0, new lutff created 0
+INFO: [Physopt 32-1138] End 1 Pass. Optimized 109 nets or LUTs. Breaked 0 LUT, combined 109 existing LUTs and moved 0 existing LUT
+INFO: [Physopt 32-65] No nets found for high-fanout optimization.
+INFO: [Physopt 32-232] Optimized 0 net. Created 0 new instance.
+INFO: [Physopt 32-775] End 1 Pass. Optimized 0 net or cell. Created 0 new cell, deleted 0 existing cell and moved 0 existing cell
+INFO: [Physopt 32-456] No candidate cells for DSP register optimization found in the design.
+INFO: [Physopt 32-775] End 2 Pass. Optimized 0 net or cell. Created 0 new cell, deleted 0 existing cell and moved 0 existing cell
+INFO: [Physopt 32-1123] No candidate cells found for Shift Register to Pipeline optimization
+INFO: [Physopt 32-775] End 2 Pass. Optimized 0 net or cell. Created 0 new cell, deleted 0 existing cell and moved 0 existing cell
+INFO: [Physopt 32-1401] No candidate cells found for Shift Register optimization.
+INFO: [Physopt 32-677] No candidate cells for Shift Register optimization found in the design
+INFO: [Physopt 32-775] End 1 Pass. Optimized 0 net or cell. Created 0 new cell, deleted 0 existing cell and moved 0 existing cell
+INFO: [Physopt 32-526] No candidate cells for BRAM register optimization found in the design
+INFO: [Physopt 32-775] End 1 Pass. Optimized 0 net or cell. Created 0 new cell, deleted 0 existing cell and moved 0 existing cell
+INFO: [Physopt 32-846] No candidate cells for URAM register optimization found in the design
+INFO: [Physopt 32-775] End 1 Pass. Optimized 0 net or cell. Created 0 new cell, deleted 0 existing cell and moved 0 existing cell
+INFO: [Physopt 32-846] No candidate cells for URAM register optimization found in the design
+INFO: [Physopt 32-775] End 1 Pass. Optimized 0 net or cell. Created 0 new cell, deleted 0 existing cell and moved 0 existing cell
+INFO: [Physopt 32-949] No candidate nets found for dynamic/static region interface net replication
+INFO: [Physopt 32-775] End 1 Pass. Optimized 0 net or cell. Created 0 new cell, deleted 0 existing cell and moved 0 existing cell
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.008 . Memory (MB): peak = 2089.777 ; gain = 0.000
+
+Summary of Physical Synthesis Optimizations
+============================================
+
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------
+|  Optimization                                     |  Added Cells  |  Removed Cells  |  Optimized Cells/Nets  |  Dont Touch  |  Iterations  |  Elapsed   |
+-----------------------------------------------------------------------------------------------------------------------------------------------------------
+|  LUT Combining                                    |            0  |            109  |                   109  |           0  |           1  |  00:00:00  |
+|  Retime                                           |            0  |              0  |                     0  |           0  |           1  |  00:00:00  |
+|  Very High Fanout                                 |            0  |              0  |                     0  |           0  |           1  |  00:00:00  |
+|  DSP Register                                     |            0  |              0  |                     0  |           0  |           1  |  00:00:00  |
+|  Shift Register to Pipeline                       |            0  |              0  |                     0  |           0  |           1  |  00:00:00  |
+|  Shift Register                                   |            0  |              0  |                     0  |           0  |           1  |  00:00:00  |
+|  BRAM Register                                    |            0  |              0  |                     0  |           0  |           1  |  00:00:00  |
+|  URAM Register                                    |            0  |              0  |                     0  |           0  |           1  |  00:00:00  |
+|  Dynamic/Static Region Interface Net Replication  |            0  |              0  |                     0  |           0  |           1  |  00:00:00  |
+|  Total                                            |            0  |            109  |                   109  |           0  |           9  |  00:00:00  |
+-----------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+Phase 2.5.2 Physical Synthesis In Placer | Checksum: 18a436bb1
+
+Time (s): cpu = 00:00:14 ; elapsed = 00:00:11 . Memory (MB): peak = 2089.777 ; gain = 0.000
+Phase 2.5 Global Place Phase2 | Checksum: 10d919800
+
+Time (s): cpu = 00:00:14 ; elapsed = 00:00:12 . Memory (MB): peak = 2089.777 ; gain = 0.000
+Phase 2 Global Placement | Checksum: 10d919800
+
+Time (s): cpu = 00:00:14 ; elapsed = 00:00:12 . Memory (MB): peak = 2089.777 ; gain = 0.000
+
+Phase 3 Detail Placement
+
+Phase 3.1 Commit Multi Column Macros
+Phase 3.1 Commit Multi Column Macros | Checksum: ddc8b7ac
+
+Time (s): cpu = 00:00:15 ; elapsed = 00:00:12 . Memory (MB): peak = 2089.777 ; gain = 0.000
+
+Phase 3.2 Commit Most Macros & LUTRAMs
+Phase 3.2 Commit Most Macros & LUTRAMs | Checksum: 23a3851bd
+
+Time (s): cpu = 00:00:17 ; elapsed = 00:00:13 . Memory (MB): peak = 2089.777 ; gain = 0.000
+
+Phase 3.3 Area Swap Optimization
+Phase 3.3 Area Swap Optimization | Checksum: 1dbfa23f9
+
+Time (s): cpu = 00:00:17 ; elapsed = 00:00:13 . Memory (MB): peak = 2089.777 ; gain = 0.000
+
+Phase 3.4 Pipeline Register Optimization
+Phase 3.4 Pipeline Register Optimization | Checksum: 1beeca76f
+
+Time (s): cpu = 00:00:17 ; elapsed = 00:00:13 . Memory (MB): peak = 2089.777 ; gain = 0.000
+
+Phase 3.5 Fast Optimization
+Phase 3.5 Fast Optimization | Checksum: 1ebaed4e6
+
+Time (s): cpu = 00:00:19 ; elapsed = 00:00:14 . Memory (MB): peak = 2089.777 ; gain = 0.000
+
+Phase 3.6 Small Shape Detail Placement
+Phase 3.6 Small Shape Detail Placement | Checksum: 195c2e004
+
+Time (s): cpu = 00:00:21 ; elapsed = 00:00:17 . Memory (MB): peak = 2089.777 ; gain = 0.000
+
+Phase 3.7 Re-assign LUT pins
+Phase 3.7 Re-assign LUT pins | Checksum: 1c563ec16
+
+Time (s): cpu = 00:00:21 ; elapsed = 00:00:18 . Memory (MB): peak = 2089.777 ; gain = 0.000
+
+Phase 3.8 Pipeline Register Optimization
+Phase 3.8 Pipeline Register Optimization | Checksum: 1dd4754af
+
+Time (s): cpu = 00:00:21 ; elapsed = 00:00:18 . Memory (MB): peak = 2089.777 ; gain = 0.000
+
+Phase 3.9 Fast Optimization
+Phase 3.9 Fast Optimization | Checksum: 1933ccc4d
+
+Time (s): cpu = 00:00:25 ; elapsed = 00:00:20 . Memory (MB): peak = 2089.777 ; gain = 0.000
+Phase 3 Detail Placement | Checksum: 1933ccc4d
+
+Time (s): cpu = 00:00:25 ; elapsed = 00:00:20 . Memory (MB): peak = 2089.777 ; gain = 0.000
+
+Phase 4 Post Placement Optimization and Clean-Up
+
+Phase 4.1 Post Commit Optimization
+INFO: [Timing 38-35] Done setting XDC timing constraints.
+
+Phase 4.1.1 Post Placement Optimization
+Post Placement Optimization Initialization | Checksum: 12e2251bd
+
+Phase 4.1.1.1 BUFG Insertion
+
+Starting Physical Synthesis Task
+
+Phase 1 Physical Synthesis Initialization
+INFO: [Physopt 32-721] Multithreading enabled for phys_opt_design using a maximum of 2 CPUs
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=0.543 | TNS=0.000 |
+Phase 1 Physical Synthesis Initialization | Checksum: c450318e
+
+Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.252 . Memory (MB): peak = 2089.777 ; gain = 0.000
+INFO: [Place 46-56] BUFG insertion identified 0 candidate nets. Inserted BUFG: 0, Replicated BUFG Driver: 0, Skipped due to Placement/Routing Conflicts: 0, Skipped due to Timing Degradation: 0, Skipped due to netlist editing failed: 0.
+Ending Physical Synthesis Task | Checksum: 19329279b
+
+Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.329 . Memory (MB): peak = 2089.777 ; gain = 0.000
+Phase 4.1.1.1 BUFG Insertion | Checksum: 12e2251bd
+
+Time (s): cpu = 00:00:28 ; elapsed = 00:00:22 . Memory (MB): peak = 2089.777 ; gain = 0.000
+
+Phase 4.1.1.2 Post Placement Timing Optimization
+INFO: [Place 30-746] Post Placement Timing Summary WNS=0.543. For the most accurate timing information please run report_timing.
+Phase 4.1.1.2 Post Placement Timing Optimization | Checksum: 1a429eb54
+
+Time (s): cpu = 00:00:29 ; elapsed = 00:00:23 . Memory (MB): peak = 2089.777 ; gain = 0.000
+
+Time (s): cpu = 00:00:29 ; elapsed = 00:00:23 . Memory (MB): peak = 2089.777 ; gain = 0.000
+Phase 4.1 Post Commit Optimization | Checksum: 1a429eb54
+
+Time (s): cpu = 00:00:29 ; elapsed = 00:00:23 . Memory (MB): peak = 2089.777 ; gain = 0.000
+
+Phase 4.2 Post Placement Cleanup
+Phase 4.2 Post Placement Cleanup | Checksum: 1a429eb54
+
+Time (s): cpu = 00:00:29 ; elapsed = 00:00:23 . Memory (MB): peak = 2089.777 ; gain = 0.000
+
+Phase 4.3 Placer Reporting
+
+Phase 4.3.1 Print Estimated Congestion
+INFO: [Place 30-612] Post-Placement Estimated Congestion 
+ ____________________________________________________
+|           | Global Congestion | Short Congestion  |
+| Direction | Region Size       | Region Size       |
+|___________|___________________|___________________|
+|      North|                1x1|                4x4|
+|___________|___________________|___________________|
+|      South|                1x1|                2x2|
+|___________|___________________|___________________|
+|       East|                1x1|                1x1|
+|___________|___________________|___________________|
+|       West|                1x1|                1x1|
+|___________|___________________|___________________|
+
+Phase 4.3.1 Print Estimated Congestion | Checksum: 1a429eb54
+
+Time (s): cpu = 00:00:29 ; elapsed = 00:00:23 . Memory (MB): peak = 2089.777 ; gain = 0.000
+Phase 4.3 Placer Reporting | Checksum: 1a429eb54
+
+Time (s): cpu = 00:00:29 ; elapsed = 00:00:23 . Memory (MB): peak = 2089.777 ; gain = 0.000
+
+Phase 4.4 Final Placement Cleanup
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.008 . Memory (MB): peak = 2089.777 ; gain = 0.000
+
+Time (s): cpu = 00:00:29 ; elapsed = 00:00:23 . Memory (MB): peak = 2089.777 ; gain = 0.000
+Phase 4 Post Placement Optimization and Clean-Up | Checksum: 186653d00
+
+Time (s): cpu = 00:00:29 ; elapsed = 00:00:23 . Memory (MB): peak = 2089.777 ; gain = 0.000
+Ending Placer Task | Checksum: f5805c9c
+
+Time (s): cpu = 00:00:29 ; elapsed = 00:00:23 . Memory (MB): peak = 2089.777 ; gain = 0.000
+96 Infos, 0 Warnings, 0 Critical Warnings and 0 Errors encountered.
+place_design completed successfully
+place_design: Time (s): cpu = 00:00:32 ; elapsed = 00:00:25 . Memory (MB): peak = 2089.777 ; gain = 0.000
+INFO: [Vivado 12-24838] Running report commands "report_control_sets, report_io, report_utilization" in parallel.
+Running report generation with 2 threads.
+INFO: [Vivado 12-24828] Executing command : report_io -file accel_wrapper_io_placed.rpt
+report_io: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.074 . Memory (MB): peak = 2089.777 ; gain = 0.000
+INFO: [Vivado 12-24828] Executing command : report_control_sets -verbose -file accel_wrapper_control_sets_placed.rpt
+report_control_sets: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.035 . Memory (MB): peak = 2089.777 ; gain = 0.000
+INFO: [Vivado 12-24828] Executing command : report_utilization -file accel_wrapper_utilization_placed.rpt -pb accel_wrapper_utilization_placed.pb
+INFO: [Timing 38-480] Writing timing data to binary archive.
+Write ShapeDB Complete: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.038 . Memory (MB): peak = 2089.777 ; gain = 0.000
+Wrote PlaceDB: Time (s): cpu = 00:00:02 ; elapsed = 00:00:00.905 . Memory (MB): peak = 2093.902 ; gain = 4.125
+Wrote PulsedLatchDB: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 2093.902 ; gain = 0.000
+Writing XDEF routing.
+Writing XDEF routing logical nets.
+Writing XDEF routing special nets.
+Wrote RouteStorage: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.040 . Memory (MB): peak = 2093.902 ; gain = 0.000
+Wrote Netlist Cache: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.016 . Memory (MB): peak = 2093.902 ; gain = 0.000
+Wrote Device Cache: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.016 . Memory (MB): peak = 2093.902 ; gain = 0.000
+Write Physdb Complete: Time (s): cpu = 00:00:02 ; elapsed = 00:00:00.992 . Memory (MB): peak = 2093.902 ; gain = 4.125
+INFO: [Common 17-1381] The checkpoint 'C:/fpga/e3b/e3b_accel.runs/impl_1/accel_wrapper_placed.dcp' has been generated.
+Command: phys_opt_design
+Attempting to get a license for feature 'Implementation' and/or device 'xc7z020'
+INFO: [Common 17-349] Got license for feature 'Implementation' and/or device 'xc7z020'
+
+Starting Initial Update Timing Task
+
+Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.916 . Memory (MB): peak = 2093.902 ; gain = 0.000
+INFO: [Vivado_Tcl 4-2279] Estimated Timing Summary | WNS= 0.543 | TNS= 0.000 | 
+INFO: [Vivado_Tcl 4-383] Design worst setup slack (WNS) is greater than or equal to 0.000 ns. All physical synthesis setup optimizations will be skipped.
+INFO: [Vivado_Tcl 4-232] No setup violation found. The netlist was not modified.
+INFO: [Common 17-83] Releasing license: Implementation
+107 Infos, 0 Warnings, 0 Critical Warnings and 0 Errors encountered.
+phys_opt_design completed successfully
+INFO: [Timing 38-480] Writing timing data to binary archive.
+Write ShapeDB Complete: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.034 . Memory (MB): peak = 2119.129 ; gain = 12.336
+Wrote PlaceDB: Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.665 . Memory (MB): peak = 2122.188 ; gain = 15.336
+Wrote PulsedLatchDB: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 2122.188 ; gain = 0.000
+Writing XDEF routing.
+Writing XDEF routing logical nets.
+Writing XDEF routing special nets.
+Wrote RouteStorage: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.030 . Memory (MB): peak = 2122.188 ; gain = 0.000
+Wrote Netlist Cache: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.011 . Memory (MB): peak = 2122.188 ; gain = 0.000
+Wrote Device Cache: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.011 . Memory (MB): peak = 2122.188 ; gain = 0.000
+Write Physdb Complete: Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.733 . Memory (MB): peak = 2122.188 ; gain = 15.336
+INFO: [Common 17-1381] The checkpoint 'C:/fpga/e3b/e3b_accel.runs/impl_1/accel_wrapper_physopt.dcp' has been generated.
+Command: route_design
+Attempting to get a license for feature 'Implementation' and/or device 'xc7z020'
+INFO: [Common 17-349] Got license for feature 'Implementation' and/or device 'xc7z020'
+
+
+Starting Routing Task
+INFO: [Route 35-254] Multithreading enabled for route_design using a maximum of 2 CPUs
+
+Phase 1 Build RT Design
+Checksum: PlaceDB: d3bcc9ea ConstDB: 0 ShapeSum: bca1fc2 RouteDB: 15f972f0
+Post Restoration Checksum: NetGraph: 3acc60ee | NumContArr: 78392f34 | Constraints: c2a8fa9d | Timing: c2a8fa9d
+Phase 1 Build RT Design | Checksum: 23857855c
+
+Time (s): cpu = 00:00:32 ; elapsed = 00:00:31 . Memory (MB): peak = 2200.391 ; gain = 78.203
+
+Phase 2 Router Initialization
+
+Phase 2.1 Fix Topology Constraints
+Phase 2.1 Fix Topology Constraints | Checksum: 23857855c
+
+Time (s): cpu = 00:00:32 ; elapsed = 00:00:31 . Memory (MB): peak = 2200.391 ; gain = 78.203
+
+Phase 2.2 Pre Route Cleanup
+Phase 2.2 Pre Route Cleanup | Checksum: 23857855c
+
+Time (s): cpu = 00:00:32 ; elapsed = 00:00:31 . Memory (MB): peak = 2200.391 ; gain = 78.203
+ Number of Nodes with overlaps = 0
+
+Phase 2.3 Update Timing
+Phase 2.3 Update Timing | Checksum: 28256a281
+
+Time (s): cpu = 00:00:36 ; elapsed = 00:00:34 . Memory (MB): peak = 2247.184 ; gain = 124.996
+INFO: [Route 35-416] Intermediate Timing Summary | WNS=0.797  | TNS=0.000  | WHS=-0.239 | THS=-187.089|
+
+
+Phase 2.4 Soft Constraint Pins - Fast Budgeting
+Phase 2.4 Soft Constraint Pins - Fast Budgeting | Checksum: 27e1f4a66
+
+Time (s): cpu = 00:00:37 ; elapsed = 00:00:35 . Memory (MB): peak = 2334.062 ; gain = 211.875
+
+Router Utilization Summary
+  Global Vertical Routing Utilization    = 0 %
+  Global Horizontal Routing Utilization  = 0 %
+  Routable Net Status*
+  *Does not include unroutable nets such as driverless and loadless.
+  Run report_route_status for detailed report.
+  Number of Failed Nets               = 9554
+    (Failed Nets is the sum of unrouted and partially routed nets)
+  Number of Unrouted Nets             = 9554
+  Number of Partially Routed Nets     = 0
+  Number of Node Overlaps             = 0
+
+Phase 2 Router Initialization | Checksum: 2d5aba24b
+
+Time (s): cpu = 00:00:38 ; elapsed = 00:00:35 . Memory (MB): peak = 2334.062 ; gain = 211.875
+
+Phase 3 Global Routing
+Phase 3 Global Routing | Checksum: 2d5aba24b
+
+Time (s): cpu = 00:00:38 ; elapsed = 00:00:35 . Memory (MB): peak = 2334.062 ; gain = 211.875
+
+Phase 4 Initial Routing
+
+Phase 4.1 Initial Net Routing Pass
+Phase 4.1 Initial Net Routing Pass | Checksum: 1c94a279f
+
+Time (s): cpu = 00:00:40 ; elapsed = 00:00:37 . Memory (MB): peak = 2334.062 ; gain = 211.875
+Phase 4 Initial Routing | Checksum: 1c94a279f
+
+Time (s): cpu = 00:00:40 ; elapsed = 00:00:37 . Memory (MB): peak = 2334.062 ; gain = 211.875
+
+Phase 5 Rip-up And Reroute
+
+Phase 5.1 Global Iteration 0
+ Number of Nodes with overlaps = 502
+ Number of Nodes with overlaps = 62
+ Number of Nodes with overlaps = 21
+ Number of Nodes with overlaps = 2
+ Number of Nodes with overlaps = 0
+INFO: [Route 35-416] Intermediate Timing Summary | WNS=0.555  | TNS=0.000  | WHS=N/A    | THS=N/A    |
+
+Phase 5.1 Global Iteration 0 | Checksum: 2c293e0bd
+
+Time (s): cpu = 00:00:45 ; elapsed = 00:00:41 . Memory (MB): peak = 2334.062 ; gain = 211.875
+
+Phase 5.2 Global Iteration 1
+ Number of Nodes with overlaps = 4
+ Number of Nodes with overlaps = 0
+INFO: [Route 35-416] Intermediate Timing Summary | WNS=0.555  | TNS=0.000  | WHS=N/A    | THS=N/A    |
+
+Phase 5.2 Global Iteration 1 | Checksum: 348faf9e0
+
+Time (s): cpu = 00:00:45 ; elapsed = 00:00:41 . Memory (MB): peak = 2334.062 ; gain = 211.875
+Phase 5 Rip-up And Reroute | Checksum: 348faf9e0
+
+Time (s): cpu = 00:00:46 ; elapsed = 00:00:41 . Memory (MB): peak = 2334.062 ; gain = 211.875
+
+Phase 6 Delay and Skew Optimization
+
+Phase 6.1 Delay CleanUp
+
+Phase 6.1.1 Update Timing
+Phase 6.1.1 Update Timing | Checksum: 328fac020
+
+Time (s): cpu = 00:00:46 ; elapsed = 00:00:42 . Memory (MB): peak = 2334.062 ; gain = 211.875
+INFO: [Route 35-416] Intermediate Timing Summary | WNS=0.568  | TNS=0.000  | WHS=N/A    | THS=N/A    |
+
+Phase 6.1 Delay CleanUp | Checksum: 328fac020
+
+Time (s): cpu = 00:00:46 ; elapsed = 00:00:42 . Memory (MB): peak = 2334.062 ; gain = 211.875
+
+Phase 6.2 Clock Skew Optimization
+Phase 6.2 Clock Skew Optimization | Checksum: 328fac020
+
+Time (s): cpu = 00:00:46 ; elapsed = 00:00:42 . Memory (MB): peak = 2334.062 ; gain = 211.875
+Phase 6 Delay and Skew Optimization | Checksum: 328fac020
+
+Time (s): cpu = 00:00:46 ; elapsed = 00:00:42 . Memory (MB): peak = 2334.062 ; gain = 211.875
+
+Phase 7 Post Hold Fix
+
+Phase 7.1 Hold Fix Iter
+INFO: [Route 35-416] Intermediate Timing Summary | WNS=0.568  | TNS=0.000  | WHS=0.022  | THS=0.000  |
+
+Phase 7.1 Hold Fix Iter | Checksum: 2723b67d2
+
+Time (s): cpu = 00:00:47 ; elapsed = 00:00:42 . Memory (MB): peak = 2334.062 ; gain = 211.875
+Phase 7 Post Hold Fix | Checksum: 2723b67d2
+
+Time (s): cpu = 00:00:47 ; elapsed = 00:00:42 . Memory (MB): peak = 2334.062 ; gain = 211.875
+
+Phase 8 Route finalize
+
+Router Utilization Summary
+  Global Vertical Routing Utilization    = 2.41674 %
+  Global Horizontal Routing Utilization  = 3.69354 %
+  Routable Net Status*
+  *Does not include unroutable nets such as driverless and loadless.
+  Run report_route_status for detailed report.
+  Number of Failed Nets               = 0
+    (Failed Nets is the sum of unrouted and partially routed nets)
+  Number of Unrouted Nets             = 0
+  Number of Partially Routed Nets     = 0
+  Number of Node Overlaps             = 0
+
+Phase 8 Route finalize | Checksum: 2723b67d2
+
+Time (s): cpu = 00:00:47 ; elapsed = 00:00:42 . Memory (MB): peak = 2334.062 ; gain = 211.875
+
+Phase 9 Verifying routed nets
+
+ Verification completed successfully
+Phase 9 Verifying routed nets | Checksum: 2723b67d2
+
+Time (s): cpu = 00:00:47 ; elapsed = 00:00:42 . Memory (MB): peak = 2334.062 ; gain = 211.875
+
+Phase 10 Depositing Routes
+Phase 10 Depositing Routes | Checksum: 260cfea66
+
+Time (s): cpu = 00:00:47 ; elapsed = 00:00:43 . Memory (MB): peak = 2334.062 ; gain = 211.875
+
+Phase 11 Post Process Routing
+Phase 11 Post Process Routing | Checksum: 260cfea66
+
+Time (s): cpu = 00:00:47 ; elapsed = 00:00:43 . Memory (MB): peak = 2334.062 ; gain = 211.875
+
+Phase 12 Post Router Timing
+INFO: [Route 35-57] Estimated Timing Summary | WNS=0.568  | TNS=0.000  | WHS=0.022  | THS=0.000  |
+
+INFO: [Route 35-327] The final timing numbers are based on the router estimated timing analysis. For a complete and accurate timing signoff, please run report_timing_summary.
+Phase 12 Post Router Timing | Checksum: 260cfea66
+
+Time (s): cpu = 00:00:47 ; elapsed = 00:00:43 . Memory (MB): peak = 2334.062 ; gain = 211.875
+Total Elapsed time in route_design: 42.617 secs
+
+Phase 13 Post-Route Event Processing
+Phase 13 Post-Route Event Processing | Checksum: 136a2d223
+
+Time (s): cpu = 00:00:48 ; elapsed = 00:00:43 . Memory (MB): peak = 2334.062 ; gain = 211.875
+INFO: [Route 35-16] Router Completed Successfully
+Ending Routing Task | Checksum: 136a2d223
+
+Time (s): cpu = 00:00:48 ; elapsed = 00:00:43 . Memory (MB): peak = 2334.062 ; gain = 211.875
+
+Routing Is Done.
+INFO: [Common 17-83] Releasing license: Implementation
+120 Infos, 0 Warnings, 0 Critical Warnings and 0 Errors encountered.
+route_design completed successfully
+route_design: Time (s): cpu = 00:00:48 ; elapsed = 00:00:43 . Memory (MB): peak = 2334.062 ; gain = 211.875
+INFO: [Vivado 12-24828] Executing command : report_drc -file accel_wrapper_drc_routed.rpt -pb accel_wrapper_drc_routed.pb -rpx accel_wrapper_drc_routed.rpx
+Command: report_drc -file accel_wrapper_drc_routed.rpt -pb accel_wrapper_drc_routed.pb -rpx accel_wrapper_drc_routed.rpx
+INFO: [IP_Flow 19-1839] IP Catalog is up to date.
+INFO: [DRC 23-27] Running DRC with 2 threads
+INFO: [Vivado_Tcl 2-168] The results of DRC are in file C:/fpga/e3b/e3b_accel.runs/impl_1/accel_wrapper_drc_routed.rpt.
+report_drc completed successfully
+report_drc: Time (s): cpu = 00:00:09 ; elapsed = 00:00:05 . Memory (MB): peak = 2334.062 ; gain = 0.000
+INFO: [Vivado 12-24828] Executing command : report_methodology -file accel_wrapper_methodology_drc_routed.rpt -pb accel_wrapper_methodology_drc_routed.pb -rpx accel_wrapper_methodology_drc_routed.rpx
+Command: report_methodology -file accel_wrapper_methodology_drc_routed.rpt -pb accel_wrapper_methodology_drc_routed.pb -rpx accel_wrapper_methodology_drc_routed.rpx
+INFO: [Timing 38-35] Done setting XDC timing constraints.
+INFO: [DRC 23-133] Running Methodology with 2 threads
+INFO: [Vivado_Tcl 2-1520] The results of Report Methodology are in file C:/fpga/e3b/e3b_accel.runs/impl_1/accel_wrapper_methodology_drc_routed.rpt.
+report_methodology completed successfully
+report_drc: Time (s): cpu = 00:00:12 ; elapsed = 00:00:08 . Memory (MB): peak = 2349.809 ; gain = 15.746
+INFO: [Vivado 12-24828] Executing command : report_timing_summary -max_paths 10 -routable_nets -report_unconstrained -file accel_wrapper_timing_summary_routed.rpt -pb accel_wrapper_timing_summary_routed.pb -rpx accel_wrapper_timing_summary_routed.rpx -warn_on_violation 
+INFO: [Timing 38-35] Done setting XDC timing constraints.
+INFO: [Timing 38-91] UpdateTimingParams: Speed grade: -1, Delay Type: min_max.
+INFO: [Timing 38-191] Multithreading enabled for timing update using a maximum of 2 CPUs
+INFO: [Vivado 12-24838] Running report commands "report_incremental_reuse, report_route_status" in parallel.
+Running report generation with 2 threads.
+INFO: [Vivado 12-24828] Executing command : report_incremental_reuse -file accel_wrapper_incremental_reuse_routed.rpt
+INFO: [Vivado_Tcl 4-1062] Incremental flow is disabled. No incremental reuse Info to report.
+INFO: [Vivado 12-24828] Executing command : report_route_status -file accel_wrapper_route_status.rpt -pb accel_wrapper_route_status.pb
+INFO: [Vivado 12-24828] Executing command : report_power -file accel_wrapper_power_routed.rpt -pb accel_wrapper_power_summary_routed.pb -rpx accel_wrapper_power_routed.rpx
+Command: report_power -file accel_wrapper_power_routed.rpt -pb accel_wrapper_power_summary_routed.pb -rpx accel_wrapper_power_routed.rpx
+Running Vector-less Activity Propagation...
+
+Finished Running Vector-less Activity Propagation
+WARNING: [Power 33-332] Found switching activity that implies high-fanout reset nets being asserted for excessive periods of time which may result in inaccurate power analysis.
+Resolution: To review and fix problems, please run Power Constraints Advisor in the GUI from Tools > Power Constraints Advisor or run report_power with the -advisory option to generate a text report.
+137 Infos, 1 Warnings, 0 Critical Warnings and 0 Errors encountered.
+report_power completed successfully
+INFO: [Vivado 12-24828] Executing command : report_clock_utilization -file accel_wrapper_clock_utilization_routed.rpt
+INFO: [Vivado 12-24828] Executing command : report_bus_skew -warn_on_violation -file accel_wrapper_bus_skew_routed.rpt -pb accel_wrapper_bus_skew_routed.pb -rpx accel_wrapper_bus_skew_routed.rpx
+INFO: [Timing 38-91] UpdateTimingParams: Speed grade: -1, Delay Type: min_max.
+INFO: [Timing 38-191] Multithreading enabled for timing update using a maximum of 2 CPUs
+generate_parallel_reports: Time (s): cpu = 00:00:27 ; elapsed = 00:00:18 . Memory (MB): peak = 2349.809 ; gain = 15.746
+INFO: [Timing 38-480] Writing timing data to binary archive.
+Write ShapeDB Complete: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.038 . Memory (MB): peak = 2356.324 ; gain = 6.516
+Wrote PlaceDB: Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.935 . Memory (MB): peak = 2364.934 ; gain = 15.125
+Wrote PulsedLatchDB: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.001 . Memory (MB): peak = 2364.934 ; gain = 0.000
+Writing XDEF routing.
+Writing XDEF routing logical nets.
+Writing XDEF routing special nets.
+Wrote RouteStorage: Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.160 . Memory (MB): peak = 2364.934 ; gain = 0.000
+Wrote Netlist Cache: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.016 . Memory (MB): peak = 2364.934 ; gain = 0.000
+Wrote Device Cache: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.016 . Memory (MB): peak = 2364.934 ; gain = 0.000
+Write Physdb Complete: Time (s): cpu = 00:00:02 ; elapsed = 00:00:01 . Memory (MB): peak = 2364.934 ; gain = 15.125
+INFO: [Common 17-1381] The checkpoint 'C:/fpga/e3b/e3b_accel.runs/impl_1/accel_wrapper_routed.dcp' has been generated.
+INFO: [Memdata 28-167] Found XPM memory block accel_i/axi_dma/U0/I_PRMRY_DATAMOVER/GEN_S2MM_FULL.I_S2MM_FULL_WRAPPER/GEN_ENABLE_INDET_BTT_SF.I_INDET_BTT/I_XD_FIFO/NON_BLK_MEM.I_SYNC_FIFOGEN_FIFO/xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst with a P_MEMORY_PRIMITIVE property set to auto. A value of block is required. You will not be able to use the updatemem program to update the bitstream with new data for the accel_i/axi_dma/U0/I_PRMRY_DATAMOVER/GEN_S2MM_FULL.I_S2MM_FULL_WRAPPER/GEN_ENABLE_INDET_BTT_SF.I_INDET_BTT/I_XD_FIFO/NON_BLK_MEM.I_SYNC_FIFOGEN_FIFO/xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst block.
+INFO: [Memdata 28-208] The XPM instance: <accel_i/axi_dma/U0/I_PRMRY_DATAMOVER/GEN_S2MM_FULL.I_S2MM_FULL_WRAPPER/GEN_ENABLE_INDET_BTT_SF.I_INDET_BTT/I_DATA_FIFO/BLK_MEM.I_SYNC_FIFOGEN_FIFO/xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst> is part of IP: <accel_i/axi_dma>. This XPM instance will be excluded from the .mmi because updatemem is prohibited from making changes to an XPM that is part of an IP.
+INFO: [Memdata 28-208] The XPM instance: <accel_i/axi_dma/U0/I_PRMRY_DATAMOVER/GEN_MM2S_FULL.I_MM2S_FULL_WRAPPER/GEN_INCLUDE_MM2S_SF.I_RD_SF/I_DATA_FIFO/BLK_MEM.I_SYNC_FIFOGEN_FIFO/xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst> is part of IP: <accel_i/axi_dma>. This XPM instance will be excluded from the .mmi because updatemem is prohibited from making changes to an XPM that is part of an IP.
+Command: write_bitstream -force accel_wrapper.bit
+Attempting to get a license for feature 'Implementation' and/or device 'xc7z020'
+INFO: [Common 17-349] Got license for feature 'Implementation' and/or device 'xc7z020'
+Running DRC as a precondition to command write_bitstream
+INFO: [IP_Flow 19-1839] IP Catalog is up to date.
+INFO: [DRC 23-27] Running DRC with 2 threads
+INFO: [Vivado 12-3199] DRC finished with 0 Errors
+INFO: [Vivado 12-3200] Please refer to the DRC report (report_drc) for more information.
+INFO: [Designutils 20-2272] Running write_bitstream with 2 threads.
+Loading data files...
+Loading site data...
+Loading route data...
+Processing options...
+Creating bitmap...
+Creating bitstream...
+Writing bitstream ./accel_wrapper.bit...
+INFO: [Vivado 12-1842] Bitgen Completed Successfully.
+INFO: [Project 1-1876] WebTalk data collection is mandatory when using a ULT device. To see the specific WebTalk data collected for your design, open the usage_statistics_webtalk.html or usage_statistics_webtalk.xml file in the implementation directory.
+INFO: [Common 17-83] Releasing license: Implementation
+155 Infos, 1 Warnings, 0 Critical Warnings and 0 Errors encountered.
+write_bitstream completed successfully
+write_bitstream: Time (s): cpu = 00:00:27 ; elapsed = 00:00:21 . Memory (MB): peak = 2874.582 ; gain = 509.648
+INFO: [Common 17-206] Exiting Vivado at Fri Dec 18 16:44:51 2026...
+[Fri Dec 18 16:44:53 2026] impl_1 finished
+wait_on_runs: Time (s): cpu = 00:00:02 ; elapsed = 00:07:10 . Memory (MB): peak = 753.836 ; gain = 0.000
+# if {[get_property PROGRESS [get_runs impl_1]] ne "100%"} {
+#     error "impl_1 did not finish: [get_property STATUS [get_runs impl_1]]"
+# }
+# set ovl [file join $repo overlays e3b]
+# set res [file join $repo results e3b]
+# file mkdir $ovl $res
+# set gen_hwh [file join $out $proj.gen sources_1 bd $bd hw_handoff $bd.hwh]
+# pynq_z2_check_hwh $gen_hwh [file join $res hwh_clock_check.txt] 100
+pynq_z2_check_hwh: C:/fpga/e3b/e3b_accel.gen/sources_1/bd/accel/hw_handoff/accel.hwh
+FCLK0 divisors 5 x 2; board IO PLL 50 x 20 = 1000 MHz -> 1000 / (5 x 2) = 100.000 MHz
+PASS PS crystal (MHz)       got 50         want 50
+PASS IO PLL FBDIV           got 20         want 20
+PASS ARM PLL FBDIV          got 26         want 26
+PASS DDR PLL FBDIV          got 21         want 21
+PASS FCLK0 source           got IO PLL     want IO PLL
+PASS FCLK0 on board (MHz)   got 100.000    want 100
+RESULT: PASS
+# file copy -force [file join $out $proj.runs impl_1 ${bd}_wrapper.bit] [file join $ovl $bd.bit]
+# file copy -force $gen_hwh [file join $ovl $bd.hwh]
+# open_run impl_1
+INFO: [Device 21-403] Loading part xc7z020clg400-1
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.268 . Memory (MB): peak = 994.949 ; gain = 0.000
+INFO: [Netlist 29-17] Analyzing 232 Unisim elements for replacement
+INFO: [Netlist 29-28] Unisim Transformation completed in 0 CPU seconds
+INFO: [Project 1-479] Netlist was created with Vivado 2025.1
+INFO: [Project 1-570] Preparing netlist for logic optimization
+Read ShapeDB Complete: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.032 . Memory (MB): peak = 1118.227 ; gain = 2.391
+INFO: [Timing 38-478] Restoring timing data from binary archive.
+INFO: [Timing 38-479] Binary timing data restore complete.
+INFO: [Project 1-856] Restoring constraints from binary archive.
+INFO: [Project 1-853] Binary constraint restore complete.
+INFO: [Designutils 20-5722] Start Reading Physical Databases.
+Reading placement.
+Read Netlist Cache: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.011 . Memory (MB): peak = 1727.871 ; gain = 0.000
+Reading placer database...
+Read Device Cache: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.021 . Memory (MB): peak = 1727.871 ; gain = 0.000
+Read PlaceDB: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.632 . Memory (MB): peak = 1727.871 ; gain = 0.000
+Read PulsedLatchDB: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 1727.871 ; gain = 0.000
+Reading routing.
+Read RouteStorage: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.162 . Memory (MB): peak = 1727.871 ; gain = 0.000
+Read Physdb Files: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.843 . Memory (MB): peak = 1727.871 ; gain = 0.000
+Restored from archive | CPU: 0.000000 secs | Memory: 0.000000 MB |
+Finished XDEF File Restore: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.901 . Memory (MB): peak = 1727.871 ; gain = 2.996
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.003 . Memory (MB): peak = 1727.871 ; gain = 0.000
+INFO: [Project 1-111] Unisim Transformation Summary:
+  A total of 8 instances were transformed.
+  RAM32M => RAM32M (RAMD32(x6), RAMS32(x2)): 4 instances
+  RAM32X1D => RAM32X1D (RAMD32(x2)): 1 instance 
+  SRLC32E => SRL16E: 3 instances
+
+open_run: Time (s): cpu = 00:00:15 ; elapsed = 00:00:17 . Memory (MB): peak = 1727.871 ; gain = 974.035
+# report_utilization                -file [file join $res utilization.rpt]
+# report_utilization -hierarchical  -file [file join $res utilization_hier.rpt]
+# report_timing_summary -max_paths 10 -file [file join $res timing_summary.rpt]
+INFO: [Timing 38-91] UpdateTimingParams: Speed grade: -1, Delay Type: min_max.
+INFO: [Timing 38-191] Multithreading enabled for timing update using a maximum of 2 CPUs
+# report_clocks                     -file [file join $res clocks.rpt]
+# set fh [open [file join $res address_map.txt] w]
+# foreach seg [get_bd_addr_segs -of_objects [get_bd_addr_spaces ps7/Data]] {
+#     puts $fh [format "%-45s offset 0x%08X  range %s" $seg \
+#         [get_property OFFSET $seg] [get_property RANGE $seg]]
+# }
+# foreach sp [list axi_dma/Data_MM2S axi_dma/Data_S2MM] {
+#     foreach seg [get_bd_addr_segs -of_objects [get_bd_addr_spaces $sp]] {
+#         puts $fh [format "%-45s offset 0x%08X  range %s" $seg \
+#             [get_property OFFSET $seg] [get_property RANGE $seg]]
+#     }
+# }
+# close $fh
+# set fh [open [file join $res versions.txt] w]
+# puts $fh "vivado: [version -short]"
+# puts $fh "part: $part"
+# puts $fh "ps7 ip: [get_property VLNV $ps]"
+# puts $fh "axi_dma ip: [get_property VLNV $dma]"
+# puts $fh "systolic: module reference systolic_axi N=[get_property CONFIG.N $acc] DATA_W=[get_property CONFIG.DATA_W $acc] ACC_W=[get_property CONFIG.ACC_W $acc] OUT_W=[get_property CONFIG.OUT_W $acc]"
+# foreach k {c_include_sg c_sg_length_width c_m_axi_mm2s_data_width c_m_axis_mm2s_tdata_width
+#            c_m_axi_s2mm_data_width c_s_axis_s2mm_tdata_width c_mm2s_burst_size c_s2mm_burst_size} {
+#     puts $fh "axi_dma $k: [get_property CONFIG.$k $dma]"
+# }
+# puts $fh "ps7 S_AXI_HP0 data width: [get_property CONFIG.PCW_S_AXI_HP0_DATA_WIDTH $ps]"
+# puts $fh "wns_ns: [get_property STATS.WNS [get_runs impl_1]]"
+# puts $fh "whs_ns: [get_property STATS.WHS [get_runs impl_1]]"
+# puts $fh "built: [clock format [clock seconds] -format {%Y-%m-%d %H:%M}]"
+# close $fh
+# puts "E3b build done: $ovl"
+E3b build done: C:/fpga/ai-accelerator/overlays/e3b
+INFO: [Common 17-206] Exiting Vivado at Fri Dec 18 16:45:15 2026...

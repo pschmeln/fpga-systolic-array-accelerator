@@ -42,7 +42,7 @@ fix it.
 | Number | Value | Source line |
 | --- | --- | --- |
 | Gate: FCLK0 on board | 100.000 MHz, PASS | `hwh_clock_check.txt`, "FCLK0 on board (MHz)" and "RESULT: PASS" |
-| Gate: DMA reaches DDR | MM2S and S2MM both via HP0, PASS | `address_map.txt` last two lines; `raw/build_2026-12-18.log` "E3b gate: address paths OK" |
+| Gate: DMA reaches DDR | MM2S and S2MM both via HP0, PASS | `address_map.txt` last two lines; `raw/build_2026-12-18.txt` "E3b gate: address paths OK" |
 | WNS (setup) | +0.602 ns | `timing_summary.rpt`, Design Timing Summary, WNS(ns) |
 | WHS (hold) | +0.022 ns | same row, WHS(ns) |
 | Failing endpoints | 0 of 20,670 | same row; "All user specified timing constraints are met." |
@@ -57,7 +57,7 @@ fix it.
 | HP0 interconnect | 487 LUT, 622 FF | `utilization_hier.rpt`, row `axi_mem_intercon` |
 | GP0 interconnect | 519 LUT, 675 FF | `utilization_hier.rpt`, row `ps7_axi_periph` |
 | Addresses | systolic 0x40000000 (4K), axi_dma 0x40400000 (64K) | `address_map.txt` |
-| Errors / critical warnings | 0 / 0 | `raw/build_2026-12-18.log` |
+| Errors / critical warnings | 0 / 0 | `raw/build_2026-12-18.txt` |
 
 FCLK0 on the board is derived from the .hwh divisors (5 x 2) and the board's
 IO PLL (50 MHz x 20). It hasn't been read on the board for this overlay yet
@@ -89,12 +89,12 @@ own re-verification, so it is parked, not done in E3b.
 
 ## Build history
 
-- Attempt 1 (`raw/attempt1_dangling_s2mm_2026-12-18.log`): running Vivado's
+- Attempt 1 (`raw/attempt1_dangling_s2mm_2026-12-18.txt`): running Vivado's
   AXI automation once per DMA master made a second HP interconnect whose
   output went nowhere. S2MM had no path to DDR (warning BD 41-2670). This
   was caught in the log and stopped before implementation finished. No
   bitstream was kept.
-- Attempt 2 (`raw/build_2026-12-18.log`): the HP0 interconnect is wired by
+- Attempt 2 (`raw/build_2026-12-18.txt`): the HP0 interconnect is wired by
   hand, and a new gate in the script fails the build unless both DMA channels
   and both register blocks are mapped. PASS.
 - Vivado's Common 17-232 IP-generation error didn't occur in either run.
@@ -109,7 +109,7 @@ own re-verification, so it is parked, not done in E3b.
 killed. `./scripts/run_phase1.sh`: EXIT 0, reproducibility gate PASS. It was
 run from a WSL shell with no venv active; the script now activates `.venv`
 itself (it printed `python3: .../.venv/bin/python3`). Logs:
-`raw/regression_summary_2026-12-18.txt`, `raw/run_phase1_2026-12-18.log`.
+`raw/regression_summary_2026-12-18.txt`, `raw/run_phase1_2026-12-18.txt`.
 
 ## Files
 
