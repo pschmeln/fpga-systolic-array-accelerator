@@ -1,0 +1,72 @@
+E3c notebook check, 2026-12-18 (board clock UTC): sw/e3c_one_tile.ipynb executed headless with nbconvert as root in the pynq venv (output written to a new file, e3c_one_tile_executed.ipynb). Tail of each code cell's output:
+[NbConvertApp] Converting notebook e3c_one_tile.ipynb to notebook
+[NbConvertApp] Writing 15492 bytes to e3c_one_tile_executed.ipynb
+EXIT 0
+  File "<string>", line 1
+    import json; nb=json.load(open(e3c_one_tile_executed.ipynb)); [print(.join(o.get(text,))[-700:]) for c in nb[cells] if c[cell_type]==code for o in c[outputs]]
+                                                                         ^
+SyntaxError: invalid syntax
+(summary printed on the PC from the executed notebook copied back; the in-board one-liner failed on shell quoting)
+--- code cell 1 ---
+pynq 3.1.1   start 2026-12-18 22:00:18 UTC
+: : FCLK0 = 100.000 MHz   INFO = 0x08200808   systolic @ 0x40000000   axi_dma @ 0x40400000
+allocate(): cacheable=True (flush/invalidate are called either way)
+CSV pass,job,M,cyc_total,predicted_clean,cyc_adv,in_wait,out_wait,s2mm_bytes,wall_us,result
+CSV 1,axi:mnist_l1_k50_n0,16,87,87,30,0,0,512,111,PASS
+CSV 1,axi:mnist_l2_k0_n0,16,87,87,30,0,0,512,112,PASS
+CSV 1,axi:long_M64,64,279,279,78,0,0,2048,112,PASS
+CSV 1,axi:long_M255,255,1043,1043,269,0,0,8160,109,PASS
+CSV 1,axi:long_M1024,1024,4119,4119,1038,0,0,32768,143,PASS
+CSV 1,axi:long_M100_min_neg,100,423,423,114,0,0,3200,111,PASS
+CSV 2,axi:long_M100_min_neg,100,423,423,114,0,0,3200,109,PASS
+CSV 2,axi:long_M1024,1024,4119,4119,1038,0,0,32768,137,PASS
+CSV 2,axi:long_M255,255,1043,1043,269,0,0,8160,116,PASS
+CSV 2,axi:long_M64,64,279,279,78,0,0,2048,114,PASS
+CSV 2,axi:mnist_l2_k0_n0,16,87,87,30,0,0,512,113,PASS
+CSV 2,axi:mnist_l1_k50_n0,16,87,87,30,0,0,512,113,PASS
+jobs 116 (58 distinct x 2 passes), max M 1024, bit-exact and all checks passed: 116/116; CYC_TOTAL == clean prediction 3N-1+4M: 116/116
+RESULT: PASS
+--- code cell 2 ---
+ [ 82   0   0   0   0   0   0   0]
+ [  0   0   0   0   0  81 127 119]
+ [ 32  68 127 116  68  68  68  22]
+ [ 43 126 104  20  42  83 125 118]
+ [ 63  24   0   0   0   0   0   0]
+ [122 126 127 127 127 125 127 127]
+ [ 99   0   0   0   0   0   0   0]
+ [126  56   0  19 118 126  75   3]
+ [103 126 115   0   0   0  16  69]
+ [126 126  31   0   0   0   0   0]
+ [  0   0   0   0   0 127 127 127]
+ [  0   0   0   0   0   0   0   0]]
+W (int8, 8 x 8)
+ [[ 33  18   3 -16   3  37 -19  37]
+ [  0  18 -22 -21   4 -44  -2 -58]
+ [ -4 -29 -52 -40  34  20  16   2]
+ [ 16  33  -7 -34  -6  18  13  -2]
+ [ -8  65  -5  20  14 -14 -16 -27]
+ [ -9  85 -67  73  26 -35  14  54]
+ [-26  38  17  54  -3 -79   1  37]
+ [-37  38 -77   2  -8 -30 -13  55]]
+Y_hw (int32, from the board)
+ [[     0      0      0      0      0      0      0      0]
+ [   -18  15427 -11350   -614   6194     34   2186    324]
+ [ -6894  13212  -8309  11548    575 -14663    -71  12557]
+ [  4158   4536  -2394  -4662    882   -882  -2646  -2646]
+ [  2706   1476    246  -1312    246   3034  -1558   3034]
+ [ -8434  16233 -12431  13009    773 -16438   -286  15618]
+ [ -1334  15565 -14250   -924   6330  -6544   2442   2824]
+ [ -7376  19705 -20923   5711   5476 -18421    -64   8914]
+ [  2079   1566   -339  -1512    285   1275  -1245    939]
+ [ -4592  33504 -26529   4781   8057 -16200   -693  12211]
+ [  3267   1782    297  -1584    297   3663  -1881   3663]
+ [   323  25247  -8975  11776   5167  -9537  -2347   7934]
+ [   -30   4017 -13484  -7892   4123  -2767  -1250   1120]
+ [  4034   3637  -4006  -5902   1936   -262  -2150  -2584]
+ [ -9144  20447 -16129  16383   1905 -18288    254  18542]
+ [     0      0      0      0      0      0      0      0]]
+bit-exact: True
+wrapper counters: {'STATUS': 1, 'M': 16, 'CYC_TOTAL': 87, 'CYC_ADV': 30, 'IN_WAIT': 0, 'OUT_WAIT': 0}  clean prediction 3N-1+4M = 87
+--- code cell 3 ---
+bit-exact: True
+{'STATUS': 1, 'M': 32, 'CYC_TOTAL': 151, 'CYC_ADV': 46, 'IN_WAIT': 0, 'OUT_WAIT': 0}  clean prediction 3N-1+4M = 151

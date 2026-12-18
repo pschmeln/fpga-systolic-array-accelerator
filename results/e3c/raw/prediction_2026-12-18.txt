@@ -1,0 +1,41 @@
+E3c prediction, written 2026-12-18 BEFORE the first board job (Worker).
+
+Setup: overlays/e3b (wrapper OUT_W=64 so B=4 output beats per int32 row,
+N=8, FCLK0 100 MHz), AXI DMA simple mode, PYNQ 3.1.1 on the PYNQ-Z2.
+Per job the host arms S2MM (receive) first, then MM2S (send), and only then
+writes START. The wrapper holds s_axis_tready low while idle, so MM2S
+prefetches from DDR and stalls; the job starts with input already waiting.
+
+1. Data: every job bit-exact against golden_model.matmul_int8 (and against
+   the Y stored in the E3a vector files). Same RTL as E3a, which passed 107
+   jobs in simulation, so any mismatch would point at the host side (cache,
+   buffer layout, byte order) or the DMA, not the array.
+
+2. CYC_ADV = M + 2N - 2 = M + 14 on every job (hard check; it cannot depend
+   on the DMA).
+
+3. Accounting identity on every job (hard check):
+   CYC_TOTAL = N + CYC_ADV + CYC_IN_WAIT + CYC_OUT_WAIT + (B-1)*M + 1
+             = 8 + (M+14) + IN_WAIT + OUT_WAIT + 3M + 1
+
+4. CYC_TOTAL vs the clean E3a prediction 3N - 1 + B*M = 4M + 23:
+   - IN_WAIT: predicted 0 for all M. After the 8 weight beats and the
+     15-step fill, the wrapper needs one input beat per 4 cycles, far below
+     what MM2S can deliver, and the first ~23 beats are already prefetched.
+     Least sure about the fill phase (23 beats at 1/cycle right after
+     START): if the MM2S/HP0 read path holds fewer than ~23 beats, a few
+     IN_WAIT cycles can appear on every job with M >= 15.
+   - OUT_WAIT: predicted 0 for small M (<= 64; 256 beats of 64 bits fit in
+     the S2MM/HP0 write buffering). For M = 1024 (4096 output beats, 32 KiB
+     at 1 beat/cycle = 800 MB/s, close to one HP port's peak) predict a
+     small OUT_WAIT, 0 to 10% of CYC_TOTAL.
+   So: CYC_TOTAL = 4M + 23 exactly for M <= 64; M = 1024 within +10% of 4119.
+   Example numbers: M=16 -> 87 cycles; M=1024 -> 4119 (clean).
+
+5. STATUS after each job = DONE (0x1), TLAST_ERR = 0; DMA status registers
+   idle with no error bits (DMAIntErr/SlvErr/DecErr = 0); S2MM_LENGTH reads
+   back 32*M bytes.
+
+6. No hang. Each job is guarded by a 2 s timeout on DONE and on both DMA
+   channels going idle; on a timeout the script dumps the registers and
+   stops (no reset, no reboot).

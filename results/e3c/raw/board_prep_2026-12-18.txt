@@ -1,0 +1,29 @@
+E3c board prep, 2026-12-18 (board clock UTC). Worker over the LAN, SSH as xilinx (PuTTY plink/pscp, hostname 'pynq', host key pinned SHA256:TB0FfGjfMzgZUv/reJgTpeq/AM68sMCpGC5xm6Pit7o). Board address omitted.
+$ mkdir ~/jupyter_notebooks/e3c (did not exist before)
+Fri Dec 18 09:57:05 PM UTC 2026
+created
+running notebook kernels: 0
+$ pscp accel.bit accel.hwh e3b_load_check.py e3c_one_tile.py golden_model.py array_tests.txt axi_tests.txt -> ~/jupyter_notebooks/e3c/
+accel.bit                 | 3950 kB | 303.9 kB/s | ETA: 00:00:00 | 100%
+accel.hwh                 | 303 kB | 303.6 kB/s | ETA: 00:00:00 | 100%
+e3b_load_check.py         | 2 kB |   2.8 kB/s | ETA: 00:00:00 | 100%
+e3c_one_tile.py           | 9 kB |   9.6 kB/s | ETA: 00:00:00 | 100%
+golden_model.py           | 15 kB |  16.0 kB/s | ETA: 00:00:00 | 100%
+array_tests.txt           | 36 kB |  36.5 kB/s | ETA: 00:00:00 | 100%
+axi_tests.txt             | 113 kB | 114.0 kB/s | ETA: 00:00:00 | 100%
+== board md5
+7e2e11575b09222c4e2f5d33dcd53d17  accel.bit
+9ac63b7ca19845916f097455d29acf89  accel.hwh
+1f2e9ba56ced3d81dd5d5c823f355364  e3b_load_check.py
+b6be62a7f8e30bb6430cdcb49c3d4583  e3c_one_tile.py
+9b824e84e5148e2bd74aaade7d6c7caf  golden_model.py
+fc9ee7c7588db4f24589035525314d75  array_tests.txt
+d660e1c87b82baa73b49336a0f8c3614  axi_tests.txt
+== repo md5 (working copy, HEAD 7cedd01)
+7e2e11575b09222c4e2f5d33dcd53d17 *overlays/e3b/accel.bit
+9ac63b7ca19845916f097455d29acf89 *overlays/e3b/accel.hwh
+1f2e9ba56ced3d81dd5d5c823f355364 *sw/e3b_load_check.py
+b6be62a7f8e30bb6430cdcb49c3d4583 *sw/e3c_one_tile.py
+9b824e84e5148e2bd74aaade7d6c7caf *python/golden_model.py
+fc9ee7c7588db4f24589035525314d75 *tb/vectors/array_tests.txt
+d660e1c87b82baa73b49336a0f8c3614 *tb/vectors/axi_tests.txt

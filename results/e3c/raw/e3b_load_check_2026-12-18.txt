@@ -1,0 +1,18 @@
+E3c step 1: e3b_load_check.py on the board, 2026-12-18 (board clock UTC). Run once (a first attempt failed before running anything: sudo needed the password on stdin).
+Command: sudo -S bash -c 'source /etc/profile.d/pynq_venv.sh; source /etc/profile.d/xrt_setup.sh; cd ~xilinx/jupyter_notebooks/e3c; md5sum accel.bit accel.hwh e3b_load_check.py; echo START $(date +%T.%N); timeout 120 python3 e3b_load_check.py; echo EXIT $? $(date +%T.%N)'
+
+7e2e11575b09222c4e2f5d33dcd53d17  accel.bit
+9ac63b7ca19845916f097455d29acf89  accel.hwh
+1f2e9ba56ced3d81dd5d5c823f355364  e3b_load_check.py
+START 21:57:45.702635963
+pynq 3.1.1
+PASS  overlay loaded  /home/xilinx/jupyter_notebooks/e3c/accel.bit
+PASS  axi_dma at expected address  phys_addr=0x40400000 want=0x40400000
+PASS  systolic at expected address  phys_addr=0x40000000 want=0x40000000
+      ip_dict keys = ['axi_dma', 'ps7', 'systolic']
+PASS  FCLK0 set from .hwh  fclk0 = 100.000 MHz
+PASS  wrapper INFO register  INFO = 0x08200808 want 0x08200808
+PASS  wrapper STATUS idle  STATUS = 0x0
+PASS  DMA status registers readable, both halted  MM2S_DMASR = 0x00000001  S2MM_DMASR = 0x00000001
+RESULT: PASS  (7/7 checks)
+EXIT 0 21:57:59.041989012
