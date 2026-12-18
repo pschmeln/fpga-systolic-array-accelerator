@@ -86,3 +86,23 @@ measured with a counter in the PL.
 **Status:** the 2025.1 question itself (does PYNQ 3.1 load and drive a 2025.1
 overlay?) looks answered yes, but B2 is not built until the overlay is rebuilt
 with the right PS clock settings and the check passes 4/4.
+
+## Rebuild with the PS clock fix, 2026-12-18: BLOCKED (no new overlay)
+
+The overlay in `overlays/b2_gpio/` and the reports in this folder are still the
+2026-12-17 build (FCLK0 = 62.5 MHz on the board). Nothing was replaced.
+
+- New: `vivado/pynq_z2_ps7.tcl` sets the PS7 clock inputs from the board's
+  `base.hwh` (crystal 50, APU 650, DDR 525, FCLK0 100) and provides
+  `pynq_z2_check_hwh`, which fails the build unless the .hwh gives crystal 50,
+  IO PLL FBDIV 20, ARM 26, DDR 21 and FCLK0 = 100 MHz on the board.
+  Self-test: `raw/hwh_check_selftest_2026-12-18.txt` (old gpio_test.hwh FAILs,
+  board base.hwh PASSes).
+- Two rebuilds failed inside Vivado while generating the `ps7` IP files
+  (`Common 17-232`, `IP_Flow 19-1747`, a different file each time); neither
+  reached synthesis. Raw: `raw/rebuild_attempts_2026-12-18.txt`.
+- Finding from the .hwh exported before that failure: setting the crystal to
+  50 is **not enough**. With no PS peripherals enabled Vivado picks IO PLL
+  50 x 32 = 1600 MHz and divisors 4 x 4, which is again 62.5 MHz on the board.
+  The check caught it. base.hwh reaches FBDIV 20 because it enables Ethernet
+  (125 MHz), UART, SD, QSPI, USB and I2C.

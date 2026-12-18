@@ -1,0 +1,24 @@
+B2: self-test of vivado/pynq_z2_ps7.tcl (pynq_z2_check_hwh), 2026-12-18, run with Vivado 2025.1 xtclsh.
+Inputs: (1) the superseded 2026-12-17 gpio_test.hwh (results/b2/superseded_2026-12-17_fclk62p5/gpio_test.hwh) -> must FAIL;
+        (2) base.hwh copied from the board (PYNQ 3.1.1, pynq/overlays/base/base.hwh, MD5 098a519f0ab6dfa850fb4e57a481acc7) -> must PASS.
+
+pynq_z2_check_hwh: superseded gpio_test.hwh (2026-12-17)
+FCLK0 divisors 4 x 4; board IO PLL 50 x 20 = 1000 MHz -> 1000 / (4 x 4) = 62.500 MHz
+FAIL PS crystal (MHz)       got 33.333333  want 50
+FAIL IO PLL FBDIV           got 48         want 20
+FAIL ARM PLL FBDIV          got 40         want 26
+FAIL DDR PLL FBDIV          got 32         want 21
+PASS FCLK0 source           got IO PLL     want IO PLL
+FAIL FCLK0 on board (MHz)   got 62.500     want 100
+RESULT: FAIL (5)
+ERROR RAISED: pynq_z2_check_hwh: 5 check(s) failed for superseded gpio_test.hwh (2026-12-17); see above
+pynq_z2_check_hwh: board base.hwh
+FCLK0 divisors 5 x 2; board IO PLL 50 x 20 = 1000 MHz -> 1000 / (5 x 2) = 100.000 MHz
+PASS PS crystal (MHz)       got 50         want 50
+PASS IO PLL FBDIV           got 20         want 20
+PASS ARM PLL FBDIV          got 26         want 26
+PASS DDR PLL FBDIV          got 21         want 21
+PASS FCLK0 source           got IO PLL     want IO PLL
+PASS FCLK0 on board (MHz)   got 100.000    want 100
+RESULT: PASS
+no error

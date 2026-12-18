@@ -13,9 +13,11 @@
 #   Block design "gpio_test":
 #     processing_system7 (FCLK_CLK0 = 100 MHz, M_AXI_GP0 on)
 #       -> AXI interconnect -> axi_gpio (4 bits, all outputs) -> led[3:0]
-#   Part xc7z020clg400-1 (no board files needed). The PS settings in the
-#   bitstream don't matter: PYNQ keeps the PS as it booted and only reads the
-#   PL clock settings from the .hwh.
+#   Part xc7z020clg400-1 (no board files needed). PYNQ keeps the PS as it
+#   booted and copies only the FCLK divisors from the .hwh, so the PS7 must be
+#   configured for the board's real 50 MHz crystal; vivado/pynq_z2_ps7.tcl does
+#   that and, after the build, fails it unless the .hwh gives FCLK0 = 100 MHz
+#   on the board. (Dec 18: the first build omitted this and ran at 62.5 MHz.)
 #
 # HOW TO RUN -- either way works
 #   A) Vivado GUI: Tools -> Run Tcl Script... -> vivado/b2_gpio_overlay.tcl
@@ -34,6 +36,7 @@ set out  C:/fpga/b2
 foreach a $argv {
     if {[regexp {^out=(.+)$} $a -> v]} { set out [file normalize $v] }
 }
+source [file join $repo vivado pynq_z2_ps7.tcl]
 set bd   gpio_test
 set part xc7z020clg400-1
 
@@ -42,12 +45,10 @@ create_bd_design $bd
 
 # --- Zynq PS --------------------------------------------------------------
 set ps [create_bd_cell -type ip -vlnv xilinx.com:ip:processing_system7 ps7]
-set_property -dict [list \
-    CONFIG.PCW_USE_M_AXI_GP0 {1} \
-    CONFIG.PCW_FPGA0_PERIPHERAL_FREQMHZ {100} \
-] $ps
+set_property CONFIG.PCW_USE_M_AXI_GP0 {1} $ps
 apply_bd_automation -rule xilinx.com:bd_rule:processing_system7 \
     -config {make_external "FIXED_IO, DDR" apply_board_preset "0" Master "Disable" Slave "Disable"} $ps
+pynq_z2_ps7_config $ps 100   ;# 50 MHz crystal, ARM 650, DDR 525, FCLK0 100
 
 # --- AXI GPIO -> LEDs -------------------------------------------------------
 set gpio [create_bd_cell -type ip -vlnv xilinx.com:ip:axi_gpio leds_gpio]
@@ -81,8 +82,12 @@ if {[get_property PROGRESS [get_runs impl_1]] ne "100%"} {
 set ovl [file join $repo overlays b2_gpio]
 set res [file join $repo results b2]
 file mkdir $ovl $res
+set gen_hwh [file join $out b2_gpio.gen sources_1 bd $bd hw_handoff $bd.hwh]
+# Fails the build (Tcl error) unless the .hwh gives FCLK0 = 100 MHz on the
+# board. Runs before anything is copied, so a bad overlay never reaches overlays/.
+pynq_z2_check_hwh $gen_hwh [file join $res hwh_clock_check.txt] 100
 file copy -force [file join $out b2_gpio.runs impl_1 ${bd}_wrapper.bit] [file join $ovl $bd.bit]
-file copy -force [file join $out b2_gpio.gen sources_1 bd $bd hw_handoff $bd.hwh] [file join $ovl $bd.hwh]
+file copy -force $gen_hwh [file join $ovl $bd.hwh]
 
 open_run impl_1
 report_utilization    -file [file join $res utilization.rpt]

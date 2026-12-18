@@ -1,0 +1,39 @@
+B2 rebuild with the PS clock fix, 2026-12-18 (PC clock). Vivado 2025.1, vivado/b2_gpio_overlay.tcl + vivado/pynq_z2_ps7.tcl
+Command: vivado -mode batch -source vivado/b2_gpio_overlay.tcl   (project in C:/fpga/b2), run twice.
+Neither run reached synthesis; nothing was copied to overlays/ or results/. The board was not touched.
+
+== Attempt 1: IP generation of ps7 failed
+ERROR: [Common 17-232]
+CRITICAL WARNING: [IP_Flow 19-1747] Failed to deliver file 'c:/Xilinx/2025.1/Vivado/data/ip/xilinx/processing_system7_v5_5/xit/xdc.xit':
+ERROR: [Common 17-232]
+CRITICAL WARNING: [IP_Flow 19-1747] Failed to deliver file 'c:/Xilinx/2025.1/Vivado/data/ip/xilinx/processing_system7_v5_5/ttcl/processing_system7.ttcl':
+ERROR: [IP_Flow 19-167] Failed to deliver one or more file(s).
+ERROR: [IP_Flow 19-3505] IP Generation error: Failed to generate IP 'ps7'. Failed to generate 'Vivado Synthesis' outputs:
+ERROR: [IP_Flow 19-98] Generation of the IP CORE failed.
+ERROR: [BD 41-1030] Generation failed for the IP Integrator block ps7
+ERROR: [Vivado 12-4756] Launch of runs aborted due to earlier errors while preparing sub-designs for run execution.
+
+== Attempt 2 (identical rerun): IP generation of ps7 failed, different file
+ERROR: [Common 17-232]
+CRITICAL WARNING: [IP_Flow 19-1747] Failed to deliver file 'c:/Xilinx/2025.1/Vivado/data/ip/xilinx/processing_system7_v5_5/xit/svcosim_sim_wrapper.xit':
+ERROR: [IP_Flow 19-167] Failed to deliver one or more file(s).
+ERROR: [IP_Flow 19-3505] IP Generation error: Failed to generate IP 'ps7'. Failed to generate 'tlm_dpi Simulation Wrapper' outputs:
+ERROR: [IP_Flow 19-98] Generation of the IP CORE failed.
+ERROR: [BD 41-1030] Generation failed for the IP Integrator block ps7
+ERROR: [Vivado 12-4756] Launch of runs aborted due to earlier errors while preparing sub-designs for run execution.
+
+== The .hwh Vivado exported before IP generation (attempt 2), checked with pynq_z2_check_hwh
+pynq_z2_check_hwh: C:/fpga/b2/b2_gpio.gen/sources_1/bd/gpio_test/hw_handoff/gpio_test.hwh
+FCLK0 divisors 4 x 4; board IO PLL 50 x 20 = 1000 MHz -> 1000 / (4 x 4) = 62.500 MHz
+PASS PS crystal (MHz)       got 50         want 50
+FAIL IO PLL FBDIV           got 32         want 20
+PASS ARM PLL FBDIV          got 26         want 26
+PASS DDR PLL FBDIV          got 21         want 21
+PASS FCLK0 source           got IO PLL     want IO PLL
+FAIL FCLK0 on board (MHz)   got 62.500     want 100
+RESULT: FAIL (2)
+
+== Why IO PLL FBDIV is 32 (1600 MHz), not 20: enabled PS peripherals
+base.hwh enables: ENET0 (125 MHz), UART0 (100), SD0 (50), QSPI (200), USB0, I2C0, I2C1 -> Vivado picks IO PLL 1000 MHz (FBDIV 20), FCLK0 5 x 2.
+gpio_test.hwh enables none of them -> with crystal 50 Vivado picks IO PLL 50 x 32 = 1600 MHz, FCLK0 4 x 4.
+PCW_OVERRIDE_BASIC_CLOCK = 0 in both. Setting the crystal alone is not enough.
