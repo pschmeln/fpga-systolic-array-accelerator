@@ -42,5 +42,47 @@ Open Implemented Design → Device shows the 4 LED pins in bank 34.
   course base.xdc); TUL's official master XDC was not opened directly. The LED
   walk order in the board check confirms or refutes them.
 
-**Board result: pending** (Peter, `agents/YOUR_TASKS.md` B2). Until then this
-shows only that 2025.1 can build the overlay, not that PYNQ 3.1 accepts it.
+## Board run, 2026-12-18 (PYNQ 3.1.1): RESULT FAIL (3/4)
+
+Raw: `raw/board_prep_2026-12-18.txt` (upload, md5 match), `raw/b2_run_2026-12-18.txt` (run).
+
+| Check | Result |
+| --- | --- |
+| Overlay loads (2025.1 .bit + .hwh) | PASS |
+| AXI GPIO found at 0x41200000 | PASS |
+| FCLK0 = 100 MHz | **FAIL: 62.500 MHz** |
+| 16/16 LED patterns write/read back over AXI | PASS |
+| Visual LED walk (observer on the board, 2026-12-18) | PASS: "they walked in order, then all stayed on" (LD0 to LD3, so the pin map R14, P14, N16, M14 is right) |
+
+## FCLK0 diagnosis, 2026-12-18
+
+Raw: `raw/fclk_diagnosis_2026-12-18.txt`, produced by `sw/b2_clock_regs.py`
+(reads the Zynq SLCR clock registers read-only through `/dev/mem`).
+
+**Root cause: the overlay's PS7 was configured for the wrong PS input crystal,
+not a Vivado 2025.1 / PYNQ 3.1 incompatibility.** `vivado/b2_gpio_overlay.tcl`
+uses `apply_board_preset "0"` and sets only `PCW_FPGA0_PERIPHERAL_FREQMHZ`, so
+Vivado assumed its generic 33.333 MHz PS_CLK and planned IO PLL = 33.333 x 48 =
+1600 MHz, FCLK0 = 1600 / (4 x 4) = 100 MHz. The PYNQ-Z2 has a 50 MHz PS_CLK and
+the boot loader set IO PLL = 50 x 20 = 1000 MHz. PYNQ copies only the two FCLK0
+divisors from the .hwh (`overlay.py:428`) and never touches the PLLs, so the
+real clock is 1000 / 16 = **62.5 MHz**. The base overlay's .hwh has crystal 50,
+IO PLL FBDIV 20, divisors 5 and 2, giving 100 MHz.
+
+Candidates checked:
+- (a) PYNQ can't parse 2025.1 clock parameters: **ruled out.** The register
+  holds DIVISOR0 = 4, DIVISOR1 = 4, exactly what the .hwh asks for; the
+  parameter names are the same as in base.hwh.
+- (b) the script reads the clock wrongly: **ruled out.** `Clocks.fclk0_mhz`
+  (62.5) equals the value computed by hand from the raw registers.
+- (c) IO PLL differs from what Vivado assumed: **the mechanism.** 1000 MHz on
+  the board vs 1600 MHz in the .hwh. PS_CLK = 50 MHz is confirmed by the CPU:
+  50 x 26 / 2 = 650 MHz = `Clocks.cpu_mhz`.
+- (d) cause of (c): the missing PYNQ-Z2 PS preset in the build script.
+
+The clock value is derived from registers plus the 50 MHz crystal; it was not
+measured with a counter in the PL.
+
+**Status:** the 2025.1 question itself (does PYNQ 3.1 load and drive a 2025.1
+overlay?) looks answered yes, but B2 is not built until the overlay is rebuilt
+with the right PS clock settings and the check passes 4/4.

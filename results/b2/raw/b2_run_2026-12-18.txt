@@ -1,0 +1,18 @@
+B2 phase 2: run b2_gpio_test.py once on the board, 2026-12-18 (board clock UTC)
+Kernels shut down first via Jupyter REST API (DELETE /api/kernels/<id>, both 204, none left):
+  373006a1-fe8c-4a29-9bfd-a24d0216daf3  b1_check.ipynb  (idle, started 19:51)
+  0dea4718-7c0e-412b-a1a3-046b4f19e52a  Untitled1.ipynb (idle, started 20:47)
+Command: sudo bash -c 'source /etc/profile.d/pynq_venv.sh; source /etc/profile.d/xrt_setup.sh; cd ~xilinx/jupyter_notebooks/b2; md5sum *; python3 b2_gpio_test.py'
+
+c2e56e590af145439d02abb6a0eea8e5  gpio_test.bit
+0681f9a26c8ca28bca73bb45fe79db7b  gpio_test.hwh
+3d9179e30ba2c3b5afd367fd4ab3c761  b2_gpio_test.py
+START 20:53:54.092802057
+20:54:05.311 pynq 3.1.1
+20:54:08.047 PASS  overlay loaded  /home/xilinx/jupyter_notebooks/b2/gpio_test.bit
+20:54:08.064 PASS  AXI GPIO found at expected address  ip_dict keys=['leds_gpio', 'ps7'] phys_addr=0x41200000
+20:54:08.080 FAIL  FCLK0 set from .hwh  fclk0 = 62.500 MHz
+20:54:08.094 PASS  write/read-back of all 16 patterns  mismatches=[]
+20:54:08.110 watch the LEDs: LD0, LD1, LD2, LD3 one at a time, 3 times, then all on
+20:54:12.859 RESULT: FAIL  (3/4 checks)
+EXIT 0 20:54:13.921657226

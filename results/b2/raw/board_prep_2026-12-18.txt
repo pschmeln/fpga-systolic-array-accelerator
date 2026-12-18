@@ -1,0 +1,69 @@
+B2 phase 1: board prep over the network, 2026-12-18 (board clock UTC)
+Done by the Worker agent from Peter's PC, with Peter's approval, over the router LAN.
+Access: SSH as xilinx (PuTTY plink/pscp 'pynq' hostname, password = PYNQ default).
+Host key pinned: ED25519 SHA256:TB0FfGjfMzgZUv/reJgTpeq/AM68sMCpGC5xm6Pit7o
+Board LAN address omitted (router-assigned). Jupyter on :9090 answered HTTP 302 (login redirect).
+Nothing was run on the board except: date/hostname/uname/id/ls/find/ps/cat/mkdir/md5sum, and pscp upload.
+
+== Step 1: reachability / identity
+$ date; hostname; uname -a; head -1 REVISION; id
+Fri Dec 18 08:50:43 PM UTC 2026
+pynq
+Linux pynq 6.6.10-xilinx-v2024.1-g3c0eca68c652 #1 SMP PREEMPT Sat Apr 27 05:22:24 UTC 2024 armv7l armv7l armv7l GNU/Linux
+Release 3.1 (Carlisle) 2025_09_24 1d2ac96
+uid=1000(xilinx) gid=1000(xilinx) groups=1000(xilinx),4(adm),27(sudo)
+
+== Step 2: look for an existing b2 folder
+$ ls -la ~/jupyter_notebooks
+drwxrwxrwx  8 xilinx xilinx 4096 Dec 18 20:49 .
+drwxr-x---  4 xilinx xilinx 4096 May  3  2025 ..
+-rw-r--r--  1 root   root   3382 Dec 16 23:58 b1_check.ipynb
+drwxrwxrwx 10 xilinx xilinx 4096 Sep 24  2025 base
+drwxrwxrwx  3 xilinx xilinx 4096 Sep 24  2025 common
+drwxrwxrwx  3 xilinx xilinx 4096 Sep 24  2025 getting_started
+drwxr-xr-x  2 root   root   4096 Dec 18 20:47 .ipynb_checkpoints
+-rw-r--r--  1 root   root   3941 Dec 16 23:54 loaded.xclbin
+drwxrwxrwx  3 xilinx xilinx 4096 Sep 24  2025 logictools
+drwxr-xr-x 32 root   root   4096 Sep 24  2025 pynq_peripherals
+-rw-r--r--  1 root   root    589 Dec 18 20:49 Untitled1.ipynb
+-rw-r--r--  1 root   root   3382 Dec 16 23:54 Untitled.ipynb
+-rwxrwxrwx  1 xilinx xilinx 1891 Sep 24  2025 Welcome to Pynq.ipynb
+
+$ find / -xdev \( -iname "b2*" -o -name "gpio_test*" -o -name "b2_gpio*" \) (excluding /proc,/sys,/usr/lib,/usr/share,site-packages)
+/usr/bin/b2sum
+/usr/bin/b2
+(both are system binaries, not ours)
+
+Result: NO b2 folder and no gpio_test*/b2_gpio* file anywhere on the root filesystem.
+Nothing to rename; b2_old_unknown was not created.
+Untitled1.ipynb (Dec 18 20:49) contains one empty code cell (checked with cat).
+
+$ ps aux | grep jupyter
+root  391  ... 19:35 jupyter-notebook --no-browser --allow-root
+root 1074  ... 19:51 python3 -m ipykernel_launcher (kernel 373006a1-...)
+root 1124  ... 20:47 python3 -m ipykernel_launcher (kernel 0dea4718-...)
+(two notebook kernels were running; left untouched)
+
+== Step 3: create b2 and upload
+$ mkdir ~/jupyter_notebooks/b2
+$ pscp overlays/b2_gpio/gpio_test.bit overlays/b2_gpio/gpio_test.hwh sw/b2_gpio_test.py -> ~/jupyter_notebooks/b2/
+gpio_test.bit   | 3950 kB | 100%
+gpio_test.hwh   |  145 kB | 100%
+b2_gpio_test.py |    2 kB | 100%
+
+== Step 4: fingerprints on the board
+$ cd ~/jupyter_notebooks/b2 && ls -la --time-style=full-iso && md5sum ...
+-rw-rw-r-- 1 xilinx xilinx    2130 2026-12-18 20:51:57.178830117 +0000 b2_gpio_test.py
+-rw-rw-r-- 1 xilinx xilinx 4045693 2026-12-18 20:51:57.138830028 +0000 gpio_test.bit
+-rw-rw-r-- 1 xilinx xilinx  149151 2026-12-18 20:51:57.168830095 +0000 gpio_test.hwh
+c2e56e590af145439d02abb6a0eea8e5  gpio_test.bit
+0681f9a26c8ca28bca73bb45fe79db7b  gpio_test.hwh
+3d9179e30ba2c3b5afd367fd4ab3c761  b2_gpio_test.py
+
+Repo side (Git Bash md5sum, working copy at 2ffbd16):
+c2e56e590af145439d02abb6a0eea8e5 *overlays/b2_gpio/gpio_test.bit
+0681f9a26c8ca28bca73bb45fe79db7b *overlays/b2_gpio/gpio_test.hwh
+3d9179e30ba2c3b5afd367fd4ab3c761 *sw/b2_gpio_test.py
+
+Match: bit YES, hwh YES, py YES. Sizes match the YOUR_TASKS table.
+Stopped here. b2_gpio_test.py NOT run.

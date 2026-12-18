@@ -1,0 +1,43 @@
+B2 phase 3: FCLK0 diagnosis, 2026-12-18 (board clock UTC). Read-only.
+Same SSH access as phase 1. Board state: gpio_test overlay loaded by the phase 2 run, not re-run.
+Script: sw/b2_clock_regs.py (copied to /tmp on the board, run with sudo, then deleted).
+
+== 1. SLCR clock registers (read-only /dev/mem mmap at 0xF8000000), 20:55:11
+ARM_PLL_CTRL    @0xF8000100 = 0x0001A000
+DDR_PLL_CTRL    @0xF8000104 = 0x00015000
+IO_PLL_CTRL     @0xF8000108 = 0x00014000
+ARM_CLK_CTRL    @0xF8000120 = 0x1F000200
+FPGA0_CLK_CTRL  @0xF8000170 = 0x00400400
+FPGA1_CLK_CTRL  @0xF8000180 = 0x00100A00
+FPGA2_CLK_CTRL  @0xF8000190 = 0x00100A00
+FPGA3_CLK_CTRL  @0xF80001A0 = 0x00100A00
+ARM_PLL FBDIV = 26  bypass=0
+DDR_PLL FBDIV = 21  bypass=0
+IO_PLL FBDIV = 20  bypass=0
+FPGA0: SRCSEL=0 (0/1=IO PLL, 2=ARM, 3=DDR) DIVISOR0=4 DIVISOR1=4
+if PS_CLK=33.333333: IO PLL=666.667 MHz, FCLK0=41.667 MHz, ARM PLL=866.7
+if PS_CLK=50.0: IO PLL=1000.000 MHz, FCLK0=62.500 MHz, ARM PLL=1300.0
+Clocks.fclk0_mhz = 62.5  cpu_mhz = 650.0
+
+== 2. PYNQ 3.1.1 source (/usr/local/share/pynq-venv/lib/python3.10/site-packages/pynq)
+pl_server/hwh_parser.py:574  reads "PCW_FCLK{0}_PERIPHERAL_DIVISOR{1}" from the .hwh
+overlay.py:428               Clocks.set_pl_clk(i, div0, div1)   (divisors copied verbatim)
+ps.py:576                    Zynq-7000 clocks: DEFAULT_SRC_CLK_MHZ = 50.0
+PYNQ never touches the PLLs; they stay as the boot loader set them.
+
+== 3. .hwh PS7 clock parameters: ours vs the board's base overlay (built for PYNQ 3.1)
+parameter                          gpio_test.hwh (2025.1)   base.hwh (on board)
+PCW_CRYSTAL_PERIPHERAL_FREQMHZ     33.333333                50
+PCW_IOPLL_CTRL_FBDIV               48                       20
+PCW_FCLK0_PERIPHERAL_DIVISOR0      4                        5
+PCW_FCLK0_PERIPHERAL_DIVISOR1      4                        2
+PCW_FPGA0_PERIPHERAL_FREQMHZ       100                      100
+PCW_APU_PERIPHERAL_FREQMHZ         666.666666               650
+PCW_UIPARAM_DDR_PARTNO             MT41J128M8 JP-125        (not compared)
+SYSTEMINFO                         ARCH="zynq" DEVICE="7z020" PACKAGE="clg400" SPEEDGRADE="-1" (same format in both)
+
+== Arithmetic
+Vivado's plan:   33.333 MHz x 48 = 1600 MHz IO PLL; 1600 / (4 x 4) = 100 MHz
+On the board:    50 MHz x 20     = 1000 MHz IO PLL; 1000 / (4 x 4) = 62.5 MHz   <- matches register read and Clocks.fclk0_mhz
+base overlay:    50 MHz x 20     = 1000 MHz IO PLL; 1000 / (5 x 2) = 100 MHz
+CPU check:       50 MHz x 26 = 1300 MHz ARM PLL; ARM_CLK_CTRL divisor 2 -> 650 MHz = PYNQ-Z2 spec, so PS_CLK = 50 MHz is right.
