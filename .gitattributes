@@ -24,3 +24,4 @@
 *.vcd binary
 *.fst binary
 *.png binary
+*.bit binary

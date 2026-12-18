@@ -1,0 +1,6 @@
+vivado: 2025.1
+part: xc7z020clg400-1
+ps7 ip: xilinx.com:ip:processing_system7:5.5
+axi_gpio ip: xilinx.com:ip:axi_gpio:2.0
+wns_ns: 3.160221
+built: 2026-12-17 23:40
