@@ -1,0 +1,38 @@
+mlp_plain.c:77:23: missed: couldn't vectorize loop
+mlp_plain.c:83:25: missed: not vectorized: data ref analysis failed: _274 = *_273;
+mlp_plain.c:80:18: note: ***** Analysis failed with vector mode V4SI
+mlp_plain.c:80:18: note: ***** The result for vector mode V16QI would be the same
+mlp_plain.c:80:18: note: ***** Re-trying analysis with vector mode V8QI
+mlp_plain.c:80:18: note: ***** Analysis failed with vector mode V8QI
+mlp_plain.c:68:23: missed: couldn't vectorize loop
+mlp_plain.c:29:28: missed: not vectorized: complicated access pattern.
+mlp_plain.c:28:23: missed: couldn't vectorize loop
+mlp_plain.c:32:37: missed: not vectorized: relevant stmt not supported: _849 = *_848;
+mlp_plain.c:56:23: missed: couldn't vectorize loop
+mlp_plain.c:56:23: missed: not vectorized: control flow in loop.
+mlp_plain.c:57:27: missed: couldn't vectorize loop
+mlp_plain.c:57:27: missed: not vectorized: control flow in loop.
+mlp_plain.c:47:23: missed: couldn't vectorize loop
+mlp_plain.c:47:23: missed: not vectorized: loop nest containing two or more consecutive inner loops cannot be vectorized
+mlp_plain.c:50:27: optimized: loop vectorized using 16 byte vectors
+mlp_plain.c:50:27: optimized:  loop versioned for vectorization because of possible aliasing
+mlp_plain.c:28:23: missed: couldn't vectorize loop
+mlp_plain.c:32:37: missed: not vectorized: complicated access pattern.
+mlp_plain.c:31:27: optimized: loop vectorized using 16 byte vectors
+mlp_plain.c:29:28: missed: couldn't vectorize loop
+mlp_plain.c:29:28: missed: not vectorized: complicated access pattern.
+mlp_plain.c:31:27: optimized: loop vectorized using 16 byte vectors
+mlp_plain.c:42:24: missed: couldn't vectorize loop
+mlp_plain.c:42:24: missed: not vectorized: control flow in loop.
+mlp_plain.c:36:6: note: vectorized 3 loops in function.
+mlp_plain.c:37:21: missed: statement clobbers memory: _1 = now_ns ();
+mlp_plain.c:44:21: missed: statement clobbers memory: _8 = now_ns ();
+mlp_plain.c:27:16: missed: statement clobbers memory: __builtin_memset (&acc, 0, 256);
+mlp_plain.c:53:21: missed: statement clobbers memory: _23 = now_ns ();
+mlp_plain.c:65:21: missed: statement clobbers memory: _38 = now_ns ();
+mlp_plain.c:74:21: missed: statement clobbers memory: _53 = now_ns ();
+mlp_plain.c:86:21: missed: statement clobbers memory: _82 = now_ns ();
+mlp_plain.c:72:41: note: ***** Analysis failed with vector mode V4SF
+mlp_plain.c:72:41: note: ***** The result for vector mode V16QI would be the same
+mlp_plain.c:72:41: note: ***** Re-trying analysis with vector mode V8QI
+mlp_plain.c:72:41: note: ***** Analysis failed with vector mode V8QI

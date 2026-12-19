@@ -1,0 +1,66 @@
+== NEON integer instructions in each forward function (objdump -d e7_mlp)
+forward_scalar: 1248 instructions, 0 NEON integer instructions, 0 NEON multiply/accumulate
+forward_autovec: 1529 instructions, 92 NEON integer instructions, 72 NEON multiply/accumulate
+         48 	vaddw.s16	
+         24 	vmull.s8	
+forward_neon: 1222 instructions, 98 NEON integer instructions, 64 NEON multiply/accumulate
+         32 	vaddw.s16	
+         16 	vmlal.s8	
+         16 	vmull.s8	
+BUILD OK
+CHECK golden(board) vs golden(PC): 0 mismatched images {}
+C CHECK10K scalar 100 0 9801  (3411.5 ms total)
+C CHECK10K scalar 1000 0 9801  (3421.2 ms total)
+C CHECK10K autovec 100 0 9801  (3713.4 ms total)
+C CHECK10K autovec 1000 0 9801  (3711.3 ms total)
+C CHECK10K neon 100 0 9801  (1240.0 ms total)
+C CHECK10K neon 1000 0 9801  (1236.3 ms total)
+C CHECK10K neon2t 100 0 9801  (656.8 ms total)
+C CHECK10K neon2t 1000 0 9801  (628.9 ms total)
+CHECK10K scalar   M=100   mismatched images 0  correct 9801/10000 = 98.01 %  
+CHECK10K scalar   M=1000  mismatched images 0  correct 9801/10000 = 98.01 %  
+CHECK10K autovec  M=100   mismatched images 0  correct 9801/10000 = 98.01 %  
+CHECK10K autovec  M=1000  mismatched images 0  correct 9801/10000 = 98.01 %  
+CHECK10K neon     M=100   mismatched images 0  correct 9801/10000 = 98.01 %  
+CHECK10K neon     M=1000  mismatched images 0  correct 9801/10000 = 98.01 %  
+CHECK10K neon2t   M=100   mismatched images 0  correct 9801/10000 = 98.01 %  
+CHECK10K neon2t   M=1000  mismatched images 0  correct 9801/10000 = 98.01 %  
+CHECK timed repeats with mismatched images: 0 of 60
+NUMPY float32: accuracy 98.01 % (PC float32 98.01 %), class agreement with int8 golden 99.90 %
+SUMMARY M=1     scalar         median 0.3439 ms/image  IQR 0.75 %  range 0.3414-0.3465
+SUMMARY M=1     autovec        median 0.3667 ms/image  IQR 0.69 %  range 0.3642-0.3693
+SUMMARY M=1     neon           median 0.1283 ms/image  IQR 0.13 %  range 0.1282-0.1285
+SUMMARY M=1     scalar_timed   median 0.3510 ms/image  IQR 0.79 %  range 0.3482-0.3538  stages q/l1/l1p/l2/l2p % 13.5 82.1 1.8 1.1 0.5
+SUMMARY M=1     autovec_timed  median 0.3754 ms/image  IQR 0.81 %  range 0.3724-0.3785  stages q/l1/l1p/l2/l2p % 12.7 83.1 1.7 1.1 0.5
+SUMMARY M=1     neon_timed     median 0.1367 ms/image  IQR 0.06 %  range 0.1367-0.1368  stages q/l1/l1p/l2/l2p % 34.9 54.6 4.6 2.2 1.3
+SUMMARY M=1     numpy_f32      median 0.6567 ms/image  IQR 0.35 %  range 0.6544-0.6591
+SUMMARY M=100   scalar         median 0.3377 ms/image  IQR 0.04 %  range 0.3376-0.3378
+SUMMARY M=100   autovec        median 0.3597 ms/image  IQR 0.07 %  range 0.3595-0.3600
+SUMMARY M=100   neon           median 0.1238 ms/image  IQR 0.11 %  range 0.1237-0.1239
+SUMMARY M=100   scalar_timed   median 0.3390 ms/image  IQR 0.54 %  range 0.3372-0.3409  stages q/l1/l1p/l2/l2p % 14.0 83.8 1.4 0.7 0.1
+SUMMARY M=100   autovec_timed  median 0.3596 ms/image  IQR 0.06 %  range 0.3594-0.3598  stages q/l1/l1p/l2/l2p % 12.9 84.9 1.4 0.7 0.1
+SUMMARY M=100   neon_timed     median 0.1244 ms/image  IQR 0.42 %  range 0.1239-0.1249  stages q/l1/l1p/l2/l2p % 37.3 57.8 3.9 0.8 0.2
+SUMMARY M=100   neon2t         median 0.0656 ms/image  IQR 1.10 %  range 0.0649-0.0663
+SUMMARY M=100   numpy_f32      median 0.1630 ms/image  IQR 0.48 %  range 0.1622-0.1637
+SUMMARY M=1000  scalar         median 0.3378 ms/image  IQR 0.20 %  range 0.3371-0.3384
+SUMMARY M=1000  autovec        median 0.3593 ms/image  IQR 0.05 %  range 0.3591-0.3594
+SUMMARY M=1000  neon           median 0.1237 ms/image  IQR 0.02 %  range 0.1236-0.1237
+SUMMARY M=1000  scalar_timed   median 0.3383 ms/image  IQR 0.30 %  range 0.3373-0.3393  stages q/l1/l1p/l2/l2p % 13.8 84.0 1.4 0.7 0.1
+SUMMARY M=1000  autovec_timed  median 0.3594 ms/image  IQR 0.02 %  range 0.3593-0.3594  stages q/l1/l1p/l2/l2p % 13.0 84.9 1.3 0.7 0.1
+SUMMARY M=1000  neon_timed     median 0.1235 ms/image  IQR 0.00 %  range 0.1235-0.1235  stages q/l1/l1p/l2/l2p % 37.7 57.4 3.9 0.8 0.2
+SUMMARY M=1000  neon2t         median 0.0631 ms/image  IQR 0.67 %  range 0.0627-0.0635
+SUMMARY M=1000  numpy_f32      median 0.1607 ms/image  IQR 0.01 %  range 0.1607-0.1607
+EXPECT PASS  X1 vectorization proof: {'forward_scalar': 0, 'forward_autovec': 72, 'forward_neon': 64}
+EXPECT FAIL  X2 neon < autovec < scalar at M=1000: 0.1237 0.3593 0.3378
+EXPECT PASS  X3 M=1 within +30 % of M=1000: scalar 1.018 autovec 1.021 neon 1.038
+EXPECT PASS  X4 neon2t speed-up 1.5-2.0x at M=1000: 1.96x
+EXPECT PASS  X5 IQR <= 5 %: max 1.10 %
+EXPECT FAIL  X6 every C variant faster than X1b: M1:scalar:11.56x M1:autovec:10.84x M1:neon:30.98x M100:scalar:0.94x M100:autovec:0.88x M100:neon:2.56x M100:neon2t:4.83x M1000:scalar:0.92x M1000:autovec:0.86x M1000:neon:2.50x M1000:neon2t:4.91x
+COMPARE ms/image (median): M, C scalar, C autovec, C neon, C neon2t, NumPy f32, X1a, X1b
+COMPARE 1, 0.3439, 0.3667, 0.1283, n/a, 0.6567, 11.449, 3.976
+COMPARE 100, 0.3377, 0.3597, 0.1238, 0.0656, 0.1630, 0.5626, 0.3171
+COMPARE 1000, 0.3378, 0.3593, 0.1237, 0.0631, 0.1607, 0.4896, 0.3097
+RESULT: PASS
+EXIT 0
+
+[exited with code 0]

@@ -1,0 +1,45 @@
+== date_utc 2026-12-19 15:47:44  host armv7l 6.6.10-xilinx-v2024.1-g3c0eca68c652
+== compiler
+gcc (Ubuntu 11.2.0-19ubuntu1) 11.2.0
+Target: arm-linux-gnueabihf
+Configured with: ../src/configure -v --with-pkgversion='Ubuntu 11.2.0-19ubuntu1' --with-bugurl=file:///usr/share/doc/gcc-11/README.Bugs --enable-languages=c,ada,c++,go,d,fortran,objc,obj-c++,m2 --prefix=/usr --with-gcc-major-version-only --program-suffix=-11 --program-prefix=arm-linux-gnueabihf- --enable-shared --enable-linker-build-id --libexecdir=/usr/lib --without-included-gettext --enable-threads=posix --libdir=/usr/lib --enable-nls --enable-bootstrap --enable-clocale=gnu --enable-libstdcxx-debug --enable-libstdcxx-time=yes --with-default-libstdcxx-abi=new --enable-gnu-unique-object --disable-libitm --disable-libquadmath --disable-libquadmath-support --enable-plugin --enable-default-pie --with-system-zlib --enable-libphobos-checking=release --with-target-system-zlib=auto --enable-objc-gc=auto --enable-multiarch --disable-sjlj-exceptions --with-arch=armv7-a+fp --with-float=hard --with-mode=thumb --disable-werror --enable-checking=release --build=arm-linux-gnueabihf --host=arm-linux-gnueabihf --target=arm-linux-gnueabihf
+Thread model: posix
+gcc version 11.2.0 (Ubuntu 11.2.0-19ubuntu1) 
+== flags
+COMMON  = -O3 -mcpu=cortex-a9 -mtune=cortex-a9 -mfpu=neon -mfloat-abi=hard -std=gnu11 -Wall -Wextra
+scalar  = COMMON -fno-tree-vectorize -fno-tree-slp-vectorize -DKNAME=scalar   (mlp_plain.c)
+autovec = COMMON -DKNAME=autovec         (mlp_plain.c)
+neon    = COMMON                         (mlp_neon.c, intrinsics)
+main    = COMMON                         (e7_main.c); link -lm -lpthread
+== target options gcc resolves from COMMON
+  -march=                     		armv7-a+mp+sec+simd
+  -marm                       		[disabled]
+  -mcpu=                      		cortex-a9
+  -mfloat-abi=                		hard
+  -mfpu=                      		neon
+  -mthumb                     		[enabled]
+  -mtune=                     		cortex-a9
+== built e7_mlp  md5 4cbd9e9fdd66614abd5ca8504c9917e0
+== vectorizer report, autovec build (-fopt-info-vec-all, 'optimized' lines = loops it vectorized)
+mlp_plain.c:50:27: optimized: loop vectorized using 16 byte vectors
+mlp_plain.c:50:27: optimized:  loop versioned for vectorization because of possible aliasing
+mlp_plain.c:31:27: optimized: loop vectorized using 16 byte vectors
+mlp_plain.c:31:27: optimized: loop vectorized using 16 byte vectors
+== vectorizer report, scalar build (-fopt-info-vec-all, 'optimized' lines; must be none)
+0
+== vectorizer report, neon build (loops gcc vectorized on top of the intrinsics)
+mlp_neon.c:132:27: optimized: loop vectorized using 16 byte vectors
+mlp_neon.c:132:27: optimized:  loop versioned for vectorization because of possible aliasing
+mlp_neon.c:126:31: optimized: loop vectorized using 16 byte vectors
+mlp_neon.c:126:31: optimized:  loop versioned for vectorization because of possible aliasing
+mlp_neon.c:115:18: optimized: basic block part vectorized using 16 byte vectors
+== NEON integer instructions in each forward function (objdump -d e7_mlp)
+forward_scalar: 1245 instructions, 0 NEON integer instructions, 0 NEON multiply/accumulate
+forward_autovec: 1531 instructions, 92 NEON integer instructions, 72 NEON multiply/accumulate
+         48 	vaddw.s16	
+         24 	vmull.s8	
+forward_neon: 1735 instructions, 201 NEON integer instructions, 128 NEON multiply/accumulate
+         64 	vaddw.s16	
+         32 	vmlal.s8	
+         32 	vmull.s8	
+BUILD OK

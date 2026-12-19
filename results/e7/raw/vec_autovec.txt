@@ -1,0 +1,4 @@
+mlp_plain.c:50:27: optimized: loop vectorized using 16 byte vectors
+mlp_plain.c:50:27: optimized:  loop versioned for vectorization because of possible aliasing
+mlp_plain.c:31:27: optimized: loop vectorized using 16 byte vectors
+mlp_plain.c:31:27: optimized: loop vectorized using 16 byte vectors

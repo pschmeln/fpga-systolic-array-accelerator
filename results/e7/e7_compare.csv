@@ -1,0 +1,24 @@
+M,row,ms_per_image,iqr_pct,images_per_s,ratio_to_c_neon_1core,source
+1,"C scalar (-O3, no vectorization), 1 core",0.3482,0.84,2872,3.07,results/e7/e7_summary.csv
+1,"C auto-vectorized (-O3 NEON), 1 core",0.3840,0.76,2604,3.39,results/e7/e7_summary.csv
+1,"C NEON intrinsics, 1 core",0.1134,3.06,8819,1.00,results/e7/e7_summary.csv
+1,"NumPy float32 (ATLAS), reference",0.5484,1.78,1823,4.84,results/e7/e7_summary.csv
+1,X1a system: fabric + lean Python driver (800 jobs/batch),11.4494,,87,100.97,results/x1a/x1a_before_after.csv
+1,X1b system: fabric k-accumulation + Python driver (10 jobs/batch),3.9758,,252,35.06,results/x1b/x1b_before_after.csv
+1,"X1b fabric only (array counters, no driver)",0.1923,,5200,1.70,results/x1b/x1b_breakdown.csv
+100,"C scalar (-O3, no vectorization), 1 core",0.3476,1.1,2877,3.92,results/e7/e7_summary.csv
+100,"C auto-vectorized (-O3 NEON), 1 core",0.3815,0.07,2621,4.31,results/e7/e7_summary.csv
+100,"C NEON intrinsics, 1 core",0.0886,0.06,11285,1.00,results/e7/e7_summary.csv
+100,"C NEON intrinsics, 2 cores",0.0448,0.51,22321,0.51,results/e7/e7_summary.csv
+100,"NumPy float32 (ATLAS), reference",0.1572,0.65,6362,1.77,results/e7/e7_summary.csv
+100,X1a system: fabric + lean Python driver (800 jobs/batch),0.5626,,1777,6.35,results/x1a/x1a_before_after.csv
+100,X1b system: fabric k-accumulation + Python driver (10 jobs/batch),0.3171,,3154,3.58,results/x1b/x1b_before_after.csv
+100,"X1b fabric only (array counters, no driver)",0.0101,,98619,0.11,results/x1b/x1b_breakdown.csv
+1000,"C scalar (-O3, no vectorization), 1 core",0.3451,0.44,2897,3.91,results/e7/e7_summary.csv
+1000,"C auto-vectorized (-O3 NEON), 1 core",0.3807,0.07,2627,4.31,results/e7/e7_summary.csv
+1000,"C NEON intrinsics, 1 core",0.0883,0.04,11324,1.00,results/e7/e7_summary.csv
+1000,"C NEON intrinsics, 2 cores",0.0416,0.16,24062,0.47,results/e7/e7_summary.csv
+1000,"NumPy float32 (ATLAS), reference",0.1599,0.07,6255,1.81,results/e7/e7_summary.csv
+1000,X1a system: fabric + lean Python driver (800 jobs/batch),0.4896,,2042,5.54,results/x1a/x1a_before_after.csv
+1000,X1b system: fabric k-accumulation + Python driver (10 jobs/batch),0.3097,,3229,3.51,results/x1b/x1b_before_after.csv
+1000,"X1b fabric only (array counters, no driver)",0.0085,,117869,0.10,results/x1b/x1b_breakdown.csv

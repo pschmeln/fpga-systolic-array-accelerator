@@ -1,0 +1,5 @@
+mlp_neon.c:132:27: optimized: loop vectorized using 16 byte vectors
+mlp_neon.c:132:27: optimized:  loop versioned for vectorization because of possible aliasing
+mlp_neon.c:126:31: optimized: loop vectorized using 16 byte vectors
+mlp_neon.c:126:31: optimized:  loop versioned for vectorization because of possible aliasing
+mlp_neon.c:115:18: optimized: basic block part vectorized using 16 byte vectors

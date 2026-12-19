@@ -1,0 +1,70 @@
+E7 prediction, written 2026-12-19 BEFORE any E7 C code was written or run.
+Worker. Board: PYNQ-Z2, Cortex-A9 x2 at 650 MHz fixed (no cpufreq driver; X1b env),
+gcc 11.2.0 (Ubuntu 11.2.0-19ubuntu1) on the board, NumPy 1.21.5 linked to ATLAS 3.10.3 libblas.
+
+WHAT IS MEASURED
+  The same 784-64-10 int8 MLP as python/golden_model.py + quantize.QuantMLP.forward_int
+  (quantize float32 pixels -> int8, int8 matmul with int32 acc + int32 bias, ReLU,
+  fixed-point requantize, int8 matmul, fixed-point class rescale, argmax), in C on the A9:
+    scalar   : plain C loops, gcc -O3, auto-vectorization OFF (-fno-tree-vectorize -fno-tree-slp-vectorize)
+    autovec  : the SAME source, gcc -O3 -mcpu=cortex-a9 -mfpu=neon -mfloat-abi=hard, auto-vectorized
+    neon     : hand-written NEON intrinsics for both matmuls (rest = same C)
+    neon2t   : neon, the batch's images split over the 2 cores (M >= 100 only)
+  Timing method = X1a/X1b: M = 1, 100, 1000 with 10, 100, 1000 images per repeat
+  (repeat r uses images r*n .. (r+1)*n-1), 1 warm-up + 7 timed repeats, variants interleaved
+  repeat by repeat, per-batch CLOCK_MONOTONIC around the whole forward (float pixels in,
+  class out), ms/image = repeat total / n, median of the 7 (IQR reported).
+  NumPy float32 forward (x@W1+b1, ReLU, @W2+b2, argmax) on the same images: reference only.
+
+CHECKS: CORRECTNESS (any failure = E7 not built)
+  C1  each C variant (scalar, autovec, neon, neon2t): all 10,000 test images at M = 100 and
+      M = 1000, every image bit-exact on xq, acc1, a1q, acc2, scores, class vs the golden model
+      run on the board AND vs the PC golden tensors (e4_data.npz): 0 mismatches.
+  C2  each C variant: 9,801/10,000 correct = 98.01 %.
+  C3  every image of every timed repeat (all variants, all M) bit-exact vs the PC golden tensors.
+  C4  golden on the board == PC golden on all 10,000 (as in E4).
+
+CHECKS: EXPECTATIONS (recorded, never loosened; a miss is a finding)
+  X1  vectorization proof: gcc -fopt-info-vec reports the layer-1 inner loop of the autovec build
+      vectorized, and objdump of the autovec and neon forward functions contains NEON
+      integer multiply-accumulates (vmull/vmlal .s8/.s16). Scalar build: no NEON multiply.
+  X2  speed order at M = 1000: neon < autovec < scalar (ms/image).
+  X3  per-image time of each single-thread C variant is nearly independent of M
+      (M = 1 within +30 % of M = 1000): there is no per-batch driver cost in C.
+  X4  neon2t speed-up over neon at M = 1000: 1.5x - 2.0x.
+  X5  IQR <= 5 % of the median for every C variant and M.
+  X6  every C variant at every M is faster end to end than X1b (results/x1b, 3.976 / 0.3171 /
+      0.3097 ms/image at M = 1/100/1000).
+
+NUMBERS (ms per image, end to end, median of 7) AND REASONING
+  Work per image: 784*64 + 64*10 = 50,816 MACs; 784 float divides + rints (quantize);
+  64 + 10 int64 requants; argmax.
+  quantize: VDIV.F32 is not pipelined on the A9 (~15 cyc) + rintf (libm, ~10-30 cyc, no
+    ARMv7 round instruction) -> 784 * ~25-45 cyc = ~20-35 k cyc = 0.03-0.055 ms in every variant
+    (NEON has no IEEE divide, so this stays scalar VFP everywhere).
+  scalar: inner loop ldrsb w, ldr acc, mla, str acc -> ~2.5-4 cyc/MAC -> 125-200 k cyc
+    -> 0.19-0.31 ms + quantize -> total ~0.30 ms (range 0.22-0.40).
+  autovec: per k, 64 lanes: vmovl.s8 + vmlal.s16, accumulators reloaded/stored each k
+    (64 int32 = all 16 q registers) -> ~0.7-1.5 cyc/MAC -> 0.05-0.12 ms + quantize
+    -> total ~0.12 ms (range 0.08-0.18).
+  neon: vmull.s8 + vmlal.s8 (2 products in int16, fits: 2*127*127 < 32767) + vaddw.s16,
+    16 channels x 2 k per 12 instructions, accumulators in registers -> ~0.4-0.6 cyc/MAC
+    -> 0.03-0.05 ms + quantize -> total ~0.08 ms (range 0.06-0.12).
+  neon2t (M >= 100): ~1.7x over neon -> ~0.05 ms (range 0.035-0.07) at M = 1000; at M = 100
+    thread start/join (~100-200 us per batch, /100 images) adds ~1-2 us/image.
+  M dependence: none expected beyond noise; M = 1 adds only the clock read and call (~1-2 us).
+  Prediction table:
+              M = 1          M = 100        M = 1000
+    scalar    0.30 (.22-.40) 0.30 (.22-.40) 0.30 (.22-.40)
+    autovec   0.12 (.08-.18) 0.12 (.08-.18) 0.12 (.08-.18)
+    neon      0.08 (.06-.12) 0.08 (.06-.12) 0.08 (.06-.12)
+    neon2t    n/a            0.05 (.035-.075) 0.05 (.035-.07)
+    numpy f32 0.6 (0.3-2.0)  0.3 (0.1-1.5)  0.25 (0.1-1.5)   (ATLAS sgemm; M = 1 pays ~6 NumPy
+              calls of ~10-50 us; reference only, not bit-exact by design)
+  Consequence predicted for the paper (finding, not a goal): the compiled C NEON baseline is
+  faster end to end than the X1b accelerator system at every M: ~50x at M = 1 (3.98 vs 0.08),
+  ~4x at M = 100 and M = 1000 (0.31 vs 0.08), because X1b's time is A9 Python work
+  (quantize 42 %, activation fill 38 %) and the fabric is 2.7 %. If this holds, the paper's
+  energy/latency comparison (K1) cannot claim the accelerator system is faster than the A9;
+  the Manager must decide the framing (e.g. fabric-only time and energy vs C, or a C driver for
+  the accelerator).

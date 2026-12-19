@@ -1,0 +1,3 @@
+[NbConvertApp] Converting notebook e7_cpu.ipynb to notebook
+[NbConvertApp] Writing 48995 bytes to e7_cpu_executed.ipynb
+NBEXIT 0
