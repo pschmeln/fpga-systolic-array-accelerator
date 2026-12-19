@@ -1,0 +1,16 @@
+M,driver,source,median_ms_per_image,q1,q3,iqr_pct,speedup_vs_e5_record,speedup_vs_same_session_e3d
+1,e3d (E5 plain),results/e5 run of record,1334.0408,1327.3476,1350.7945,1.8,1.00,
+1,"e3d (E5 plain), X1a session",results/x1a,1301.6910,1297.2329,1305.7627,0.7,1.02,1.00
+1,lean (X1a),results/x1a,11.4494,11.4461,11.4733,0.2,116.52,113.69
+1,"lean, batch timers",results/x1a,11.6406,11.6349,11.6551,0.2,114.60,111.82
+1,lean + per-job counter reads,results/x1a,32.1256,32.0609,32.1906,0.4,41.53,40.52
+100,e3d (E5 plain),results/e5 run of record,15.6169,15.5997,15.6403,0.3,1.00,
+100,"e3d (E5 plain), X1a session",results/x1a,14.7892,14.7679,14.7996,0.2,1.06,1.00
+100,lean (X1a),results/x1a,0.5626,0.5616,0.5635,0.3,27.76,26.29
+100,"lean, batch timers",results/x1a,0.5651,0.5642,0.5659,0.3,27.63,26.17
+100,lean + per-job counter reads,results/x1a,0.7684,0.7677,0.7687,0.1,20.32,19.25
+1000,e3d (E5 plain),results/e5 run of record,3.0476,2.9845,3.0621,2.5,1.00,
+1000,"e3d (E5 plain), X1a session",results/x1a,2.8897,2.8365,2.9124,2.6,1.05,1.00
+1000,lean (X1a),results/x1a,0.4896,0.4890,0.4920,0.6,6.22,5.90
+1000,"lean, batch timers",results/x1a,0.4899,0.4860,0.4903,0.9,6.22,5.90
+1000,lean + per-job counter reads,results/x1a,0.5112,0.5094,0.5128,0.7,5.96,5.65

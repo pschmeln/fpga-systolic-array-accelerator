@@ -1,0 +1,9 @@
+M=1    normal         bit-exact 8/8  as expected  
+M=1    no_invalidate  bit-exact 0/8  as expected  {'acc1 driver!=golden': 8, 'a1q driver!=golden': 8, 'acc2 driver!=golden': 8, 'scores driver!=golden': 8, 'pred driver!=golden': 7}
+M=1    no_flush       bit-exact 0/8  as expected  {'acc1 driver!=golden': 8, 'a1q driver!=golden': 8, 'acc2 driver!=golden': 8, 'scores driver!=golden': 8, 'pred driver!=golden': 7}
+M=1    normal         bit-exact 8/8  as expected  
+M=100  normal         bit-exact 400/400  as expected  
+M=100  no_invalidate  bit-exact 400/400  informational  
+M=100  no_flush       bit-exact 0/400  as expected  {'acc1 driver!=golden': 400, 'a1q driver!=golden': 400, 'acc2 driver!=golden': 400, 'scores driver!=golden': 400, 'pred driver!=golden': 367}
+M=100  normal         bit-exact 400/400  as expected  
+RESULT: PASS

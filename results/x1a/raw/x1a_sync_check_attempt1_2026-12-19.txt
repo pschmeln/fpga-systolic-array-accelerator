@@ -1,0 +1,5 @@
+normal         bit-exact 400/400  as expected  
+no_invalidate  bit-exact 400/400  UNEXPECTED  
+no_flush       bit-exact 0/400  as expected  {'acc1 driver!=golden': 400, 'a1q driver!=golden': 400, 'acc2 driver!=golden': 400, 'scores driver!=golden': 400, 'pred driver!=golden': 374}
+normal         bit-exact 400/400  as expected  
+RESULT: FAIL

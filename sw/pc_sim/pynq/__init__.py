@@ -7,7 +7,12 @@ class _Buf(np.ndarray):
     def flush(self): pass
     def invalidate(self): pass
     def freebuffer(self): pass
-def allocate(shape, dtype): return np.zeros(shape, dtype).view(_Buf)
+_next_pa = [0x10000000]
+def allocate(shape, dtype, **kw):
+    b = np.zeros(shape, dtype).view(_Buf)
+    b.physical_address = _next_pa[0]          # fake, 4 KB aligned (X1a PC check)
+    _next_pa[0] += (b.nbytes + 4095) // 4096 * 4096
+    return b
 class _State: inb=None; outb=None; M=0; regs={}
 class _Ch:
     def __init__(s, kind): s.kind=kind
