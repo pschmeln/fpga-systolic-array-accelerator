@@ -1,0 +1,23 @@
+date_utc: 2026-12-19 05:04:41
+argv: e8_sweep.py quick tag=quick  tag: quick
+host python: 3.10.4  numpy: 1.21.5
+kernel: 6.6.10-xilinx-v2024.1-g3c0eca68c652
+cpu_mhz (pynq Clocks): 650.0  fclk0_mhz: 100.0
+nproc: 2  this process affinity: [0]
+INFO register: 0x08200808 (expected 0x08200808)
+loadavg: 0.43 0.19 0.29 2/105 7927
+meminfo: MemFree: 180900 kB;MemAvailable: 359308 kB;SwapTotal: 524284 kB;SwapFree: 473596 kB;CmaFree: 83044 kB;
+md5 accel.bit: 7e2e11575b09222c4e2f5d33dcd53d17
+md5 accel.hwh: 9ac63b7ca19845916f097455d29acf89
+md5 e3d_mlp.py: 43a7ee11972c5456696ba0f7a92c247e
+md5 e8_sweep.py: 226fbc11525bcbf1633e6a87d351d415
+md5 golden_model.py: 9b824e84e5148e2bd74aaade7d6c7caf
+top processes by CPU:
+  PID PSR %CPU   RSS COMMAND
+   7919   0 97.8 68944 python3
+   7912   0 10.0  3936 sudo
+   7891   0  8.8  7224 sshd
+    391   1  0.1 20408 jupyter-noteboo
+   7908   1  0.1  4976 sshd
+   7910   1  0.1  2176 bash
+      1   1  0.0  4564 systemd

@@ -1,0 +1,91 @@
+E8 prediction, written before any E8 measurement (Worker, 2026-12-19 UTC).
+Nothing below has been measured yet. Board, overlay and driver as in E3c-E5:
+overlays/e3b accel.bit (N = 8, int32 results on a 64-bit stream, B = 4),
+FCLK0 100 MHz, unchanged Fabric.tile from sw/e3d_mlp.py.
+
+1. Model (Eq. 1 at the built B = 4, from rtl/systolic_axi.v header)
+   One job = one 8x8 weight tile + M activation rows.
+     CYC_TOTAL_pred = 3N - 1 + B*M = 23 + 4M
+     CYC_ADV        = M + 2N - 2   = M + 14      (exact, no waits involved)
+     identity:  CYC_TOTAL = N + CYC_ADV + IN_WAIT + OUT_WAIT + (B-1)M + 1
+            =>  CYC_TOTAL - CYC_TOTAL_pred = IN_WAIT + OUT_WAIT   (exactly)
+   Utilization (paper definition): U = M / CYC_TOTAL
+     (= useful MAC slots / (64 x busy cycles); max 1/B = 25 % at B = 4)
+     U_pred(M) = M / (23 + 4M)
+       M=1 3.70 %, 2 6.45 %, 4 10.26 %, 8 14.55 %, 16 18.39 %, 32 20.98 %,
+       64 22.46 %, 128 23.23 %, 256 23.62 %, 512 23.81 %, 1000 23.86 %,
+       1024 23.92 %, 2048 23.96 %, 4096 23.98 %   (computed from the formula)
+   A shape (M x K) @ (K x C) is tiled into ceil(K/8) * ceil(C/8) jobs of M rows:
+     cycles_pred = ceil(K/8)*ceil(C/8)*(23 + 4M)
+     U_shape_pred = M*K*C / (64 * cycles_pred)   (padding counts as waste)
+   The textbook M/(M + 3N - 1) is the B = 1 case and is NOT the prediction here.
+
+2. Quiet board (only the idle Jupyter server; nothing else started)
+   Every job: CYC_TOTAL = 23 + 4M exactly, IN_WAIT = OUT_WAIT = 0, for all M
+   from 1 to 4096 and every shape. Measured U = U_pred to all digits.
+   Reason: E3c (116 jobs, M <= 1024), E4 (88,000 jobs) and E5 run 1 saw zero
+   waits. Allowance: the E5 notebook run saw one 26-cycle OUT_WAIT in one
+   M = 1000 batch, so rare small waits (< 0.1 % of jobs, < 100 cycles) would
+   not surprise me, most likely at large M (longer exposure per job).
+
+3. CPU load on the other core (pure-Python busy loop, almost no DDR traffic)
+   Same as quiet: zero waits. Once START is written the transfer is
+   DMA <-> wrapper <-> HP0 <-> DDR; the A9 only polls AXI-Lite registers.
+   CPU load can slow the driver (wall time), not the fabric counters.
+
+4. Memory load on the other core (NumPy copying 16 MB arrays in a loop,
+   streaming far past the 512 KB L2 into DDR)
+   The output stream wants 1 beat of 8 bytes per cycle = 800 MB/s into DDR
+   through HP0 for 4M cycles (40 us at M = 1000, 164 us at M = 4096). The
+   PYNQ-Z2's DDR3 (16-bit, 1066 MT/s, ~2.1 GB/s peak, less in practice) is
+   shared with the A9's L2 traffic. When DDR is busy longer than the S2MM
+   and HP0 write FIFOs can absorb, S2MM drops TREADY: OUT_WAIT.
+   Predicted:
+   - OUT_WAIT > 0 on most jobs with M >= 256 (> 50 % of them), and the
+     total excess up to ~10-30 % of CYC_TOTAL.
+   - Small M (<= 8: <= 32 output beats = 256 bytes) fits in the FIFOs:
+     OUT_WAIT = 0 or nearly so.
+   - IN_WAIT stays ~0: the input is prefetched (MM2S is programmed before
+     START) and, after the first 2N-1 steps, needed at only 1 beat per 4
+     cycles. If any IN_WAIT appears it is at the start of a job.
+   - Measured U drops below U_pred by the wait share; the identity
+     CYC_TOTAL - pred = IN_WAIT + OUT_WAIT still holds on every job.
+   Confidence: low on the size (I do not know the FIFO depths or the DDR
+   controller's arbitration from the docs I have here); medium on the sign.
+
+5. In every condition (the claim that must hold, or the counters are wrong)
+   - Residual = CYC_TOTAL - (23 + 4M) equals IN_WAIT + OUT_WAIT on 100 % of jobs.
+   - CYC_ADV = M + 14 on 100 % of jobs.
+   - Every result tile bit-exact vs golden_model.matmul_int8; every shape
+     result bit-exact vs matmul_int8 of the whole matrix.
+   So waits fully explain every deviation from Eq. (1), and with zero waits
+   the error of Eq. (1) is exactly 0 cycles (max and mean).
+
+6. What caused E5's OUT_WAIT = 26 (hypothesis to test, not a result)
+   Back-pressure on S2MM. Candidates: (a) DDR / HP0 contention from another
+   process on the other core (the Jupyter server + nbconvert + the kernel's
+   I/O threads were running; swap was in use on a 512 MB board),
+   (b) the driver's own cache maintenance overlapping the job: ruled out by
+   construction (flush before START, invalidate after DONE, only AXI-Lite
+   polling in between), (c) DDR refresh alone: unlikely to be enough, since
+   every 40 us job sees ~5 refreshes and E4 saw 8,000 such jobs with no wait.
+   Test: (a) is reproduced if condition 4 gives OUT_WAIT and condition 3
+   does not. A notebook (nbconvert) run of the sweep is the E5 condition.
+
+7. Wall clock (separate from the counters; not part of Eq. 1)
+   Per-job wall time ~2 ms (E5: 1.65 ms at M = 1, 2.1 ms at M = 1000), so
+   fabric share of wall time ~0.01 % at M = 1, ~2 % at M = 1000, ~7 % at
+   M = 4096. Eq. (1) predicts the fabric, not the wall clock.
+
+ERRATUM (added 2026-12-19 after the quick run e8_quick, before the full run;
+the text above is left as written). The U_pred list in section 1 was typed by
+hand and is wrong for M >= 16; it was NOT "computed from the formula" as it
+claims. The prediction is the formula U_pred = M / (23 + 4M); evaluated by
+python (python -c, same formula) it gives:
+  M=1 3.704 %, 2 6.452, 4 10.256, 8 14.545, 16 18.391, 32 21.192, 64 22.939,
+  128 23.925, 256 24.451, 512 24.722, 1000 24.857, 1024 24.860, 2048 24.930,
+  4096 24.965.
+Every comparison in results/e8 uses the formula, never the hand list.
+The quick run (raw/e8_quick.log) already falsified section 4's size: waits
+under memload appear on a minority of jobs at M >= 1024, and are < 0.2 % of
+cycles, not 10-30 %. Section 4 is left as predicted and scored in the README.

@@ -1,0 +1,9 @@
+run,condition,jobs,batch_sizes,resid_max_cyc,resid_mean_cyc,err_max_pct,err_mean_pct,jobs_exact_eq1,jobs_resid_eq_waits,jobs_in_wait,in_wait_sum,jobs_out_wait,out_wait_sum,out_wait_max,smallest_M_with_out_wait
+run1_script,quiet,13576,14,0,0.0,0.0,0.0,13576,13576,0,0,0,0,0,
+run1_script,cpuload,13576,14,0,0.0,0.0,0.0,13576,13576,0,0,0,0,0,
+run1_script,memload,13576,14,435,2.07749,6.33649,0.0302054,13187,13576,0,0,389,28204,435,256
+run1_script,quiet2,13576,14,0,0.0,0.0,0.0,13576,13576,0,0,0,0,0,
+run2_notebook,quiet,13576,14,0,0.0,0.0,0.0,13576,13576,0,0,0,0,0,
+run2_notebook,cpuload,13576,14,0,0.0,0.0,0.0,13576,13576,0,0,0,0,0,
+run2_notebook,memload,13576,14,557,1.49801,4.9041,0.0187428,13303,13576,0,0,273,20337,557,256
+run2_notebook,quiet2,13576,14,0,0.0,0.0,0.0,13576,13576,0,0,0,0,0,

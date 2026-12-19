@@ -1,0 +1,179 @@
+date_utc: 2026-12-19 05:04:41
+argv: e8_sweep.py quick tag=quick  tag: quick
+host python: 3.10.4  numpy: 1.21.5
+kernel: 6.6.10-xilinx-v2024.1-g3c0eca68c652
+cpu_mhz (pynq Clocks): 650.0  fclk0_mhz: 100.0
+nproc: 2  this process affinity: [0]
+INFO register: 0x08200808 (expected 0x08200808)
+loadavg: 0.43 0.19 0.29 2/105 7927
+meminfo: MemFree: 180900 kB;MemAvailable: 359308 kB;SwapTotal: 524284 kB;SwapFree: 473596 kB;CmaFree: 83044 kB;
+md5 accel.bit: 7e2e11575b09222c4e2f5d33dcd53d17
+md5 accel.hwh: 9ac63b7ca19845916f097455d29acf89
+md5 e3d_mlp.py: 43a7ee11972c5456696ba0f7a92c247e
+md5 e8_sweep.py: 226fbc11525bcbf1633e6a87d351d415
+md5 golden_model.py: 9b824e84e5148e2bd74aaade7d6c7caf
+top processes by CPU:
+  PID PSR %CPU   RSS COMMAND
+   7919   0 97.8 68944 python3
+   7912   0 10.0  3936 sudo
+   7891   0  8.8  7224 sshd
+    391   1  0.1 20408 jupyter-noteboo
+   7908   1  0.1  4976 sshd
+   7910   1  0.1  2176 bash
+      1   1  0.0  4564 systemd
+
+=== condition quiet (quick) ===
+  27.1 s, loadavg at start 0.43 0.19 0.29 2/105 7936; load: (none)
+
+=== condition cpuload (quick) ===
+  26.9 s, loadavg at start 0.66 0.27 0.31 4/106 7939; load: cpu loop_iters=18290000 seconds=27.509
+
+=== condition memload (quick) ===
+  43.7 s, loadavg at start 1.11 0.42 0.36 3/106 7944; load: mem iters=603 seconds=44.452 copy_MBps=227.6 ddr_MBps_read_plus_write=455.2
+
+=== condition quiet2 (quick) ===
+  26.9 s, loadavg at start 1.58 0.64 0.44 2/102 7946; load: (none)
+
+Per condition, tile sweep (one 8x8 job per row of jobs):
+cond         M  jobs  exact  U_pred%  U_meas% jobs_w in_w max out_w max out_w sum  id_ok
+quiet        1    20     20    3.704    3.704      0        0         0         0     20
+quiet        2    20     20    6.452    6.452      0        0         0         0     20
+quiet        4    20     20   10.256   10.256      0        0         0         0     20
+quiet        8    20     20   14.545   14.545      0        0         0         0     20
+quiet       16    20     20   18.391   18.391      0        0         0         0     20
+quiet       32    20     20   21.192   21.192      0        0         0         0     20
+quiet       64    20     20   22.939   22.939      0        0         0         0     20
+quiet      128    20     20   23.925   23.925      0        0         0         0     20
+quiet      256    20     20   24.451   24.451      0        0         0         0     20
+quiet      512    20     20   24.722   24.722      0        0         0         0     20
+quiet     1000    20     20   24.857   24.857      0        0         0         0     20
+quiet     1024    20     20   24.860   24.860      0        0         0         0     20
+quiet     2048    20     20   24.930   24.930      0        0         0         0     20
+quiet     4096    20     20   24.965   24.965      0        0         0         0     20
+cpuload      1    20     20    3.704    3.704      0        0         0         0     20
+cpuload      2    20     20    6.452    6.452      0        0         0         0     20
+cpuload      4    20     20   10.256   10.256      0        0         0         0     20
+cpuload      8    20     20   14.545   14.545      0        0         0         0     20
+cpuload     16    20     20   18.391   18.391      0        0         0         0     20
+cpuload     32    20     20   21.192   21.192      0        0         0         0     20
+cpuload     64    20     20   22.939   22.939      0        0         0         0     20
+cpuload    128    20     20   23.925   23.925      0        0         0         0     20
+cpuload    256    20     20   24.451   24.451      0        0         0         0     20
+cpuload    512    20     20   24.722   24.722      0        0         0         0     20
+cpuload   1000    20     20   24.857   24.857      0        0         0         0     20
+cpuload   1024    20     20   24.860   24.860      0        0         0         0     20
+cpuload   2048    20     20   24.930   24.930      0        0         0         0     20
+cpuload   4096    20     20   24.965   24.965      0        0         0         0     20
+memload      1    20     20    3.704    3.704      0        0         0         0     20
+memload      2    20     20    6.452    6.452      0        0         0         0     20
+memload      4    20     20   10.256   10.256      0        0         0         0     20
+memload      8    20     20   14.545   14.545      0        0         0         0     20
+memload     16    20     20   18.391   18.391      0        0         0         0     20
+memload     32    20     20   21.192   21.192      0        0         0         0     20
+memload     64    20     20   22.939   22.939      0        0         0         0     20
+memload    128    20     20   23.925   23.925      0        0         0         0     20
+memload    256    20     20   24.451   24.451      0        0         0         0     20
+memload    512    20     20   24.722   24.722      0        0         0         0     20
+memload   1000    20     20   24.857   24.857      0        0         0         0     20
+memload   1024    20     20   24.860   24.838      2        0        53        75     20
+memload   2048    20     20   24.930   24.898      4        0       183       216     20
+memload   4096    20     20   24.965   24.932      9        0       171       442     20
+quiet2       1    20     20    3.704    3.704      0        0         0         0     20
+quiet2       2    20     20    6.452    6.452      0        0         0         0     20
+quiet2       4    20     20   10.256   10.256      0        0         0         0     20
+quiet2       8    20     20   14.545   14.545      0        0         0         0     20
+quiet2      16    20     20   18.391   18.391      0        0         0         0     20
+quiet2      32    20     20   21.192   21.192      0        0         0         0     20
+quiet2      64    20     20   22.939   22.939      0        0         0         0     20
+quiet2     128    20     20   23.925   23.925      0        0         0         0     20
+quiet2     256    20     20   24.451   24.451      0        0         0         0     20
+quiet2     512    20     20   24.722   24.722      0        0         0         0     20
+quiet2    1000    20     20   24.857   24.857      0        0         0         0     20
+quiet2    1024    20     20   24.860   24.860      0        0         0         0     20
+quiet2    2048    20     20   24.930   24.930      0        0         0         0     20
+quiet2    4096    20     20   24.965   24.965      0        0         0         0     20
+
+Per condition, shape sweep:
+  quiet    mnist_l1  M=    1 jobs=  784 cycles=21168 pred=21168 waits=0 U_pred=3.704% U_meas=3.704% exact=1
+  quiet    mnist_l1  M=   16 jobs=  784 cycles=68208 pred=68208 waits=0 U_pred=18.391% U_meas=18.391% exact=1
+  quiet    mnist_l1  M=  256 jobs=  784 cycles=820848 pred=820848 waits=0 U_pred=24.451% U_meas=24.451% exact=1
+  quiet    mnist_l1  M= 1024 jobs=  784 cycles=3229296 pred=3229296 waits=0 U_pred=24.860% U_meas=24.860% exact=1
+  quiet    mnist_l2  M=    1 jobs=   16 cycles=432 pred=432 waits=0 U_pred=2.315% U_meas=2.315% exact=1
+  quiet    mnist_l2  M=   16 jobs=   16 cycles=1392 pred=1392 waits=0 U_pred=11.494% U_meas=11.494% exact=1
+  quiet    mnist_l2  M=  256 jobs=   16 cycles=16752 pred=16752 waits=0 U_pred=15.282% U_meas=15.282% exact=1
+  quiet    mnist_l2  M= 1024 jobs=   16 cycles=65904 pred=65904 waits=0 U_pred=15.538% U_meas=15.538% exact=1
+  quiet    square64  M=    1 jobs=   64 cycles=1728 pred=1728 waits=0 U_pred=3.704% U_meas=3.704% exact=1
+  quiet    square64  M=   16 jobs=   64 cycles=5568 pred=5568 waits=0 U_pred=18.391% U_meas=18.391% exact=1
+  quiet    square64  M=  256 jobs=   64 cycles=67008 pred=67008 waits=0 U_pred=24.451% U_meas=24.451% exact=1
+  quiet    square64  M= 1024 jobs=   64 cycles=263616 pred=263616 waits=0 U_pred=24.860% U_meas=24.860% exact=1
+  quiet    wide128   M=    1 jobs=  256 cycles=6912 pred=6912 waits=0 U_pred=3.704% U_meas=3.704% exact=1
+  quiet    wide128   M=   16 jobs=  256 cycles=22272 pred=22272 waits=0 U_pred=18.391% U_meas=18.391% exact=1
+  quiet    wide128   M=  256 jobs=  256 cycles=268032 pred=268032 waits=0 U_pred=24.451% U_meas=24.451% exact=1
+  quiet    wide128   M= 1024 jobs=  256 cycles=1054464 pred=1054464 waits=0 U_pred=24.860% U_meas=24.860% exact=1
+  quiet    ragged    M=    1 jobs=   52 cycles=1404 pred=1404 waits=0 U_pred=3.339% U_meas=3.339% exact=1
+  quiet    ragged    M=   16 jobs=   52 cycles=4524 pred=4524 waits=0 U_pred=16.578% U_meas=16.578% exact=1
+  quiet    ragged    M=  256 jobs=   52 cycles=54444 pred=54444 waits=0 U_pred=22.041% U_meas=22.041% exact=1
+  quiet    ragged    M= 1024 jobs=   52 cycles=214188 pred=214188 waits=0 U_pred=22.410% U_meas=22.410% exact=1
+  cpuload  mnist_l1  M=    1 jobs=  784 cycles=21168 pred=21168 waits=0 U_pred=3.704% U_meas=3.704% exact=1
+  cpuload  mnist_l1  M=   16 jobs=  784 cycles=68208 pred=68208 waits=0 U_pred=18.391% U_meas=18.391% exact=1
+  cpuload  mnist_l1  M=  256 jobs=  784 cycles=820848 pred=820848 waits=0 U_pred=24.451% U_meas=24.451% exact=1
+  cpuload  mnist_l1  M= 1024 jobs=  784 cycles=3229296 pred=3229296 waits=0 U_pred=24.860% U_meas=24.860% exact=1
+  cpuload  mnist_l2  M=    1 jobs=   16 cycles=432 pred=432 waits=0 U_pred=2.315% U_meas=2.315% exact=1
+  cpuload  mnist_l2  M=   16 jobs=   16 cycles=1392 pred=1392 waits=0 U_pred=11.494% U_meas=11.494% exact=1
+  cpuload  mnist_l2  M=  256 jobs=   16 cycles=16752 pred=16752 waits=0 U_pred=15.282% U_meas=15.282% exact=1
+  cpuload  mnist_l2  M= 1024 jobs=   16 cycles=65904 pred=65904 waits=0 U_pred=15.538% U_meas=15.538% exact=1
+  cpuload  square64  M=    1 jobs=   64 cycles=1728 pred=1728 waits=0 U_pred=3.704% U_meas=3.704% exact=1
+  cpuload  square64  M=   16 jobs=   64 cycles=5568 pred=5568 waits=0 U_pred=18.391% U_meas=18.391% exact=1
+  cpuload  square64  M=  256 jobs=   64 cycles=67008 pred=67008 waits=0 U_pred=24.451% U_meas=24.451% exact=1
+  cpuload  square64  M= 1024 jobs=   64 cycles=263616 pred=263616 waits=0 U_pred=24.860% U_meas=24.860% exact=1
+  cpuload  wide128   M=    1 jobs=  256 cycles=6912 pred=6912 waits=0 U_pred=3.704% U_meas=3.704% exact=1
+  cpuload  wide128   M=   16 jobs=  256 cycles=22272 pred=22272 waits=0 U_pred=18.391% U_meas=18.391% exact=1
+  cpuload  wide128   M=  256 jobs=  256 cycles=268032 pred=268032 waits=0 U_pred=24.451% U_meas=24.451% exact=1
+  cpuload  wide128   M= 1024 jobs=  256 cycles=1054464 pred=1054464 waits=0 U_pred=24.860% U_meas=24.860% exact=1
+  cpuload  ragged    M=    1 jobs=   52 cycles=1404 pred=1404 waits=0 U_pred=3.339% U_meas=3.339% exact=1
+  cpuload  ragged    M=   16 jobs=   52 cycles=4524 pred=4524 waits=0 U_pred=16.578% U_meas=16.578% exact=1
+  cpuload  ragged    M=  256 jobs=   52 cycles=54444 pred=54444 waits=0 U_pred=22.041% U_meas=22.041% exact=1
+  cpuload  ragged    M= 1024 jobs=   52 cycles=214188 pred=214188 waits=0 U_pred=22.410% U_meas=22.410% exact=1
+  memload  mnist_l1  M=    1 jobs=  784 cycles=21168 pred=21168 waits=0 U_pred=3.704% U_meas=3.704% exact=1
+  memload  mnist_l1  M=   16 jobs=  784 cycles=68208 pred=68208 waits=0 U_pred=18.391% U_meas=18.391% exact=1
+  memload  mnist_l1  M=  256 jobs=  784 cycles=820848 pred=820848 waits=0 U_pred=24.451% U_meas=24.451% exact=1
+  memload  mnist_l1  M= 1024 jobs=  784 cycles=3233229 pred=3229296 waits=3933 U_pred=24.860% U_meas=24.830% exact=1
+  memload  mnist_l2  M=    1 jobs=   16 cycles=432 pred=432 waits=0 U_pred=2.315% U_meas=2.315% exact=1
+  memload  mnist_l2  M=   16 jobs=   16 cycles=1392 pred=1392 waits=0 U_pred=11.494% U_meas=11.494% exact=1
+  memload  mnist_l2  M=  256 jobs=   16 cycles=16752 pred=16752 waits=0 U_pred=15.282% U_meas=15.282% exact=1
+  memload  mnist_l2  M= 1024 jobs=   16 cycles=65904 pred=65904 waits=0 U_pred=15.538% U_meas=15.538% exact=1
+  memload  square64  M=    1 jobs=   64 cycles=1728 pred=1728 waits=0 U_pred=3.704% U_meas=3.704% exact=1
+  memload  square64  M=   16 jobs=   64 cycles=5568 pred=5568 waits=0 U_pred=18.391% U_meas=18.391% exact=1
+  memload  square64  M=  256 jobs=   64 cycles=67008 pred=67008 waits=0 U_pred=24.451% U_meas=24.451% exact=1
+  memload  square64  M= 1024 jobs=   64 cycles=263861 pred=263616 waits=245 U_pred=24.860% U_meas=24.837% exact=1
+  memload  wide128   M=    1 jobs=  256 cycles=6912 pred=6912 waits=0 U_pred=3.704% U_meas=3.704% exact=1
+  memload  wide128   M=   16 jobs=  256 cycles=22272 pred=22272 waits=0 U_pred=18.391% U_meas=18.391% exact=1
+  memload  wide128   M=  256 jobs=  256 cycles=268044 pred=268032 waits=12 U_pred=24.451% U_meas=24.450% exact=1
+  memload  wide128   M= 1024 jobs=  256 cycles=1055719 pred=1054464 waits=1255 U_pred=24.860% U_meas=24.831% exact=1
+  memload  ragged    M=    1 jobs=   52 cycles=1404 pred=1404 waits=0 U_pred=3.339% U_meas=3.339% exact=1
+  memload  ragged    M=   16 jobs=   52 cycles=4524 pred=4524 waits=0 U_pred=16.578% U_meas=16.578% exact=1
+  memload  ragged    M=  256 jobs=   52 cycles=54444 pred=54444 waits=0 U_pred=22.041% U_meas=22.041% exact=1
+  memload  ragged    M= 1024 jobs=   52 cycles=214718 pred=214188 waits=530 U_pred=22.410% U_meas=22.355% exact=1
+  quiet2   mnist_l1  M=    1 jobs=  784 cycles=21168 pred=21168 waits=0 U_pred=3.704% U_meas=3.704% exact=1
+  quiet2   mnist_l1  M=   16 jobs=  784 cycles=68208 pred=68208 waits=0 U_pred=18.391% U_meas=18.391% exact=1
+  quiet2   mnist_l1  M=  256 jobs=  784 cycles=820848 pred=820848 waits=0 U_pred=24.451% U_meas=24.451% exact=1
+  quiet2   mnist_l1  M= 1024 jobs=  784 cycles=3229296 pred=3229296 waits=0 U_pred=24.860% U_meas=24.860% exact=1
+  quiet2   mnist_l2  M=    1 jobs=   16 cycles=432 pred=432 waits=0 U_pred=2.315% U_meas=2.315% exact=1
+  quiet2   mnist_l2  M=   16 jobs=   16 cycles=1392 pred=1392 waits=0 U_pred=11.494% U_meas=11.494% exact=1
+  quiet2   mnist_l2  M=  256 jobs=   16 cycles=16752 pred=16752 waits=0 U_pred=15.282% U_meas=15.282% exact=1
+  quiet2   mnist_l2  M= 1024 jobs=   16 cycles=65904 pred=65904 waits=0 U_pred=15.538% U_meas=15.538% exact=1
+  quiet2   square64  M=    1 jobs=   64 cycles=1728 pred=1728 waits=0 U_pred=3.704% U_meas=3.704% exact=1
+  quiet2   square64  M=   16 jobs=   64 cycles=5568 pred=5568 waits=0 U_pred=18.391% U_meas=18.391% exact=1
+  quiet2   square64  M=  256 jobs=   64 cycles=67008 pred=67008 waits=0 U_pred=24.451% U_meas=24.451% exact=1
+  quiet2   square64  M= 1024 jobs=   64 cycles=263616 pred=263616 waits=0 U_pred=24.860% U_meas=24.860% exact=1
+  quiet2   wide128   M=    1 jobs=  256 cycles=6912 pred=6912 waits=0 U_pred=3.704% U_meas=3.704% exact=1
+  quiet2   wide128   M=   16 jobs=  256 cycles=22272 pred=22272 waits=0 U_pred=18.391% U_meas=18.391% exact=1
+  quiet2   wide128   M=  256 jobs=  256 cycles=268032 pred=268032 waits=0 U_pred=24.451% U_meas=24.451% exact=1
+  quiet2   wide128   M= 1024 jobs=  256 cycles=1054464 pred=1054464 waits=0 U_pred=24.860% U_meas=24.860% exact=1
+  quiet2   ragged    M=    1 jobs=   52 cycles=1404 pred=1404 waits=0 U_pred=3.339% U_meas=3.339% exact=1
+  quiet2   ragged    M=   16 jobs=   52 cycles=4524 pred=4524 waits=0 U_pred=16.578% U_meas=16.578% exact=1
+  quiet2   ragged    M=  256 jobs=   52 cycles=54444 pred=54444 waits=0 U_pred=22.041% U_meas=22.041% exact=1
+  quiet2   ragged    M= 1024 jobs=   52 cycles=214188 pred=214188 waits=0 U_pred=22.410% U_meas=22.410% exact=1
+
+jobs: 19872  with any wait: 101  CYC_ADV != M+14: 0  residual != waits: 0  not bit-exact: 0  failures: 0
+RESULT: PASS (waits are reported, not failures; PASS = bit-exact + counter identity)

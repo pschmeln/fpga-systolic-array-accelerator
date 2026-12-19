@@ -1,0 +1,5 @@
+condition,mode,seconds,loadavg_at_start,load_process_report
+quiet,full,74.82,0.73 0.91 0.75 2/120 8155,
+cpuload,full,75.0,0.98 0.95 0.78 3/121 8195,cpu loop_iters=52630000 seconds=75.648
+memload,full,121.95,1.65 1.18 0.88 2/118 8200,mem iters=1662 seconds=122.652 copy_MBps=227.3 ddr_MBps_read_plus_write=454.7
+quiet2,full,75.18,1.96 1.46 1.02 2/117 8205,
