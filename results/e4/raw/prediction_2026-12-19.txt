@@ -1,0 +1,25 @@
+E4 prediction, written 2026-12-19 (board clock UTC) before the first board run of sw/e4_mlp.py.
+
+Setup: E3b overlay unchanged (accel.bit MD5 7e2e11575b09222c4e2f5d33dcd53d17), the
+E3d driver unchanged (sw/e3d_mlp.py: Fabric, BoardMLP, golden_on_board, compare),
+N=8, B=4, FCLK0 100 MHz. All 10,000 MNIST test images.
+
+Run of record "all10k_M100": 100 batches of M=100, per-tile golden check ON.
+Second run "all10k_M1000": 10 batches of M=1000, per-tile check OFF (a different
+tiling of the same images; end-to-end checks unchanged).
+
+1. Data: every image bit-exact on xq, acc1, a1q, acc2, scores, pred, three ways
+   (driver == golden on board == golden on PC). Mismatch count 0. Reason: E3d
+   was bit-exact on 1,000 + 15 edge images incl. the closest near-tie from all
+   10,000 and the most extreme accumulators; nothing in the path depends on
+   which image it is beyond what those covered.
+2. Accuracy: hardware top-1 vs labels = 9801/10000 = 98.01%, because (1) makes
+   the hardware predictions identical to the golden model's, which scores
+   98.01% (python/artifacts/mlp_int8.npz, int_acc_integer; e3d_export asserts it).
+3. Counters: every job CYC_TOTAL = 23+4M, IN_WAIT = OUT_WAIT = 0.
+   M=100: 80,000 jobs, 800 x 423 x 100 = 33,840,000 fabric cycles (338.4 ms).
+   M=1000: 8,000 jobs, 800 x 4023 x 10 = 32,184,000 cycles (321.8 ms).
+4. Wall time (hint only, for E5): E3d measured ~25.8 ms/image at M=100 with the
+   per-tile check and ~15.8 ms without -> ~260 s for the run of record, and at
+   M=1000 ~1.75-2 ms ARM per job x 8,000 = ~15-20 s plus larger copies, so
+   ~2-4 ms/image. Fabric time is ~0.1% of wall time in both.

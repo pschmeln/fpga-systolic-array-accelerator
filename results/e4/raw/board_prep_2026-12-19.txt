@@ -1,0 +1,26 @@
+E4 board prep (UTC). Worker over the LAN, SSH as xilinx (PuTTY plink/pscp, hostname 'pynq', host key pinned SHA256:TB0FfGjfMzgZUv/reJgTpeq/AM68sMCpGC5xm6Pit7o). Board address omitted.
+$ mkdir ~/jupyter_notebooks/e4
+Sat Dec 19 03:43:08 AM UTC 2026
+created
+$ pscp accel.bit accel.hwh e4_mlp.py e4_mlp.ipynb e4_data.npz e3d_mlp.py golden_model.py quantize.py data.py -> ~/jupyter_notebooks/e4/
+copied
+== repo md5 (PC)
+7e2e11575b09222c4e2f5d33dcd53d17 *overlays/e3b/accel.bit
+9ac63b7ca19845916f097455d29acf89 *overlays/e3b/accel.hwh
+5e7d52f9f05f6ee3402362580589c78f *sw/e4_mlp.py
+553a7536410014ad6d8d8306f26be1f2 *sw/e4_mlp.ipynb
+a257f2262d5fa19b6528a272e272e4b5 *sw/e4_data.npz
+43a7ee11972c5456696ba0f7a92c247e *sw/e3d_mlp.py
+9b824e84e5148e2bd74aaade7d6c7caf *python/golden_model.py
+32216f98e15b349e1c395a4220357cd0 *python/quantize.py
+e1755fe8e05a31b73e53f0d5081c7105 *python/data.py
+== board md5
+7e2e11575b09222c4e2f5d33dcd53d17  accel.bit
+9ac63b7ca19845916f097455d29acf89  accel.hwh
+5e7d52f9f05f6ee3402362580589c78f  e4_mlp.py
+553a7536410014ad6d8d8306f26be1f2  e4_mlp.ipynb
+a257f2262d5fa19b6528a272e272e4b5  e4_data.npz
+43a7ee11972c5456696ba0f7a92c247e  e3d_mlp.py
+9b824e84e5148e2bd74aaade7d6c7caf  golden_model.py
+32216f98e15b349e1c395a4220357cd0  quantize.py
+e1755fe8e05a31b73e53f0d5081c7105  data.py

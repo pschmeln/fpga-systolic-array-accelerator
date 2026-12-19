@@ -1,0 +1,31 @@
+E4 board run 1, sw/e4_mlp.py over SSH as xilinx (password elided), detached so a dropped SSH session can't stop it:
+$ nohup bash -c "echo <pw> | sudo -S -p '' bash -c 'source /etc/profile.d/pynq_venv.sh; source /etc/profile.d/xrt_setup.sh; cd ~xilinx/jupyter_notebooks/e4; python3 e4_mlp.py; echo EXIT $?'" > e4_run.log
+--- e4_run.log ---
+pynq 3.1.1   numpy 1.21.5   python 3.10.4   start 2026-12-19 03:43:51 UTC
+md5 7e2e11575b09222c4e2f5d33dcd53d17  accel.bit
+md5 9ac63b7ca19845916f097455d29acf89  accel.hwh
+md5 a257f2262d5fa19b6528a272e272e4b5  e4_data.npz
+md5 43a7ee11972c5456696ba0f7a92c247e  e3d_mlp.py
+md5 5e7d52f9f05f6ee3402362580589c78f  e4_mlp.py
+md5 9b824e84e5148e2bd74aaade7d6c7caf  golden_model.py
+md5 32216f98e15b349e1c395a4220357cd0  quantize.py
+md5 e1755fe8e05a31b73e53f0d5081c7105  data.py
+FCLK0 = 100.000 MHz   INFO = 0x08200808   images = 10000
+golden on the board: 78.8 s
+CSV run,batches,images,M,tile_check,jobs,jobs_clean,in_wait_sum,out_wait_sum,fabric_cycles,predicted_cycles,mismatch_images,img_bit_exact,top1_agree,correct,accuracy_pct,scores_sha256_16,wall_s,wall_ms_per_image,batch_ms_min,batch_ms_median,batch_ms_max,result
+  all10k_M100: 1000/10000 images, 24.4 s
+  all10k_M100: 2000/10000 images, 48.8 s
+  all10k_M100: 3000/10000 images, 73.2 s
+  all10k_M100: 4000/10000 images, 97.7 s
+  all10k_M100: 5000/10000 images, 122.1 s
+  all10k_M100: 6000/10000 images, 146.6 s
+  all10k_M100: 7000/10000 images, 171.5 s
+  all10k_M100: 8000/10000 images, 196.1 s
+  all10k_M100: 9000/10000 images, 221.2 s
+  all10k_M100: 10000/10000 images, 245.8 s
+CSV all10k_M100,100,10000,100,1,80000,80000,0,0,33840000,33840000,0,10000/10000,10000/10000,9801,98.01,14c48cfdac2a5d3f,245.830,24.583,2428.0,2449.8,2739.0,PASS
+  all10k_M1000: 10000/10000 images, 30.6 s
+CSV all10k_M1000,10,10000,1000,0,8000,8000,0,0,32184000,32184000,0,10000/10000,10000/10000,9801,98.01,14c48cfdac2a5d3f,30.560,3.056,3014.5,3031.4,3231.8,PASS
+runs 2, failed 0   end 2026-12-19 03:50:06 UTC
+RESULT: PASS
+EXIT 0
