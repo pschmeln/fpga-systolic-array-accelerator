@@ -1,0 +1,4 @@
+/ps7/Data/SEG_systolic_reg0                   offset 0x40000000  range 0x00001000
+/ps7/Data/SEG_axi_dma_Reg                     offset 0x40400000  range 0x00010000
+/axi_dma/Data_MM2S/SEG_ps7_HP0_DDR_LOWOCM     offset 0x00000000  range 0x20000000
+/axi_dma/Data_S2MM/SEG_ps7_HP0_DDR_LOWOCM     offset 0x00000000  range 0x20000000

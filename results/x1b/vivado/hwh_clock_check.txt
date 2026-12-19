@@ -1,0 +1,9 @@
+pynq_z2_check_hwh: C:/fpga/x1b/x1b_accel.gen/sources_1/bd/accel/hw_handoff/accel.hwh
+FCLK0 divisors 5 x 2; board IO PLL 50 x 20 = 1000 MHz -> 1000 / (5 x 2) = 100.000 MHz
+PASS PS crystal (MHz)       got 50         want 50
+PASS IO PLL FBDIV           got 20         want 20
+PASS ARM PLL FBDIV          got 26         want 26
+PASS DDR PLL FBDIV          got 21         want 21
+PASS FCLK0 source           got IO PLL     want IO PLL
+PASS FCLK0 on board (MHz)   got 100.000    want 100
+RESULT: PASS

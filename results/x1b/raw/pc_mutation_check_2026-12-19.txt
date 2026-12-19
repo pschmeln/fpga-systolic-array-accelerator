@@ -1,0 +1,18 @@
+== unmodified (expect PASS)
+RESULT: PASS
+== mutation 1: s/in4\[:, :, :N, :\] = tiles\[:, :, ::-1, :\]/in4[:, :, :N, :] = tiles/
+    raise RuntimeError(f"job c={c} != matmul_int8 over K={A.shape[1]}")
+RuntimeError: job c=0 != matmul_int8 over K=784
+== mutation 2: s/self.in_len = self.Kt \* (N + M) \* N/self.in_len = (N + M) * N/
+AssertionError
+== mutation 3: s/self.addrs = \[(pout + c \* self.out_len, pin + c \* self.in_len)/self.addrs = [(pout + c * self.out_len, pin)/
+    raise RuntimeError(f"job c={c} != matmul_int8 over K={A.shape[1]}")
+RuntimeError: job c=1 != matmul_int8 over K=784
+== mutation 4: s/out = L.out3.transpose(1, 0, 2).reshape(M, L.Ct \* N)/out = L.out3.reshape(M, L.Ct * N)/
+RESULT: FAIL
+== mutation 5: s/L.act\[...\] = A.reshape(M, L.Kt, N).transpose(1, 0, 2)/L.act[...] = A.reshape(L.Kt, M, N)/
+    raise RuntimeError(f"job c={c} != matmul_int8 over K={A.shape[1]}")
+RuntimeError: job c=0 != matmul_int8 over K=784
+== mutation 6: s/tiles = Wp.reshape(self.Kt, N, self.Ct, N).transpose(2, 0, 1, 3)/tiles = Wp.reshape(self.Kt, N, self.Ct, N).transpose(2, 0, 3, 1)/
+    raise RuntimeError(f"job c={c} != matmul_int8 over K={A.shape[1]}")
+RuntimeError: job c=0 != matmul_int8 over K=784

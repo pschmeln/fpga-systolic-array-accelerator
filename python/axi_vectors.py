@@ -13,6 +13,14 @@ plus the cases written here, which add what the wrapper specifically needs:
     counters, the output beat sequencing and TLAST are exercised far past
     the pipeline fill and drain.
   * a long job at the accumulator's worst case (all -128 times all -128).
+  * X1b k-tile accumulation: cases with K = KT*N, run by the wrapper as ONE
+    job of KT passes. Real MNIST column blocks over the full depth (layer 1:
+    K = 784, KT = 98; layer 2: K = 64, KT = 8), random KT = 2..7 incl.
+    M = 1024 = M_MAX, the worst-case int32 value at K = 784 (all -128 times
+    all -128: 784 * 16384 = 12,845,056), and KT = 1 at M = 1500 > M_MAX
+    (the buffer is not used, so no limit). For these the answer is
+    matmul_int8 over the full K, cross-checked against the sum of the
+    cycle-accurate model's per-tile results.
 
 Every answer comes from golden_model.matmul_int8 and is cross-checked against
 the cycle-accurate golden_model.SystolicModel before it is written. Same file
@@ -67,6 +75,22 @@ def build_cases() -> list[tuple[str, np.ndarray, np.ndarray]]:
     neg = np.full((100, N), INT8_MIN)
     cases.append(("long_M100_min_neg", neg, np.full((N, N), INT8_MIN)))
 
+    # ---- X1b: k-tile accumulation (K = KT * N, one job of KT passes) ----
+    cases.append(("kacc_mnist_l1_n0_KT98", images[:16, :], w1[:, 0:N]))
+    cases.append(("kacc_mnist_l2_n0_KT8", a1q[:16, :], w2[:, 0:N]))
+    for kt, m in ((2, 1), (3, 17), (7, 200), (5, 1024), (98, 1)):
+        cases.append((f"kacc_KT{kt}_M{m}",
+                      rng.integers(INT8_MIN, INT8_MAX + 1, (m, kt * N)),
+                      rng.integers(INT8_MIN, INT8_MAX + 1, (kt * N, N))))
+    cases.append(("kacc_KT98_M4_min_neg", np.full((4, 98 * N), INT8_MIN),
+                  np.full((98 * N, N), INT8_MIN)))
+    # opposite signs per pass: partial sums swing between large + and -
+    a_sw = np.full((3, 6 * N), INT8_MAX)
+    w_sw = np.vstack([np.full((N, N), INT8_MIN if k % 2 else INT8_MAX) for k in range(6)])
+    cases.append(("kacc_KT6_M3_sign_swing", a_sw, w_sw))
+    cases.append(("long_M1500_KT1", rng.integers(INT8_MIN, INT8_MAX + 1, (1500, N)),
+                  rng.integers(INT8_MIN, INT8_MAX + 1, (N, N))))
+
     return [(name, A.astype(np.int8), W.astype(np.int8)) for name, A, W in cases]
 
 
@@ -82,7 +106,10 @@ def emit(path: pathlib.Path) -> int:
     ]
     for name, A, W in cases:
         Y = matmul_int8(A, W)
-        model_Y, _ = SystolicModel(N).matmul(A, W)
+        model_Y = np.zeros(Y.shape, np.int64)
+        for k in range(A.shape[1] // N):           # one model run per k-tile
+            t, _ = SystolicModel(N).matmul(A[:, k * N:(k + 1) * N], W[k * N:(k + 1) * N, :])
+            model_Y += t
         assert np.array_equal(Y, model_Y), f"model mismatch on case {name}"
         nz = np.count_nonzero(A)
         print(f"  {name:<22} M={A.shape[0]:<5} non-zero activations "

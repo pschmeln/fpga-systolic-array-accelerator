@@ -1,0 +1,43 @@
+M,driver,group,median_ms_per_image,pct_of_driver_timed,items
+1,x1a,dma_in_sw,0.811618,6.96,l1_fill+l1_flush+l2_fill+l2_flush
+1,x1a,dma_out_sw,0.443534,3.80,l1_invalidate+l2_invalidate
+1,x1a,control_sw,7.141185,61.26,l1_jobs+l2_jobs-fabric
+1,x1a,array_hw,0.216000,1.85,fabric (results/x1a counters)
+1,x1a,a9_network,2.765568,23.73,quantize+l1_ksum+l1_post+l2_ksum+l2_post
+1,x1a,python_glue,0.263351,2.26,residual
+1,x1a,sum_of_group_medians,11.641256,99.87,
+1,x1b,dma_in_sw,0.793058,19.17,l1_fill+l1_flush+l2_fill+l2_flush
+1,x1b,dma_out_sw,0.364030,8.80,l1_invalidate+l2_invalidate
+1,x1b,control_sw,0.211221,5.11,l1_jobs+l2_jobs-fabric
+1,x1b,array_hw,0.192300,4.65,fabric (x1b counters)
+1,x1b,a9_network,2.308141,55.80,quantize+l1_ksum+l1_post+l2_ksum+l2_post
+1,x1b,python_glue,0.268370,6.49,residual
+1,x1b,sum_of_group_medians,4.137120,100.02,
+100,x1a,dma_in_sw,0.140411,24.81,l1_fill+l1_flush+l2_fill+l2_flush
+100,x1a,dma_out_sw,0.052158,9.21,l1_invalidate+l2_invalidate
+100,x1a,control_sw,0.082308,14.54,l1_jobs+l2_jobs-fabric
+100,x1a,array_hw,0.033840,5.98,fabric (results/x1a counters)
+100,x1a,a9_network,0.249750,44.12,quantize+l1_ksum+l1_post+l2_ksum+l2_post
+100,x1a,python_glue,0.006703,1.18,residual
+100,x1a,sum_of_group_medians,0.565170,99.85,
+100,x1b,dma_in_sw,0.140775,44.16,l1_fill+l1_flush+l2_fill+l2_flush
+100,x1b,dma_out_sw,0.004328,1.36,l1_invalidate+l2_invalidate
+100,x1b,control_sw,0.002403,0.75,l1_jobs+l2_jobs-fabric
+100,x1b,array_hw,0.010140,3.18,fabric (x1b counters)
+100,x1b,a9_network,0.154051,48.33,quantize+l1_ksum+l1_post+l2_ksum+l2_post
+100,x1b,python_glue,0.006705,2.10,residual
+100,x1b,sum_of_group_medians,0.318402,99.89,
+1000,x1a,dma_in_sw,0.132328,27.00,l1_fill+l1_flush+l2_fill+l2_flush
+1000,x1a,dma_out_sw,0.048785,9.95,l1_invalidate+l2_invalidate
+1000,x1a,control_sw,0.007662,1.56,l1_jobs+l2_jobs-fabric
+1000,x1a,array_hw,0.032184,6.57,fabric (results/x1a counters)
+1000,x1a,a9_network,0.265984,54.26,quantize+l1_ksum+l1_post+l2_ksum+l2_post
+1000,x1a,python_glue,0.003895,0.79,residual
+1000,x1a,sum_of_group_medians,0.490838,100.13,
+1000,x1b,dma_in_sw,0.132379,42.73,l1_fill+l1_flush+l2_fill+l2_flush
+1000,x1b,dma_out_sw,0.000980,0.32,l1_invalidate+l2_invalidate
+1000,x1b,control_sw,0.000236,0.08,l1_jobs+l2_jobs-fabric
+1000,x1b,array_hw,0.008484,2.74,fabric (x1b counters)
+1000,x1b,a9_network,0.164186,52.99,quantize+l1_ksum+l1_post+l2_ksum+l2_post
+1000,x1b,python_glue,0.003956,1.28,residual
+1000,x1b,sum_of_group_medians,0.310221,100.12,

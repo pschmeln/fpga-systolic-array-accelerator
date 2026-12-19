@@ -34,6 +34,17 @@
 // (skew chains, AXI holding registers) start from random values, so nothing
 // depends on lucky initial state.
 //
+// 6. X1b k-tile accumulation: cases with K = KT*N (KT up to 98, the MNIST
+//    layer-1 depth) run as ONE job of KT passes, and the result must equal
+//    matmul_int8 over the full K (int32). Includes real MNIST layer-1 and
+//    layer-2 column blocks, M up to M_MAX, the worst-case accumulator value,
+//    and KT = 1 at M > M_MAX (no limit when the buffer is not used). Counters:
+//        CYC_ADV   = KT*(M + 2N - 2)
+//        CYC_TOTAL = (KT-1)*(M + 3N - 1) + 3N - 1 + B*M        (clean jobs)
+//        CYC_TOTAL = KT*N + ADV + IN_WAIT + OUT_WAIT + (B-1)*M + KT (every job)
+//    Corner cases: KT resets to 1, KT = 0 and KT > 1 with M > M_MAX are
+//    refused, KT frozen while busy, byte strobes on KT, MMAX register.
+//
 // Build-time parameter: OUT_W (output stream width). The Makefile builds this
 // file twice: OUT_W = 64 (B = 4, the default for the board) and OUT_W = 256
 // (B = 1, where the job time should equal the Phase 1 figure M + 3N - 1).
@@ -59,11 +70,12 @@ static const int DATA_W = 8;
 static const int ACC_W  = 32;
 static const int B      = N * ACC_W / OUT_W;   // output beats per result row
 static const int WPB    = OUT_W / 32;          // 32-bit words per output beat
+static const int M_MAX  = 1024;                // must match the RTL default
 
 // register byte offsets
 enum : uint32_t { R_CTRL = 0x00, R_STATUS = 0x04, R_M = 0x08, R_TOTAL = 0x0C,
                   R_ADV = 0x10, R_IN_WAIT = 0x14, R_OUT_WAIT = 0x18,
-                  R_INFO = 0x1C };
+                  R_INFO = 0x1C, R_KT = 0x20, R_MMAX = 0x24 };
 
 static int g_fails = 0, g_checks = 0, g_jobs = 0;
 
@@ -266,7 +278,7 @@ struct Bench {
         bool aw_done = false, w_done = false;
         for (int guard = 0; guard < 200; ++guard) {
             d->s_axi_awvalid = !aw_done && aw_dly <= 0;
-            d->s_axi_awaddr  = d->s_axi_awvalid ? addr : (rng.next() & 0x1F);
+            d->s_axi_awaddr  = d->s_axi_awvalid ? addr : (rng.next() & 0x3F);
             d->s_axi_wvalid  = !w_done && w_dly <= 0;
             d->s_axi_wdata   = d->s_axi_wvalid ? data : rng.next();
             d->s_axi_wstrb   = d->s_axi_wvalid ? strb : (rng.next() & 0xF);
@@ -291,7 +303,7 @@ struct Bench {
         bool ar_done = false;
         for (int guard = 0; guard < 200; ++guard) {
             d->s_axi_arvalid = !ar_done && ar_dly <= 0;
-            d->s_axi_araddr  = d->s_axi_arvalid ? addr : (rng.next() & 0x1F);
+            d->s_axi_araddr  = d->s_axi_arvalid ? addr : (rng.next() & 0x3F);
             d->s_axi_rready  = !rng.pct(30);
             const bool ar_before = ar_done;
             tick();
@@ -319,11 +331,19 @@ static uint64_t pack_row(const int* v) {
     return q;
 }
 
-// The input stream of one job: W rows bottom first, then A rows, TLAST last.
+static int kt_of(const TestCase& c) { return c.K / N; }
+
+// The input stream of one job: for each k-tile pass k = 0 .. KT-1, the N rows
+// of weight tile k bottom first, then the M activation rows for columns
+// kN .. kN+N-1. TLAST on the very last beat. KT = 1 is the E3a stream.
 static std::vector<Beat> job_beats(const TestCase& c, int tlast_at = -1) {
     std::vector<Beat> v;
-    for (int t = 0; t < N; ++t) v.push_back({pack_row(&c.W[(N - 1 - t) * N]), false});
-    for (int m = 0; m < c.M; ++m) v.push_back({pack_row(&c.A[m * N]), false});
+    for (int k = 0; k < kt_of(c); ++k) {
+        for (int t = 0; t < N; ++t)
+            v.push_back({pack_row(&c.W[(k * N + N - 1 - t) * N]), false});
+        for (int m = 0; m < c.M; ++m)
+            v.push_back({pack_row(&c.A[m * c.K + k * N]), false});
+    }
     v[tlast_at < 0 ? v.size() - 1 : size_t(tlast_at)].last = true;
     return v;
 }
@@ -335,7 +355,7 @@ struct JobOpts {
     Mode mode = CLEAN;
     bool preloaded = false;      // input beats already queued by the caller
     int  tlast_at = -1;          // misplace the input TLAST (-1 = correct)
-    bool poke_while_busy = false;// write M and START during the job
+    bool poke_while_busy = false;// write M, KT and START during the job
 };
 
 static std::FILE* g_csv = nullptr;
@@ -351,17 +371,20 @@ static int run_job(Bench& h, const TestCase& c, const JobOpts& o) {
         for (const Beat& b : job_beats(c, o.tlast_at)) h.src.push_back(b);
     h.sink.clear(); h.sink_last.clear();
 
+    const uint32_t KT = uint32_t(kt_of(c));
+    h.lite_write(R_KT, KT);
     h.lite_write(R_M, uint32_t(c.M));
     h.lite_write(R_CTRL, 1);
 
     if (o.poke_while_busy) {
         h.idle(N + 3);
         h.lite_write(R_M, 999);          // must be ignored
+        h.lite_write(R_KT, KT + 3);      // must be ignored
         h.lite_write(R_CTRL, 1);         // must be ignored
     }
 
     // Poll STATUS the way the board software will.
-    const int limit = 40 * (3 * N + B * c.M) + 2000;
+    const int limit = 40 * (int(KT) * (3 * N + c.M) + B * c.M) + 2000;
     uint32_t st = 0;
     int polls = 0;
     while (true) {
@@ -407,22 +430,26 @@ static int run_job(Bench& h, const TestCase& c, const JobOpts& o) {
     const uint32_t total = h.lite_read(R_TOTAL), adv = h.lite_read(R_ADV);
     const uint32_t iw = h.lite_read(R_IN_WAIT), ow = h.lite_read(R_OUT_WAIT);
     const uint32_t M = uint32_t(c.M);
-    check(adv == M + 2 * N - 2, tag + "CYC_ADV " + std::to_string(adv) +
-          " predicted " + std::to_string(M + 2 * N - 2));
-    check(total == N + adv + iw + ow + (B - 1) * M + 1,
+    const uint32_t p_adv   = KT * (M + 2 * N - 2);
+    const uint32_t p_total = (KT - 1) * (M + 3 * N - 1) + 3 * N - 1 + B * M;
+    check(adv == p_adv, tag + "CYC_ADV " + std::to_string(adv) +
+          " predicted " + std::to_string(p_adv));
+    check(total == KT * N + adv + iw + ow + (B - 1) * M + KT,
           tag + "cycle accounting identity broken: total " + std::to_string(total));
     if (o.mode == CLEAN && !o.poke_while_busy) {
-        check(total == 3 * N - 1 + B * M, tag + "CYC_TOTAL " + std::to_string(total) +
-              " predicted " + std::to_string(3 * N - 1 + B * M));
+        check(total == p_total, tag + "CYC_TOTAL " + std::to_string(total) +
+              " predicted " + std::to_string(p_total));
         check(iw == 0 && ow == 0, tag + "wait counters non-zero in a clean job");
     }
-    if (o.poke_while_busy)
+    if (o.poke_while_busy) {
         check(h.lite_read(R_M) == M, tag + "M register changed while busy");
+        check(h.lite_read(R_KT) == KT, tag + "KT register changed while busy");
+    }
 
     if (g_csv)
-        std::fprintf(g_csv, "%s,%s,%d,%d,%u,%u,%u,%u,%d,%d\n", c.name.c_str(),
+        std::fprintf(g_csv, "%s,%s,%d,%d,%u,%u,%u,%u,%u,%u,%u\n", c.name.c_str(),
                      mode_name[o.mode], c.M, B, total, adv, iw, ow,
-                     3 * N - 1 + B * c.M, c.M + 2 * N - 2);
+                     p_total, p_adv, KT);
     return g_fails - before;
 }
 
@@ -451,7 +478,7 @@ int main(int argc, char** argv) {
     const std::string csv = "axi_cycles_w" + std::to_string(OUT_W) + ".csv";
     g_csv = std::fopen(csv.c_str(), "w");
     if (g_csv) std::fprintf(g_csv, "case,mode,M,B,cyc_total,cyc_adv,cyc_in_wait,"
-                                   "cyc_out_wait,predicted_total_clean,predicted_adv\n");
+                                   "cyc_out_wait,predicted_total_clean,predicted_adv,kt\n");
 
     h.reset();                        // the ONLY reset
 
@@ -459,27 +486,37 @@ int main(int argc, char** argv) {
     const uint32_t info = h.lite_read(R_INFO);
     check(info == ((uint32_t(OUT_W / 8) << 24) | (ACC_W << 16) | (DATA_W << 8) | N),
           "INFO register wrong");
+    check(h.lite_read(R_KT) == 1u, "KT register does not reset to 1");
+    check(h.lite_read(R_MMAX) == uint32_t(M_MAX), "MMAX register wrong");
 
     // ---- every case: clean, then with stalls; back to back, no reset ----
     std::vector<const TestCase*> usable;
     for (size_t i = 0; i < cases.size(); ++i) {
         const TestCase& c = cases[i];
-        if (c.K != N || c.Ncol != N) { std::printf("  SKIP %s\n", c.name.c_str()); continue; }
+        if (c.K % N != 0 || c.Ncol != N) { std::printf("  SKIP %s\n", c.name.c_str()); continue; }
         usable.push_back(&c);
         JobOpts o;
-        h.tracing = (c.name.rfind("mnist_l1", 0) == 0);   // waveform: MNIST tile
+        // waveform: the MNIST layer-1 tile and its full-depth (KT = 98) job
+        h.tracing = (c.name.rfind("mnist_l1", 0) == 0 ||
+                     c.name.rfind("kacc_mnist_l1", 0) == 0);
         const int b1 = run_job(h, c, o);
         h.tracing = false;
         o.mode = Mode(1 + i % 3);
         const int b2 = run_job(h, c, o);
-        std::printf("  %-22s M=%-5d clean %-4s %-10s %s\n", c.name.c_str(), c.M,
-                    b1 ? "FAIL" : "ok", mode_name[o.mode], b2 ? "FAIL" : "ok");
+        std::printf("  %-24s M=%-5d KT=%-3d clean %-4s %-10s %s\n", c.name.c_str(), c.M,
+                    kt_of(c), b1 ? "FAIL" : "ok", mode_name[o.mode], b2 ? "FAIL" : "ok");
     }
 
     // ---- control corner cases ----
     std::printf("  --- control corner cases ---\n");
     const TestCase& a = *usable[usable.size() / 2];
     const TestCase& b = *usable[usable.size() / 3];
+    const TestCase* kp = nullptr;                  // a small multi-pass case
+    for (const TestCase* u : usable)
+        if (kt_of(*u) > 1 && u->M <= 32 && (!kp || kt_of(*u) < kt_of(*kp))) kp = u;
+    if (!kp) { std::printf("  ERROR: no small multi-pass (KT > 1) case in the vectors\n"); return 2; }
+    std::printf("    (a = %s, b = %s, multi-pass case = %s, KT=%d)\n", a.name.c_str(),
+                b.name.c_str(), kp->name.c_str(), kt_of(*kp));
     {
         // START with M = 0 must be ignored: nothing starts, nothing is consumed.
         const int before = g_fails;
@@ -489,6 +526,33 @@ int main(int argc, char** argv) {
         const uint32_t st = h.lite_read(R_STATUS);
         check((st & 2u) == 0u, "START with M=0 made the wrapper busy");
         std::printf("    START with M=0 ignored            %s\n", g_fails > before ? "FAIL" : "ok");
+    }
+    {
+        // START with KT = 0, and with KT > 1 and M > M_MAX, must be ignored.
+        const int before = g_fails;
+        h.lite_write(R_M, 4);
+        h.lite_write(R_KT, 0);
+        h.lite_write(R_CTRL, 1);
+        h.idle(10);
+        check((h.lite_read(R_STATUS) & 2u) == 0u, "START with KT=0 made the wrapper busy");
+        h.lite_write(R_KT, 2);
+        h.lite_write(R_M, uint32_t(M_MAX + 1));
+        h.lite_write(R_CTRL, 1);
+        h.idle(10);
+        check((h.lite_read(R_STATUS) & 2u) == 0u,
+              "START with KT=2 and M=M_MAX+1 made the wrapper busy");
+        std::printf("    START with KT=0 / M>M_MAX ignored  %s\n", g_fails > before ? "FAIL" : "ok");
+    }
+    {
+        // Byte strobes on KT (16 bits; upper half of the word is not stored).
+        const int before = g_fails;
+        h.lite_write(R_KT, 0x12345678u, 0x1);
+        check(h.lite_read(R_KT) == 0x0078u, "partial write to KT (strobes 0b0001)");
+        h.lite_write(R_KT, 0xABCDEF00u, 0x2);
+        check(h.lite_read(R_KT) == 0xEF78u, "partial write to KT (strobes 0b0010)");
+        h.lite_write(R_KT, 0xFFFF0000u, 0xC);
+        check(h.lite_read(R_KT) == 0xEF78u, "KT bits [31:16] are not stored");
+        std::printf("    byte strobes on KT                 %s\n", g_fails > before ? "FAIL" : "ok");
     }
     {
         // Byte strobes on the M register.
@@ -501,8 +565,9 @@ int main(int argc, char** argv) {
     }
     {
         JobOpts o; o.mode = BOTH; o.poke_while_busy = true;
-        const int bad = run_job(h, a, o);
-        std::printf("    M and START written while busy     %s\n", bad ? "FAIL" : "ok");
+        int bad = run_job(h, a, o);
+        bad += run_job(h, *kp, o);
+        std::printf("    M, KT, START written while busy    %s\n", bad ? "FAIL" : "ok");
     }
     {
         // TLAST after the last WEIGHT row (as if weights and activations were
@@ -511,20 +576,31 @@ int main(int argc, char** argv) {
         int bad = run_job(h, a, o);
         o = JobOpts(); o.mode = IN_GAPS;                 // and START clears it
         bad += run_job(h, b, o);
+        // Multi-pass: TLAST at the end of pass 0 (as if each pass were its
+        // own DMA transfer): flagged, result still correct.
+        o = JobOpts(); o.tlast_at = N + kp->M - 1;
+        bad += run_job(h, *kp, o);
         std::printf("    misplaced input TLAST flagged      %s\n", bad ? "FAIL" : "ok");
     }
     {
         // Two jobs queued in the input stream at once: the first job must take
-        // exactly N + M beats and leave the second job's beats alone.
+        // exactly KT*(N + M) beats and leave the second job's beats alone.
+        // Done for single-pass and for multi-pass jobs.
         int bad = 0;
-        for (const Beat& x : job_beats(a)) h.src.push_back(x);
-        for (const Beat& x : job_beats(b)) h.src.push_back(x);
-        JobOpts o; o.mode = BOTH; o.preloaded = true;
-        bad += run_job(h, a, o);
-        const size_t left = h.src.size() + (h.src_valid ? 1 : 0);
-        check(left == size_t(N + b.M), "first job consumed beats of the second job");
-        bad += (left != size_t(N + b.M));
-        bad += run_job(h, b, o);
+        const TestCase* pairs[][2] = {{&a, &b}, {kp, &a}, {&b, kp}};
+        for (auto& pr : pairs) {
+            const TestCase& x1 = *pr[0];
+            const TestCase& x2 = *pr[1];
+            for (const Beat& x : job_beats(x1)) h.src.push_back(x);
+            for (const Beat& x : job_beats(x2)) h.src.push_back(x);
+            JobOpts o; o.mode = BOTH; o.preloaded = true;
+            bad += run_job(h, x1, o);
+            const size_t left = h.src.size() + (h.src_valid ? 1 : 0);
+            const size_t want = size_t(kt_of(x2)) * size_t(N + x2.M);
+            check(left == want, "first job consumed beats of the second job");
+            bad += (left != want);
+            bad += run_job(h, x2, o);
+        }
         std::printf("    second job queued behind the first %s\n", bad ? "FAIL" : "ok");
     }
 
@@ -539,7 +615,7 @@ int main(int argc, char** argv) {
     }
     std::printf("%s: tb_systolic_axi OUT_W=%d -- %d jobs, %d checks, %d failures\n",
                 g_fails ? "FAIL" : "PASS", OUT_W, g_jobs, g_checks, g_fails);
-    std::printf("waveform: tb/%s (the MNIST layer-1 tile, clean run)\n", vcd.c_str());
+    std::printf("waveform: tb/%s (MNIST layer-1 tile and its KT=98 job, clean runs)\n", vcd.c_str());
     std::printf("cycle table: tb/%s\n", csv.c_str());
     return g_fails ? 1 : 0;
 }

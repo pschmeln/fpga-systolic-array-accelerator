@@ -1,0 +1,3 @@
+[NbConvertApp] Converting notebook x1b_kacc.ipynb to notebook
+[NbConvertApp] Writing 55007 bytes to x1b_kacc.ipynb
+EXIT 0

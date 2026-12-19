@@ -36,6 +36,11 @@
 #        cd C:/fpga/ai-accelerator
 #        vivado -mode batch -source vivado/e3b_overlay.tcl
 #      Optional: -tclargs out C:/fpga/e3b
+#      X1b build (same block design, the X1b wrapper with the k-accumulation
+#      buffer): -tclargs name x1b   -> project C:/fpga/x1b/x1b_accel.xpr,
+#      overlays/x1b/, reports in results/x1b/vivado/. The default name e3b
+#      keeps the E3b paths. (Since X1b the RTL has the KT register; a fresh
+#      e3b build therefore gets it too. KT resets to 1 = the E3b behavior.)
 #
 # OUTPUT
 #   <out>/e3b_accel.xpr                     open in the GUI; Open Block Design
@@ -43,15 +48,19 @@
 #   <repo>/results/e3b/                     utilization, timing, address map, versions
 # =============================================================================
 set repo [file normalize [file join [file dirname [info script]] ..]]
-set out  C:/fpga/e3b
-# Accept "out=<dir>" and "out <dir>" (vivado.bat splits arguments at '=').
+set name e3b
+set out  ""
+# Accept "key=<v>" and "key <v>" (vivado.bat splits arguments at '=').
 for {set i 0} {$i < [llength $argv]} {incr i} {
     set a [lindex $argv $i]
     if {[regexp {^out=(.+)$} $a -> v]} { set out [file normalize $v] }
     if {$a eq "out" && $i + 1 < [llength $argv]} { set out [file normalize [lindex $argv [incr i]]] }
+    if {[regexp {^name=(.+)$} $a -> v]} { set name $v }
+    if {$a eq "name" && $i + 1 < [llength $argv]} { set name [lindex $argv [incr i]] }
 }
+if {$out eq ""} { set out C:/fpga/$name }
 source [file join $repo vivado pynq_z2_ps7.tcl]
-set proj e3b_accel
+set proj ${name}_accel
 set bd   accel
 set part xc7z020clg400-1
 set rtl  [file join $repo rtl]
@@ -174,8 +183,12 @@ if {[get_property PROGRESS [get_runs impl_1]] ne "100%"} {
 }
 
 # --- collect results --------------------------------------------------------
-set ovl [file join $repo overlays e3b]
-set res [file join $repo results e3b]
+set ovl [file join $repo overlays $name]
+if {$name eq "e3b"} {
+    set res [file join $repo results e3b]
+} else {
+    set res [file join $repo results $name vivado]
+}
 file mkdir $ovl $res
 set gen_hwh [file join $out $proj.gen sources_1 bd $bd hw_handoff $bd.hwh]
 # Gate: fails the build unless the .hwh gives FCLK0 = 100 MHz on the board.
@@ -208,7 +221,7 @@ puts $fh "vivado: [version -short]"
 puts $fh "part: $part"
 puts $fh "ps7 ip: [get_property VLNV $ps]"
 puts $fh "axi_dma ip: [get_property VLNV $dma]"
-puts $fh "systolic: module reference systolic_axi N=[get_property CONFIG.N $acc] DATA_W=[get_property CONFIG.DATA_W $acc] ACC_W=[get_property CONFIG.ACC_W $acc] OUT_W=[get_property CONFIG.OUT_W $acc]"
+puts $fh "systolic: module reference systolic_axi N=[get_property CONFIG.N $acc] DATA_W=[get_property CONFIG.DATA_W $acc] ACC_W=[get_property CONFIG.ACC_W $acc] OUT_W=[get_property CONFIG.OUT_W $acc] M_MAX=[get_property CONFIG.M_MAX $acc]"
 foreach k {c_include_sg c_sg_length_width c_m_axi_mm2s_data_width c_m_axis_mm2s_tdata_width
            c_m_axi_s2mm_data_width c_s_axis_s2mm_tdata_width c_mm2s_burst_size c_s2mm_burst_size} {
     puts $fh "axi_dma $k: [get_property CONFIG.$k $dma]"
@@ -218,4 +231,4 @@ puts $fh "wns_ns: [get_property STATS.WNS [get_runs impl_1]]"
 puts $fh "whs_ns: [get_property STATS.WHS [get_runs impl_1]]"
 puts $fh "built: [clock format [clock seconds] -format {%Y-%m-%d %H:%M}]"
 close $fh
-puts "E3b build done: $ovl"
+puts "$name build done: $ovl"

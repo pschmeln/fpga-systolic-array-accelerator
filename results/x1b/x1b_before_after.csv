@@ -1,0 +1,19 @@
+M,driver,source,median_ms_per_image,q1,q3,iqr_pct,speedup_vs_x1a_same_session,gain_pct_vs_x1a_same_session,predicted_ms,predicted_range
+1,x1a lean (X1a record),results/x1a,11.4494,11.446111,11.473301,,,,,
+1,"x1a lean, X1b session (KT=1)",results/x1b,11.4811,11.4758,11.5277,0.5,1.00,0.0,,
+1,"x1a lean, batch timers",results/x1b,11.6567,11.6465,11.6711,0.2,0.98,-1.5,,
+1,x1b (k-accumulation),results/x1b,3.9758,3.9641,3.9931,0.7,2.89,65.4,3.9,3.0-6.0
+1,"x1b, batch timers",results/x1b,4.1363,4.1343,4.1518,0.4,2.78,64.0,,
+1,x1b + per-job counter reads,results/x1b,4.3146,4.3021,4.3210,0.4,2.66,62.4,,
+100,x1a lean (X1a record),results/x1a,0.5626,0.561621,0.563497,,,,,
+100,"x1a lean, X1b session (KT=1)",results/x1b,0.5637,0.5633,0.5642,0.2,1.00,0.0,,
+100,"x1a lean, batch timers",results/x1b,0.5660,0.5647,0.5664,0.3,1.00,-0.4,,
+100,x1b (k-accumulation),results/x1b,0.3171,0.3164,0.3174,0.3,1.78,43.7,0.31,0.25-0.4
+100,"x1b, batch timers",results/x1b,0.3188,0.3181,0.3194,0.4,1.77,43.5,,
+100,x1b + per-job counter reads,results/x1b,0.3197,0.3195,0.3206,0.3,1.76,43.3,,
+1000,x1a lean (X1a record),results/x1a,0.4896,0.488991,0.491958,,,,,
+1000,"x1a lean, X1b session (KT=1)",results/x1b,0.4908,0.4905,0.4919,0.3,1.00,0.0,,
+1000,"x1a lean, batch timers",results/x1b,0.4902,0.4896,0.4917,0.4,1.00,0.1,,
+1000,x1b (k-accumulation),results/x1b,0.3097,0.3096,0.3101,0.2,1.58,36.9,0.31,0.26-0.38
+1000,"x1b, batch timers",results/x1b,0.3098,0.3094,0.3107,0.4,1.58,36.9,,
+1000,x1b + per-job counter reads,results/x1b,0.3100,0.3098,0.3105,0.2,1.58,36.8,,

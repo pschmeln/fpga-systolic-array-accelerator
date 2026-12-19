@@ -1,0 +1,17 @@
+vivado: 2025.1
+part: xc7z020clg400-1
+ps7 ip: xilinx.com:ip:processing_system7:5.5
+axi_dma ip: xilinx.com:ip:axi_dma:7.1
+systolic: module reference systolic_axi N=8 DATA_W=8 ACC_W=32 OUT_W=64 M_MAX=1024
+axi_dma c_include_sg: 0
+axi_dma c_sg_length_width: 26
+axi_dma c_m_axi_mm2s_data_width: 64
+axi_dma c_m_axis_mm2s_tdata_width: 64
+axi_dma c_m_axi_s2mm_data_width: 64
+axi_dma c_s_axis_s2mm_tdata_width: 64
+axi_dma c_mm2s_burst_size: 16
+axi_dma c_s2mm_burst_size: 16
+ps7 S_AXI_HP0 data width: 64
+wns_ns: 0.976910
+whs_ns: 0.029706
+built: 2026-12-19 01:21

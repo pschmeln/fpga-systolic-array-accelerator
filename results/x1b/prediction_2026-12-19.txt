@@ -1,0 +1,84 @@
+X1b prediction: in-fabric k-tile accumulation, measured against X1a
+Written 2026-12-19 BEFORE any X1b RTL, software or measurement (Worker).
+Inputs: results/x1a/x1a_summary.csv (lean_timed medians, ms/image),
+        results/x1a/x1a_calib.csv (sync costs), Eq. (1) at B = 4.
+
+DESIGN ASSUMED BY THIS PREDICTION
+- One job = KT consecutive passes over the same output column block. Pass k:
+  N weight rows (tile k, flipped), then M activation rows (columns 8k..8k+7).
+  Passes 0..KT-2 add their M x 8 int32 result into an on-chip buffer
+  (M <= M_MAX rows of 8 int32); the last pass streams (buffer + its result)
+  out. KT = 1 is exactly the E3a/E3b job.
+- Input layout in DDR is byte-for-byte the X1a layout ((Ct, Kt, N+M, N) int8):
+  job c is one contiguous transfer of Kt*(N+M)*N bytes. So fill and flush are
+  unchanged. Output per job: M x 8 int32, so the output buffer is Kt times
+  smaller (L1: 98x, L2: 8x). Jobs per batch: 800 -> 10 (L1 8, L2 2).
+- The A9 no longer sums k-tiles; it only re-orders (Ct, M, 8) -> (M, C).
+
+ARRAY CYCLES (no waits)
+  per job:  (KT-1)*(M + 3N - 1) + (3N - 1 + 4M)   [N = 8, B = 4]
+  (non-final passes run at 1 row/cycle: results go to on-chip memory, so the
+   64-bit output link no longer limits them; only the final pass pays 4M)
+  CYC_ADV per job = KT*(M + 2N - 2)
+  Identity: CYC_TOTAL = KT*N + CYC_ADV + IN_WAIT + OUT_WAIT + (B-1)*M + KT
+  M = 1:    L1 8 x 2,355 + L2 2 x 195     = 19,230 cyc/batch  -> 0.192 ms/image (X1a 0.216)
+  M = 100:  L1 8 x 12,354 + L2 2 x 1,284  = 101,400 cyc/batch -> 10.1 us/image (X1a 33.8)
+  M = 1000: L1 8 x 103,254 + L2 2 x 11,184 = 848,400 cyc/batch -> 8.48 us/image (X1a 32.2)
+  So the array time itself drops ~3.3-3.8x at M >= 100.
+
+PER STAGE, ms/image (X1a measured -> X1b predicted)
+                    M=1              M=100              M=1000
+quantize        0.544 -> 0.544    0.1057 -> 0.1057   0.1312 -> 0.1312   (unchanged)
+l1_fill         0.165 -> 0.165    0.1139 -> 0.1139   0.1171 -> 0.1171   (same layout)
+l1_flush        0.366 -> 0.366    0.0201 -> 0.0201   0.0124 -> 0.0124   (same bytes)
+l1_jobs         7.169 -> 0.27     0.1122 -> 0.011    0.0387 -> 0.0083   (8 jobs x ~10 us + array)
+l1_invalidate   0.257 -> 0.154    0.0497 -> 0.0019   0.0477 -> 0.0006   (~154 us fixed + 1.9 ns/B)
+l1_ksum         0.390 -> 0.03     0.0956 -> 0.0005   0.1013 -> 0.0007   (re-order only)
+l1_post         0.798 -> 0.798    0.0293 -> 0.0293   0.0250 -> 0.0250   (unchanged)
+l2_fill         0.050 -> 0.050    0.0029 -> 0.0029   0.0024 -> 0.0024
+l2_flush        0.227 -> 0.227    0.0035 -> 0.0035   0.0007 -> 0.0007
+l2_jobs         0.200 -> 0.024    0.0029 -> 0.0005   0.0009 -> 0.0002
+l2_invalidate   0.184 -> 0.154    0.0028 -> 0.0016   0.0012 -> 0.0003
+l2_ksum         0.170 -> 0.03     0.0050 -> 0.0003   0.0031 -> 0.0002
+l2_post         0.843 -> 0.843    0.0133 -> 0.0133   0.0044 -> 0.0044
+residual        0.267 -> 0.267    0.0066 -> 0.0066   0.0040 -> 0.0040
+
+END TO END (lean, no timers), ms/image
+  M = 1:    X1a 11.45  -> X1b ~3.9   (range 3.0-6.0)   gain ~66 % (2.9x)
+  M = 100:  X1a 0.563  -> X1b ~0.31  (range 0.25-0.40) gain ~45 % (1.8x)
+  M = 1000: X1a 0.490  -> X1b ~0.31  (range 0.26-0.38) gain ~37 % (1.6x)
+  Go/no-go: the pessimistic end still gains >= 22 % at every M, above the
+  ~15 % bar. -> GO.
+What dominates after X1b: M = 1: the per-batch fixed costs (4 syncs ~0.9 ms,
+  post-processing ~1.6 ms, quantize 0.5 ms); M = 1000: quantize (~42 %) and
+  l1_fill (~38 %): the A9 math and the activation copy, not the fabric.
+Array share after X1b: ~5 % at M = 1, ~3 % at M = 100 and 1000.
+
+RISK I EXPECT (an expectation, not correctness)
+- Non-final passes consume one 64-bit input beat EVERY cycle (800 MB/s at
+  100 MHz), the HP0 port's peak. Before, the 4-beat output limited input to 1
+  beat / 4 cycles. So IN_WAIT will probably be > 0 on large-M jobs: predicted
+  0-15 % of CYC_TOTAL, point ~3 %. This lengthens the array time only.
+- Timing: new path BRAM read -> 32-bit add -> output beat mux / BRAM write.
+  WNS predicted +0.2 .. +1.5 ns at 100 MHz (E3b: +0.602). Registering
+  adv_end (= M + 2N - 2) removes the E3b critical adder; expected to keep
+  margin. New BRAM: 8 x RAMB36 for a 1024 x 256-bit buffer (E3b used 3).
+
+CHECKS, SPLIT AS GUIDELINE v3 REQUIRES
+Correctness (any FAIL = not built):
+  C1 Verilator: every job bit-exact vs golden_model.matmul_int8 summed over K
+     (int32), incl. KT = 1 regression jobs, KT up to 98, M up to M_MAX,
+     random stalls; counter identity on every job.
+  C2 Mutation: every new mutant of the k-accumulation logic killed.
+  C3 make -C tb test and ./scripts/run_phase1.sh green.
+  C4 Board: every image of every repeat bit-exact (xq, acc1, a1q, acc2,
+     scores, class) vs golden on board and PC; all 10,000 images bit-exact,
+     9,801 correct = 98.01 %, scores SHA-256 (16) = 14c48cfdac2a5d3f (X1a).
+  C5 Board, counted mode: STATUS DONE, DMA no error, S2MM length = 32M,
+     CYC_ADV = KT*(M+14), counter identity holds on every job.
+Expectations (a FAIL is recorded, never loosened; may still be built):
+  X1 End-to-end gain vs X1a in the same session within the ranges above.
+  X2 Array cycles = formula above + IN_WAIT + OUT_WAIT; waits small (<15 %).
+  X3 Timing met at 100 MHz (WNS >= 0) -- this one gates the bitstream.
+  X4 Same-session X1a lean (KT = 1 on the new overlay) within 10 % of the
+     X1a record (0.563 / 0.490 ms/image at M = 100 / 1000).
