@@ -1,0 +1,39 @@
+M = 1: end-to-end 1420.021 ms/image instrumented, 1334.041 plain (+6.4 % instrumentation)
+   dma_in_sw       583.2164 ms   41.07 %
+   dma_out_sw      485.5183 ms   34.19 %
+   control_sw      232.9167 ms   16.40 %
+   array_hw          0.2160 ms    0.02 %
+   a9_network       77.4897 ms    5.46 %
+   python_glue      41.4911 ms    2.92 %
+   sum of medians 1420.8482 ms = 100.06 % of the median end-to-end
+M = 100: end-to-end 16.423 ms/image instrumented, 15.617 plain (+5.2 % instrumentation)
+   dma_in_sw         6.1108 ms   37.21 %
+   dma_out_sw        5.2648 ms   32.06 %
+   control_sw        2.3873 ms   14.54 %
+   array_hw          0.0338 ms    0.21 %
+   a9_network        2.1558 ms   13.13 %
+   python_glue       0.4718 ms    2.87 %
+   sum of medians 16.4244 ms = 100.01 % of the median end-to-end
+M = 1000: end-to-end 3.179 ms/image instrumented, 3.048 plain (+4.3 % instrumentation)
+   dma_in_sw         0.7373 ms   23.19 %
+   dma_out_sw        0.6875 ms   21.62 %
+   control_sw        0.2540 ms    7.99 %
+   array_hw          0.0322 ms    1.01 %
+   a9_network        1.4025 ms   44.11 %
+   python_glue       0.0672 ms    2.11 %
+   sum of medians 3.1808 ms = 100.04 % of the median end-to-end
+
+spread over the timed repeats (warm-up excluded)
+   M=1, mode=plain, n_reps=7, median_ms_per_image=1334.0408, min=1291.3281, max=1388.8711, q1=1327.3476, q3=1350.7945, range_pct_of_median=7.3, iqr_pct_of_median=1.8, residual_pct_median=
+   M=1, mode=timed, n_reps=7, median_ms_per_image=1420.0206, min=1376.2831, max=1471.9570, q1=1413.1652, q3=1462.0610, range_pct_of_median=6.7, iqr_pct_of_median=3.4, residual_pct_median=2.88
+   M=100, mode=plain, n_reps=7, median_ms_per_image=15.6169, min=15.5082, max=17.8927, q1=15.5997, q3=15.6403, range_pct_of_median=15.3, iqr_pct_of_median=0.3, residual_pct_median=
+   M=100, mode=timed, n_reps=7, median_ms_per_image=16.4230, min=16.3873, max=17.4221, q1=16.4169, q3=16.4374, range_pct_of_median=6.3, iqr_pct_of_median=0.1, residual_pct_median=2.87
+   M=1000, mode=plain, n_reps=7, median_ms_per_image=3.0476, min=2.9492, max=3.1085, q1=2.9845, q3=3.0621, range_pct_of_median=5.2, iqr_pct_of_median=2.5, residual_pct_median=
+   M=1000, mode=timed, n_reps=7, median_ms_per_image=3.1794, min=3.0133, max=3.4054, q1=3.1516, q3=3.2546, range_pct_of_median=12.3, iqr_pct_of_median=3.2, residual_pct_median=2.14
+
+per DMA job (last timed repeat), median us
+   M=1: copy_in 269, flush_in 156, sentinel_out 274, mreg_write 40, s2mm_program 156, mm2s_program 311, start_write 32, poll_wait 74, invalidate 156, copy_out 31, readback 148; sum 1649; fabric 0.27
+   M=100: copy_in 277, flush_in 164, sentinel_out 283, mreg_write 42, s2mm_program 161, mm2s_program 315, start_write 33, poll_wait 75, invalidate 158, copy_out 50, readback 150; sum 1709; fabric 4.23
+   M=1000: copy_in 347, flush_in 222, sentinel_out 329, mreg_write 54, s2mm_program 176, mm2s_program 328, start_write 35, poll_wait 105, invalidate 165, copy_out 176, readback 157; sum 2098; fabric 40.23
+
+wrote e5_breakdown.csv, e5_spread.csv, e5_job_medians.csv

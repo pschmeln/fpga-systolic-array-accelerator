@@ -1,0 +1,12 @@
+item,n,median_us,p5_us,p95_us
+timer_back_to_back,99999,5.379,5.114,5.594
+timer_smallest_nonzero_step,99999,4.898,0.000,0.000
+mmio_read_wrapper_status,20000,21.028,20.566,22.344
+mmio_read_dma_sr,20000,21.502,21.034,22.062
+dma_idle_property,20000,27.797,27.120,28.541
+flush_inbuf_M1,2000,146.247,144.604,148.525
+flush_outbuf_M1,2000,145.583,144.370,147.257
+invalidate_outbuf_M1,2000,145.659,144.401,147.966
+flush_inbuf_M1000,2000,146.859,145.643,148.931
+flush_outbuf_M1000,2000,147.675,146.315,149.605
+invalidate_outbuf_M1000,2000,146.494,145.305,148.273

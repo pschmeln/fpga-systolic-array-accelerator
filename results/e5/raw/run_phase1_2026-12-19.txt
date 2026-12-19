@@ -1,0 +1,429 @@
+python3: /mnt/c/fpga/ai-accelerator/.venv/bin/python3
+
+[1m=== Track B step 3 -- NumPy golden model (self-test + emit RTL vectors) ===[0m
+SystolicModel self-test: 300 random 8x8 matmuls ...
+  PASS -- 300/300 matmuls bit-exact
+  PASS -- all directed corner cases bit-exact
+  accumulator check: K=784 int8 dot product needs 25 bits; RTL provides 32
+wrote 45 test cases -> /mnt/c/fpga/ai-accelerator/tb/vectors/array_tests.txt
+
+[1m=== RTL elaboration gate (N = 4, 8, 16) ===[0m
+make: Entering directory '/mnt/c/fpga/ai-accelerator/tb'
+  lint N=4
+- V e r i l a t i o n   R e p o r t: Verilator 5.032 2025-01-01 rev (Debian 5.032-1)
+- Verilator: Built from 0.040 MB sources in 3 modules, into 0.093 MB in 5 C++ files needing 0.000 MB
+- Verilator: Walltime 0.028 s (elab=0.001, cvt=0.005, bld=0.000); cpu 0.011 s on 1 threads; alloced 8.969 MB
+- V e r i l a t i o n   R e p o r t: Verilator 5.032 2025-01-01 rev (Debian 5.032-1)
+- Verilator: Built from 0.086 MB sources in 4 modules, into 0.144 MB in 5 C++ files needing 0.000 MB
+- Verilator: Walltime 0.039 s (elab=0.002, cvt=0.009, bld=0.000); cpu 0.017 s on 1 threads; alloced 9.812 MB
+  lint N=8
+- V e r i l a t i o n   R e p o r t: Verilator 5.032 2025-01-01 rev (Debian 5.032-1)
+- Verilator: Built from 0.040 MB sources in 3 modules, into 0.307 MB in 5 C++ files needing 0.000 MB
+- Verilator: Walltime 0.047 s (elab=0.003, cvt=0.019, bld=0.000); cpu 0.028 s on 1 threads; alloced 12.449 MB
+- V e r i l a t i o n   R e p o r t: Verilator 5.032 2025-01-01 rev (Debian 5.032-1)
+- Verilator: Built from 0.086 MB sources in 4 modules, into 0.428 MB in 5 C++ files needing 0.000 MB
+- Verilator: Walltime 0.062 s (elab=0.004, cvt=0.024, bld=0.000); cpu 0.037 s on 1 threads; alloced 13.324 MB
+  lint N=16
+- V e r i l a t i o n   R e p o r t: Verilator 5.032 2025-01-01 rev (Debian 5.032-1)
+- Verilator: Built from 0.040 MB sources in 3 modules, into 1.180 MB in 6 C++ files needing 0.000 MB
+- Verilator: Walltime 0.142 s (elab=0.010, cvt=0.097, bld=0.000); cpu 0.122 s on 1 threads; alloced 25.520 MB
+- V e r i l a t i o n   R e p o r t: Verilator 5.032 2025-01-01 rev (Debian 5.032-1)
+- Verilator: Built from 0.086 MB sources in 4 modules, into 1.554 MB in 6 C++ files needing 0.000 MB
+- Verilator: Walltime 0.170 s (elab=0.011, cvt=0.118, bld=0.000); cpu 0.148 s on 1 threads; alloced 26.812 MB
+  RTL elaborates clean at N=4, 8, 16 (array and AXI wrapper)
+make: Leaving directory '/mnt/c/fpga/ai-accelerator/tb'
+
+[1m=== Track A step 1 -- int8 MAC cell ===[0m
+make: Entering directory '/mnt/c/fpga/ai-accelerator/tb'
+./obj_mac/Vmac_cell
+=== tb_mac_cell: int8 MAC processing element ===
+[1] reset / clr on dirtied state
+[2] weight hold / stall / interlock
+[3] hand-computed products
+[4] signed corner cases
+[5] 8-deep accumulation (the column, in one cell)
+[6] exhaustive sweep: all 65,536 int8 x int8 pairs
+    swept 65536 (activation, weight) pairs; psum_in bit coverage OR=0xffffffff AND=0x00000000
+-----------------------------------------------
+PASS: tb_mac_cell -- 65594 checks, 0 failures
+waveform: tb/waves_mac_cell.vcd (first 4000 edges)
+make: Leaving directory '/mnt/c/fpga/ai-accelerator/tb'
+
+[1m=== Track A step 2 -- 8x8 systolic array, bit-exact vs NumPy ===[0m
+make: Entering directory '/mnt/c/fpga/ai-accelerator/tb'
+./obj_array/Vsystolic_array vectors/array_tests.txt
+=== tb_systolic_array: 8x8 weight-stationary int8 array ===
+vectors: vectors/array_tests.txt
+  zeros                  M=8             ok
+  identity_weights       M=8             ok
+  identity_acts          M=8   (stalled) ok
+  one_hot_r0_c0          M=8             ok
+  one_hot_r0_c7          M=8             ok
+  one_hot_r7_c0          M=8   (stalled) ok
+  one_hot_r7_c7          M=8             ok
+  one_hot_r3_c5          M=8             ok
+  max_pos_x_max_pos      M=8   (stalled) ok
+  min_neg_x_min_neg      M=8             ok
+  min_neg_x_max_pos      M=8             ok
+  max_pos_x_min_neg      M=8   (stalled) ok
+  checkerboard           M=8             ok
+  sums_to_zero           M=8             ok
+  batch_M1               M=1   (stalled) ok
+  batch_M2               M=2             ok
+  batch_M3               M=3             ok
+  batch_M7               M=7   (stalled) ok
+  batch_M9               M=9             ok
+  batch_M16              M=16            ok
+  batch_M17              M=17  (stalled) ok
+  random_00              M=8             ok
+  random_01              M=8             ok
+  random_02              M=8   (stalled) ok
+  random_03              M=8             ok
+  random_04              M=8             ok
+  random_05              M=8   (stalled) ok
+  random_06              M=8             ok
+  random_07              M=8             ok
+  random_08              M=8   (stalled) ok
+  random_09              M=8             ok
+  random_10              M=8             ok
+  random_11              M=8   (stalled) ok
+  random_12              M=8             ok
+  random_13              M=8             ok
+  random_14              M=8   (stalled) ok
+  random_15              M=8             ok
+  random_16              M=8             ok
+  random_17              M=8   (stalled) ok
+  random_18              M=8             ok
+  random_19              M=8             ok
+  random_20              M=8   (stalled) ok
+  random_21              M=8             ok
+  random_22              M=8             ok
+  random_23              M=8   (stalled) ok
+  --- back-to-back tiles (one reset, 4 matmuls, weights reloaded between) ---
+    reload #0  random_20          ok
+    reload #1  random_21          ok
+    reload #2  random_22          ok
+    reload #3  random_23          ok
+    weights reload correctly with no reset in between
+-----------------------------------------------
+PASS: tb_systolic_array -- 49 cases, 6000 checks, 0 failures
+waveform: tb/waves_systolic_array.vcd (first 2 cases)
+make: Leaving directory '/mnt/c/fpga/ai-accelerator/tb'
+
+[1m=== E3a -- AXI wrapper around the array, bit-exact vs NumPy (64- and 256-bit output) ===[0m
+  mnist_l1_k50_n0        M=16    non-zero activations 58/128
+  mnist_l2_k0_n0         M=16    non-zero activations 31/128
+  long_M64               M=64    non-zero activations 510/512
+  long_M255              M=255   non-zero activations 2033/2040
+  long_M1024             M=1024  non-zero activations 8160/8192
+  long_M100_min_neg      M=100   non-zero activations 800/800
+wrote 6 test cases -> /mnt/c/fpga/ai-accelerator/tb/vectors/axi_tests.txt
+make: Entering directory '/mnt/c/fpga/ai-accelerator/tb'
+./obj_axi64/Vsystolic_axi
+=== tb_systolic_axi: AXI wrapper, 8x8 array, OUT_W=64 (B=4 beats/row) ===
+  zeros                  M=8     clean ok   in-gaps    ok
+  identity_weights       M=8     clean ok   out-stalls ok
+  identity_acts          M=8     clean ok   both       ok
+  one_hot_r0_c0          M=8     clean ok   in-gaps    ok
+  one_hot_r0_c7          M=8     clean ok   out-stalls ok
+  one_hot_r7_c0          M=8     clean ok   both       ok
+  one_hot_r7_c7          M=8     clean ok   in-gaps    ok
+  one_hot_r3_c5          M=8     clean ok   out-stalls ok
+  max_pos_x_max_pos      M=8     clean ok   both       ok
+  min_neg_x_min_neg      M=8     clean ok   in-gaps    ok
+  min_neg_x_max_pos      M=8     clean ok   out-stalls ok
+  max_pos_x_min_neg      M=8     clean ok   both       ok
+  checkerboard           M=8     clean ok   in-gaps    ok
+  sums_to_zero           M=8     clean ok   out-stalls ok
+  batch_M1               M=1     clean ok   both       ok
+  batch_M2               M=2     clean ok   in-gaps    ok
+  batch_M3               M=3     clean ok   out-stalls ok
+  batch_M7               M=7     clean ok   both       ok
+  batch_M9               M=9     clean ok   in-gaps    ok
+  batch_M16              M=16    clean ok   out-stalls ok
+  batch_M17              M=17    clean ok   both       ok
+  random_00              M=8     clean ok   in-gaps    ok
+  random_01              M=8     clean ok   out-stalls ok
+  random_02              M=8     clean ok   both       ok
+  random_03              M=8     clean ok   in-gaps    ok
+  random_04              M=8     clean ok   out-stalls ok
+  random_05              M=8     clean ok   both       ok
+  random_06              M=8     clean ok   in-gaps    ok
+  random_07              M=8     clean ok   out-stalls ok
+  random_08              M=8     clean ok   both       ok
+  random_09              M=8     clean ok   in-gaps    ok
+  random_10              M=8     clean ok   out-stalls ok
+  random_11              M=8     clean ok   both       ok
+  random_12              M=8     clean ok   in-gaps    ok
+  random_13              M=8     clean ok   out-stalls ok
+  random_14              M=8     clean ok   both       ok
+  random_15              M=8     clean ok   in-gaps    ok
+  random_16              M=8     clean ok   out-stalls ok
+  random_17              M=8     clean ok   both       ok
+  random_18              M=8     clean ok   in-gaps    ok
+  random_19              M=8     clean ok   out-stalls ok
+  random_20              M=8     clean ok   both       ok
+  random_21              M=8     clean ok   in-gaps    ok
+  random_22              M=8     clean ok   out-stalls ok
+  random_23              M=8     clean ok   both       ok
+  mnist_l1_k50_n0        M=16    clean ok   in-gaps    ok
+  mnist_l2_k0_n0         M=16    clean ok   out-stalls ok
+  long_M64               M=64    clean ok   both       ok
+  long_M255              M=255   clean ok   in-gaps    ok
+  long_M1024             M=1024  clean ok   out-stalls ok
+  long_M100_min_neg      M=100   clean ok   both       ok
+  --- control corner cases ---
+    START with M=0 ignored            ok
+    byte strobes on M                  ok
+    M and START written while busy     ok
+    misplaced input TLAST flagged      ok
+    second job queued behind the first ok
+-----------------------------------------------
+PASS: tb_systolic_axi OUT_W=64 -- 107 jobs, 94456 checks, 0 failures
+waveform: tb/waves_systolic_axi_w64.vcd (the MNIST layer-1 tile, clean run)
+cycle table: tb/axi_cycles_w64.csv
+./obj_axi256/Vsystolic_axi
+=== tb_systolic_axi: AXI wrapper, 8x8 array, OUT_W=256 (B=1 beats/row) ===
+  zeros                  M=8     clean ok   in-gaps    ok
+  identity_weights       M=8     clean ok   out-stalls ok
+  identity_acts          M=8     clean ok   both       ok
+  one_hot_r0_c0          M=8     clean ok   in-gaps    ok
+  one_hot_r0_c7          M=8     clean ok   out-stalls ok
+  one_hot_r7_c0          M=8     clean ok   both       ok
+  one_hot_r7_c7          M=8     clean ok   in-gaps    ok
+  one_hot_r3_c5          M=8     clean ok   out-stalls ok
+  max_pos_x_max_pos      M=8     clean ok   both       ok
+  min_neg_x_min_neg      M=8     clean ok   in-gaps    ok
+  min_neg_x_max_pos      M=8     clean ok   out-stalls ok
+  max_pos_x_min_neg      M=8     clean ok   both       ok
+  checkerboard           M=8     clean ok   in-gaps    ok
+  sums_to_zero           M=8     clean ok   out-stalls ok
+  batch_M1               M=1     clean ok   both       ok
+  batch_M2               M=2     clean ok   in-gaps    ok
+  batch_M3               M=3     clean ok   out-stalls ok
+  batch_M7               M=7     clean ok   both       ok
+  batch_M9               M=9     clean ok   in-gaps    ok
+  batch_M16              M=16    clean ok   out-stalls ok
+  batch_M17              M=17    clean ok   both       ok
+  random_00              M=8     clean ok   in-gaps    ok
+  random_01              M=8     clean ok   out-stalls ok
+  random_02              M=8     clean ok   both       ok
+  random_03              M=8     clean ok   in-gaps    ok
+  random_04              M=8     clean ok   out-stalls ok
+  random_05              M=8     clean ok   both       ok
+  random_06              M=8     clean ok   in-gaps    ok
+  random_07              M=8     clean ok   out-stalls ok
+  random_08              M=8     clean ok   both       ok
+  random_09              M=8     clean ok   in-gaps    ok
+  random_10              M=8     clean ok   out-stalls ok
+  random_11              M=8     clean ok   both       ok
+  random_12              M=8     clean ok   in-gaps    ok
+  random_13              M=8     clean ok   out-stalls ok
+  random_14              M=8     clean ok   both       ok
+  random_15              M=8     clean ok   in-gaps    ok
+  random_16              M=8     clean ok   out-stalls ok
+  random_17              M=8     clean ok   both       ok
+  random_18              M=8     clean ok   in-gaps    ok
+  random_19              M=8     clean ok   out-stalls ok
+  random_20              M=8     clean ok   both       ok
+  random_21              M=8     clean ok   in-gaps    ok
+  random_22              M=8     clean ok   out-stalls ok
+  random_23              M=8     clean ok   both       ok
+  mnist_l1_k50_n0        M=16    clean ok   in-gaps    ok
+  mnist_l2_k0_n0         M=16    clean ok   out-stalls ok
+  long_M64               M=64    clean ok   both       ok
+  long_M255              M=255   clean ok   in-gaps    ok
+  long_M1024             M=1024  clean ok   out-stalls ok
+  long_M100_min_neg      M=100   clean ok   both       ok
+  --- control corner cases ---
+    START with M=0 ignored            ok
+    byte strobes on M                  ok
+    M and START written while busy     ok
+    misplaced input TLAST flagged      ok
+    second job queued behind the first ok
+-----------------------------------------------
+PASS: tb_systolic_axi OUT_W=256 -- 107 jobs, 57634 checks, 0 failures
+waveform: tb/waves_systolic_axi_w256.vcd (the MNIST layer-1 tile, clean run)
+cycle table: tb/axi_cycles_w256.csv
+make: Leaving directory '/mnt/c/fpga/ai-accelerator/tb'
+
+[1m=== Verification audit -- can the testbench actually fail? ===[0m
+=== mutation testing: can the testbenches actually fail? ===
+
+[baseline] unmutated design must PASS before anything else
+  ok  mac    PASS: tb_mac_cell -- 65594 checks, 0 failures
+  ok  array  PASS: tb_systolic_array -- 49 cases, 6000 checks, 0 failures
+  ok  axi    PASS: tb_systolic_axi OUT_W=64 -- 107 jobs, 94456 checks, 0 failures
+
+  killed    unsigned weight register (the classic int8 sign bug)
+            caught by: mac, array, axi
+  killed    product zero-extended instead of sign-extended
+            caught by: mac, array, axi
+  killed    accumulator truncated to 30 bits
+            caught by: mac, array, axi
+  killed    MAC drops the product (accumulates nothing)
+            caught by: mac, array, axi
+  killed    activation not forwarded to the right neighbour
+            caught by: mac, array, axi
+  killed    weight bypasses its register (shift chain collapses)
+            caught by: mac, array, axi
+  killed    compute enable ignored (array cannot be stalled)
+            caught by: mac, array, axi
+  killed    w_en/en interlock removed (MACs with the stale weight)
+            caught by: mac
+  killed    weight register ignores w_en (weight never sticks)
+            caught by: mac, array, axi
+  killed    clr ignored (pipeline cannot be flushed)
+            caught by: mac
+  killed    reset does not clear psum_out
+            caught by: mac
+  killed    reset does not clear a_out
+            caught by: mac
+  killed    weight register never resets
+            caught by: mac
+  killed    timing: extra pipeline stage on the activation input
+            caught by: array, axi
+  killed    array transposed: row i fed from the wrong activation lane
+            caught by: array, axi
+  killed    partial-sum column does not start from zero
+            caught by: array, axi
+  equivalent (survived as expected)  garbage into the psum column while w_en is high [equivalent by interlock]
+  killed    weights loaded into the wrong column
+            caught by: array, axi
+  killed    wrapper: input skew removed (every row fed at once)
+            caught by: axi
+  killed    wrapper: input skew one stage short
+            caught by: axi
+  killed    wrapper: input skew chain shifts every cycle, not on adv
+            caught by: axi
+  killed    wrapper: output de-skew removed
+            caught by: axi
+  killed    wrapper: first result row emitted one step early
+            caught by: axi
+  killed    wrapper: weight load takes one row too many
+            caught by: axi
+  killed    wrapper: weights shift in without a valid beat
+            caught by: axi
+  killed    wrapper: array advances without an input beat
+            caught by: axi
+  killed    wrapper: array advances over an unsent result row
+            caught by: axi
+  killed    wrapper: input accepted after the last activation row
+            caught by: axi
+  killed    wrapper: output slot freed a cycle late (correct data, lost cycles)
+            caught by: axi
+  killed    wrapper: output beats of a row sent in reverse order
+            caught by: axi
+  killed    wrapper: output TLAST on every row
+            caught by: axi
+  killed    wrapper: write address not held (taken from the bus)
+            caught by: axi
+  killed    wrapper: write data not held (taken from the bus)
+            caught by: axi
+  killed    wrapper: write completes without waiting for data
+            caught by: axi
+  killed    wrapper: byte strobes ignored
+            caught by: axi
+  killed    wrapper: M writable while busy
+            caught by: axi
+  killed    wrapper: START accepted while busy
+            caught by: axi
+  killed    wrapper: START accepted with M = 0
+            caught by: axi
+  killed    wrapper: DONE not cleared by START
+            caught by: axi
+  killed    wrapper: misplaced input TLAST never flagged
+            caught by: axi
+  killed    wrapper: CYC_TOTAL counts while idle
+            caught by: axi
+  killed    wrapper: CYC_OUT_WAIT misses output stalls
+            caught by: axi
+  killed    wrapper: register read decode swapped
+            caught by: axi
+
+-----------------------------------------------
+killed: 42/42 real mutants   survived: 0   did-not-build: 0   equivalent (expected to survive): 1
+RESULT: PASS -- baseline verified, and every injected bug was caught
+
+[1m=== Track B step 4 -- using the committed float32 model (no retrain) ===[0m
+  python/artifacts/mlp_float32.npz  (pass --retrain to regenerate)
+
+[1m=== Track B step 5 -- post-training int8 quantization ===[0m
+=== quantize: post-training int8, symmetric, per-channel weights ===
+  calibration: 1024 training images, mode=percentile p99.9
+  input scale     s_x  = 7.874016e-03  (pixel 1.0 -> code 127)
+  hidden scale    s_a1 = 5.578676e-02  (clips 0.10% of hidden activations)
+  W1 codes used: 253/255, W2 codes used: 201/255
+
+  float32 test accuracy                  98.01%
+  int8 float scales, float argmax      98.01%   delta +0.00 pp
+  int8 fixed-point requant             98.01%   delta +0.00 pp
+  int8 FULLY INTEGER (incl. argmax)    98.01%   delta +0.00 pp   <-- what the FPGA will score
+  predictions identical to float32       99.90%
+  predictions changed by quantization:  10 of 10000  (5 newly right, 5 newly wrong)
+  NOTE: the net delta is ~0 because 5 gains cancel 5 losses -- int8 is not literally lossless, the difference is just inside noise.
+
+saved -> /mnt/c/fpga/ai-accelerator/python/artifacts/mlp_int8.npz
+
+=== calibration-strategy comparison (a preview of the Phase 5 sweep) ===
+  setting                       accuracy   delta vs fp32
+  max                             98.01%          +0.00 pp
+  percentile p99.99               98.01%          +0.00 pp
+  percentile p99.9                98.01%          +0.00 pp
+  percentile p99.0                97.92%          -0.09 pp
+
+[1m=== Track B step 6 -- export fixed-point vectors for the RTL ===[0m
+=== export_vectors: int8 MNIST MLP -> /mnt/c/fpga/ai-accelerator/tb/vectors/mnist ===
+
+  round-trip check (re-read every file and compare):
+    ok   w1_tiles.hex -> W1
+    ok   w2_tiles.hex -> W2
+    ok   w1_rowmajor.hex
+    ok   w2_rowmajor.hex
+    ok   b1.hex
+    ok   b2.hex
+    ok   requant_mult.hex
+    ok   images_int8.hex
+    ok   acc1_golden.hex
+    ok   a1q_golden.hex
+    ok   acc2_golden.hex
+    ok   requant_shift.hex
+    ok   requant2_mult.hex
+    ok   requant2_shift.hex
+    ok   scores_golden.hex
+    ok   w1_tiles.hex drives the RTL shift chain correctly (784 tiles, emulated from the Verilog)
+    ok   layer 1 recomputed from hardware-recovered weights
+
+  wrote 17 files to /mnt/c/fpga/ai-accelerator/tb/vectors/mnist
+    w1_tiles.hex             50176 values
+    w1_rowmajor.hex          50176 values
+    w2_tiles.hex              1024 values
+    w2_rowmajor.hex           1024 values
+    b1.hex                      64 values
+    b2.hex                      16 values
+    requant_mult.hex            64 values
+    requant_shift.hex           64 values
+    requant2_mult.hex           16 values
+    requant2_shift.hex          16 values
+    images_int8.hex          12544 values
+    acc1_golden.hex           1024 values
+    a1q_golden.hex            1024 values
+    acc2_golden.hex            256 values
+    scores_golden.hex          256 values
+  exported 16 images; int8 predictions match labels on 15/16
+
+  layer-1 accumulator range on real data: [0, 217797]  (needs 19 bits; ACC_W=32)
+
+PASS: export self-check clean
+
+[1m=== Reproducibility gate -- committed artifacts must be byte-identical ===[0m
+  PASS: every file under python/artifacts tb/vectors reproduced byte-for-byte
+
+[1m=== PHASE 1 COMPLETE ===[0m
+Definition of done (from the action plan):
+  [x] the 8x8 array is bit-exact against NumPy
+  [x] a quantized MLP reference exists with a known accuracy number
+
+Next: Phase 2 (board bring-up) can start immediately -- it has no dependency
+on this RTL. Phase 3 consumes tb/vectors/mnist/.
+EXIT 0

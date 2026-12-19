@@ -1,0 +1,61 @@
+E5 prediction, written 2026-12-19 BEFORE any E5 measurement (Worker).
+Inputs I am allowed to use: earlier measured hints only
+  E3c: Python START-to-done ~110 us/job (fabric 0.87 us at M=16)
+  E3d: ~1.4 s/image at M=1 (800 jobs -> ~1.75 ms per job); fabric 0.27 us/job
+  E4 : ~3.0 ms/image at M=1000 without per-tile check (8,000 jobs, ~3.8 ms/job)
+  Eq. (1): CYC_TOTAL = 3N-1+4M = 23+4M cycles at 100 MHz (measured exact on every job)
+  PYNQ source on the board: sendchannel.transfer() flushes the buffer AGAIN
+  (flush_before); every flush/invalidate is an XRT bo.sync ioctl on the whole
+  buffer object (min 8 KB).
+
+Jobs per batch: 800 (L1: 98 k-tiles x 8 n-tiles; L2: 8 x 2). Fixed by the
+network, independent of M. So per-image job overhead = 800 x t_job / M.
+
+1. End-to-end (uninstrumented E3d driver, per-tile golden check OFF):
+     M = 1    : ~1.4 s per image   (range 1.2 - 1.8 s)
+     M = 100  : ~15 ms per image   (range 10 - 20 ms)
+     M = 1000 : ~3.0 ms per image  (range 2.5 - 3.5 ms)
+   Best batch of {1, 100, 1000}: M = 1000 (per-job cost is roughly fixed,
+   so per-image time falls ~1/M until the per-row copies take over).
+
+2. Array (fabric) time from the counters, per image:
+     M = 1    : 800 x 27 cycles   = 21,600 cyc = 0.216 ms/image -> ~0.015 % of 1.4 s
+     M = 1000 : 800 x 4,023 / 1000 = 3,218 cyc = 32.2 us/image  -> ~1.1 % of 3.0 ms
+   (exact, since every job so far was 23+4M with zero waits)
+
+3. Dominant stage at BOTH batch sizes: the per-job driver overhead in Python
+   on the A9 (cache maintenance + DMA programming + register reads), not the
+   array, not the DMA hardware, not the network arithmetic.
+   Guessed split of one job at M = 1 (~1.7 ms):
+     cache maintenance (2 explicit flushes + 1 hidden in transfer + invalidate)  35-45 %
+     DMA programming (two transfer() calls minus their flush)                    10-20 %
+     register readback + checks (5 wrapper + 3 DMA reads)                        10-20 %
+     start + poll until done                                                      5-10 %
+     NumPy copies/slicing (buffer in, sentinel, copy out, k-sum, slice)            5-15 %
+     fabric                                                                       <0.1 %
+   At M = 1000 the copy/fill/invalidate parts grow with M (8 KB in, 32 KB out
+   per job); I expect NumPy copies + cache maintenance to be > 50 % of the job.
+
+4. A9 network math per batch (quantize, pad, bias, ReLU, requantize, argmax):
+   < 3 % of end-to-end at M = 1000, < 0.1 % at M = 1.
+
+5. Measurement quality:
+   - instrumented end-to-end within +5 % of uninstrumented (timer cost
+     ~1-3 us per perf_counter_ns call, ~15 calls per job)
+   - sum of the measured stages within 5 % of the instrumented end-to-end;
+     the residual is Python glue (loop, calls, timer overhead)
+   - spread (max-min)/median over 7 timed repeats: < 5 % at M = 1000, < 10 % at M = 1
+   - every timed image bit-exact vs golden (board and PC)
+
+6. X1 candidates ranked by expected end-to-end gain (to be re-ranked from data):
+   1. Fewer, bigger jobs: accumulate the k-tiles in the fabric (one START per
+      n-tile column instead of per 8x8 tile: L1 98x8 -> 8 jobs). Attacks the
+      per-job overhead directly: up to ~100x fewer jobs. Biggest gain; RTL change.
+   2. Lean driver (software only): drop the redundant flushes and the sentinel,
+      read counters only when asked, preallocate. Maybe 1.5-2x; no RTL. Weak as
+      a circuits contribution but a necessary baseline for (1).
+   3. int8 outputs (B 4 -> 1): fabric 4M+23 -> M+23 and 4x less output to
+      copy/invalidate; small end-to-end gain (~1 % fabric + part of the copy).
+   4. Double buffering: overlaps hardware with software, but hardware is ~1 %,
+      so the gain is bounded by ~1 % unless the driver is fixed first.
+   5. Requantize/ReLU in fabric: bounded by item 4 above (< 3 %).
