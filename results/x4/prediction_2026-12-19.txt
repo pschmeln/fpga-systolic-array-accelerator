@@ -1,0 +1,121 @@
+X4 prediction: a C host driver for the X1b overlay (compiled C/NEON on the A9
+instead of Python/NumPy around the same fabric)
+Written 2026-12-19 BEFORE any X4 code or measurement (Worker). Committed alone.
+The board was offline (192.168.2.99) when this was written; nothing of X4 has
+run anywhere.
+
+Inputs (all measured, all already committed):
+  results/e7/e7_summary.csv   E7 NEON C, neon_timed stage shares (quantize,
+                              ReLU+requant, rescale+argmax), ms/image
+  results/x1b/x1b_breakdown.csv, x1b_summary.csv   X1b array time from the
+                              cycle counters; X1b Python-driver stage times
+  results/x1b/x1b_calib.csv, results/x1a/README.md finding 1 (PYNQ default
+                              allocate() is non-cacheable; NumPy reads of
+                              uncached memory ~4x slower, ~16 ns/B)
+
+WHAT IS BUILT (design assumed by this prediction)
+- Same overlay (overlays/x1b), same RTL, same network, same images.
+- One C call per batch does the whole span E7 times: float32 pixels in ->
+  quantize (E7's NEON code, unchanged arithmetic) -> write activations into
+  the DMA buffer -> 8 layer-1 jobs (KT = 98) -> read the int32 sums, + bias,
+  ReLU, requant (E7 code) -> write a1q -> 2 layer-2 jobs (KT = 8) -> read,
+  + bias, class rescale, argmax. The C code writes the DMA and wrapper
+  registers itself (pointers to PYNQ's mmap'd register pages) and polls
+  S2MM_DMASR. Python only loads the overlay, allocates the buffers once and
+  calls the C function; the time is taken inside C with
+  clock_gettime(CLOCK_MONOTONIC) around each batch, as in E7.
+- Buffers: allocate(cacheable=False). Then no cache maintenance is needed or
+  possible from user space; the CPU writes go straight to DDR (write-combining
+  mapping), with a DSB before the register write that starts the DMA.
+- Two activation layouts:
+  rep8   the X1b layout ((Ct, Kt, 8+M, 8) int8): the A9 writes each image's
+         784 activation bytes once per column block (8x), one DMA transfer
+         per job. Baseline of record for X4.
+  share  the R-11 fix within the existing RTL: activations written ONCE,
+         (Kt, M, 8); weights in their own buffer (Ct, Kt, 8, 8). Each pass of
+         a job is fed by two MM2S transfers (64 B weights, then 8M B
+         activations), so 2*KT transfers per job, 1,600 per batch. Each
+         transfer ends with TLAST, so the wrapper sets STATUS.TLAST_ERR
+         (informational in rtl/systolic_axi.v; it does not change the data).
+         The DMA still reads the activations 8 times; the CPU writes them once.
+         A true fix (activations kept on chip across the 8 column blocks)
+         needs RTL and is NOT done here.
+
+UNKNOWNS, given as ranges (no X4 calibration exists yet)
+  a) C writes to the uncached DMA buffer: 0.4-1.2 GB/s, point ~0.7 GB/s.
+     rep8 layer-1 fill = 8 x 784 = 6,272 B/image -> ~0.010 ms (0.006-0.017)
+     at M >= 100; at M = 1 the 784 slots are 8 B each between weight rows,
+     no write merging -> ~0.020 ms (0.010-0.040).
+     share fill = 784 B/image -> ~0.002 ms (0.001-0.004).
+  b) C reads of the uncached output (L1 256 B + L2 64 B per image):
+     2-16 ns/B -> ~0.0016 ms incl. bias and re-order (0.0008-0.0055).
+  c) Per job control (4 DMA writes, START, polls after done): ~1-3 us;
+     10 jobs/batch -> ~0.02 ms/image at M = 1, ~0 at M >= 100.
+  d) Per MM2S transfer in share mode (program + DMA start latency + poll):
+     ~1.0 us (0.5-2.5) x 1,600 per batch -> 1.6 ms/batch (0.8-4.0).
+
+PER STAGE, ms/image, 1 core, rep8 (source)
+                      M=1      M=100    M=1000
+quantize (E7 NEON)    0.024    0.0241   0.0242   E7 neon_timed share x median
+L1 fill (rep8)        0.020    0.010    0.010    a)
+L1 + L2 jobs: array   0.1923   0.0101   0.0085   X1b counters (same RTL)
+  control             0.020    0.0002   0.0000   c)
+read-out + bias       0.002    0.0016   0.0016   b)
+ReLU + requant (E7)   0.0055   0.0049   0.0050   E7 neon_timed
+L2 fill               0.001    0.0003   0.0003   a), 128 B/image
+rescale + argmax (E7) 0.001    0.0003   0.0003   E7 neon_timed
+TOTAL rep8            ~0.265   ~0.051   ~0.050
+  range               0.22-0.33  0.042-0.068  0.040-0.065
+
+share, 1 core: fill -0.008 (M >= 100), + transfer overhead d):
+  M = 1    ~1.8 ms   (1.0-4.3)    much slower than rep8
+  M = 100  ~0.059    (0.048-0.090) slower than rep8
+  M = 1000 ~0.044    (0.036-0.058) ~13 % faster than rep8
+
+AGAINST THE CONTROLS (same session, interleaved)
+  E7 NEON C, 1 core (record 0.1134 / 0.0886 / 0.0883):
+    M = 1:    C host rep8 ~2.3x SLOWER (the fabric needs 98 passes for one
+              image: 0.19 ms of array time alone > 0.11 ms of NEON)
+    M = 100:  C host ~1.7x faster
+    M = 1000: C host ~1.8x faster
+  E7 NEON C, 2 cores (record 0.0448 / 0.0416): C host 1 core ~0.85x (slower
+    by ~15-20 %; within +-25 % of parity)
+  X1b Python driver (record 3.976 / 0.3171 / 0.3097): C host ~15x / ~6x / ~6x
+    faster.
+  What will dominate the C host at M >= 100: the quantize divide (~48 %),
+  then the fill (~20 %) and the array (~17-20 %).
+
+LIKE-FOR-LIKE MATMUL (RV1 R-4), from data already measured (E7 neon_timed
+layer-1 + layer-2 stages, both include the bias add; X1b array counters):
+  M = 1000: NEON 0.0589 vs array 0.0085 ms/image -> ~6.9x (not 10.4x)
+  M = 100:  NEON 0.0595 vs array 0.0101 -> ~5.9x
+  M = 1:    NEON 0.0836 vs array 0.1923 -> 0.43x (array slower)
+  The same-session re-measurement should land within 6-8x at M = 1000.
+
+2-CORE C HOST (only after the 1-core version is built): the second core
+quantizes and fills half the batch in parallel (E7-style split); the array
+and post stay on one core. M = 1000 ~0.032 ms (0.025-0.045), i.e. near
+parity with NEON 2 cores. Not a correctness requirement.
+
+CHECKS, SPLIT AS GUIDELINE v3 REQUIRES
+Correctness (any FAIL = not built):
+  C1 every image of every repeat of every C-host mode bit-exact on xq, acc1,
+     a1q, acc2, scores, class vs golden on the board AND the PC golden.
+  C2 all 10,000 images, rep8 and share, at M = 1, 100 and 1000: 10,000/10,000
+     bit-exact, 9,801 correct = 98.01 %, scores SHA-256 (16) =
+     14c48cfdac2a5d3f (X1a/X1b).
+  C3 counted mode, every job: DMA no error bits, S2MM length = 32M,
+     CYC_ADV = KT*(M+14), CYC_TOTAL identity, STATUS DONE (rep8 STATUS = 0x1;
+     share STATUS = 0x5, TLAST_ERR expected and recorded).
+  C4 the controls stay bit-exact in the same session (E7 NEON 1 and 2 cores,
+     X1b Python driver).
+  C5 make -C tb test and ./scripts/run_phase1.sh green (no RTL change).
+Expectations (a FAIL is recorded, never loosened; may still be built):
+  X1 C host rep8, 1 core, inside the ranges above at every M.
+  X2 C host rep8 faster than E7 NEON 1 core at M = 100 and 1000, slower at
+     M = 1.
+  X3 controls within 5 % of their records (E7 NEON 1/2 cores, X1b Python).
+  X4 rep8: IN_WAIT = OUT_WAIT = 0 on every counted job (as in X1b).
+  X5 share faster than rep8 at M = 1000 and slower at M = 1 and 100.
+  X6 C host rep8 1 core within +-25 % of E7 NEON 2 cores at M = 1000.
+  X7 like-for-like matmul ratio at M = 1000 within 6-8x.
