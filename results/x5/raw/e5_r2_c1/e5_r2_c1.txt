@@ -1,0 +1,168 @@
+E5 start 2026-12-22 13:54:54 UTC  reps 7  warmup 1
+md5 7e2e11575b09222c4e2f5d33dcd53d17  accel.bit
+md5 9ac63b7ca19845916f097455d29acf89  accel.hwh
+md5 a257f2262d5fa19b6528a272e272e4b5  e4_data.npz
+md5 43a7ee11972c5456696ba0f7a92c247e  e3d_mlp.py
+md5 ee008a1bd6bc5278fa46d8e6253c6802  e5_timing.py
+md5 9b824e84e5148e2bd74aaade7d6c7caf  golden_model.py
+md5 32216f98e15b349e1c395a4220357cd0  quantize.py
+md5 e1755fe8e05a31b73e53f0d5081c7105  data.py
+ENV date_utc 2026-12-22 13:54:59
+ENV pynq 3.1.1  numpy 1.21.5  python 3.10.4
+ENV kernel 6.6.10-xilinx-v2024.1-g3c0eca68c652  machine armv7l
+ENV cpu_mhz (pynq Clocks.cpu_mhz) 650.0
+ENV fclk0_mhz 100.0
+ENV nproc 2  affinity [1]
+ENV loadavg 0.87 0.99 0.98 1/96 9800
+ENV cpufreq dir cpu0 exists False
+ENV cpu0 online 1 (boot cpu)  governor <No such file or directory>  cur_freq_khz <No such file or directory>
+ENV cpu1 online 1  governor <No such file or directory>  cur_freq_khz <No such file or directory>
+ENV cpuinfo processor	: 0
+ENV cpuinfo model name	: ARMv7 Processor rev 0 (v7l)
+ENV cpuinfo BogoMIPS	: 325.00
+ENV cpuinfo CPU part	: 0xc09
+ENV cpuinfo processor	: 1
+ENV cpuinfo model name	: ARMv7 Processor rev 0 (v7l)
+ENV cpuinfo BogoMIPS	: 325.00
+ENV cpuinfo CPU part	: 0xc09
+ENV timer perf_counter_ns: implementation clock_gettime(CLOCK_MONOTONIC), monotonic True, resolution 1e-09 s
+CAL timer_back_to_back             n=99999  median     5.292 us  p5     5.163  p95     5.427
+CAL timer_smallest_nonzero_step    n=99999  median     4.935 us  p5     0.000  p95     0.000
+CAL mmio_read_wrapper_status       n=20000  median    20.548 us  p5    20.092  p95    22.068
+CAL mmio_read_dma_sr               n=20000  median    20.616 us  p5    20.178  p95    21.151
+CAL dma_idle_property              n=20000  median    26.296 us  p5    25.779  p95    26.862
+CAL flush_inbuf_M1                 n=2000   median   142.891 us  p5   141.644  p95   144.765
+CAL flush_outbuf_M1                n=2000   median   143.029 us  p5   141.730  p95   178.774
+CAL invalidate_outbuf_M1           n=2000   median   143.004 us  p5   141.705  p95   155.593
+CAL flush_inbuf_M1000              n=2000   median   143.976 us  p5   142.765  p95   145.812
+CAL flush_outbuf_M1000             n=2000   median   143.595 us  p5   142.420  p95   145.183
+CAL invalidate_outbuf_M1000        n=2000   median   143.712 us  p5   142.524  p95   145.276
+golden on the board for images 0-7999: 65.5 s (not timed)
+  M=1     plain rep 0 (warm-up):   1389.879 ms/image  bit-exact 10/10  ok
+  M=1     timed rep 0 (warm-up):   1483.297 ms/image  bit-exact 10/10  ok
+  M=1     plain rep 1:   1389.748 ms/image  bit-exact 10/10  ok
+  M=1     timed rep 1:   1480.914 ms/image  bit-exact 10/10  ok
+  M=1     plain rep 2:   1396.118 ms/image  bit-exact 10/10  ok
+  M=1     timed rep 2:   1484.501 ms/image  bit-exact 10/10  ok
+  M=1     plain rep 3:   1393.469 ms/image  bit-exact 10/10  ok
+  M=1     timed rep 3:   1483.070 ms/image  bit-exact 10/10  ok
+  M=1     plain rep 4:   1397.190 ms/image  bit-exact 10/10  ok
+  M=1     timed rep 4:   1483.710 ms/image  bit-exact 10/10  ok
+  M=1     plain rep 5:   1390.550 ms/image  bit-exact 10/10  ok
+  M=1     timed rep 5:   1484.558 ms/image  bit-exact 10/10  ok
+  M=1     plain rep 6:   1392.626 ms/image  bit-exact 10/10  ok
+  M=1     timed rep 6:   1485.796 ms/image  bit-exact 10/10  ok
+  M=1     plain rep 7:   1392.877 ms/image  bit-exact 10/10  ok
+  M=1     timed rep 7:   1483.837 ms/image  bit-exact 10/10  ok
+M=1: plain 1392.877 ms/image, timed 1483.837 (instrumentation +6.5 %)
+  M=100   plain rep 0 (warm-up):     16.098 ms/image  bit-exact 100/100  ok
+  M=100   timed rep 0 (warm-up):     16.872 ms/image  bit-exact 100/100  ok
+  M=100   plain rep 1:     15.666 ms/image  bit-exact 100/100  ok
+  M=100   timed rep 1:     16.947 ms/image  bit-exact 100/100  ok
+  M=100   plain rep 2:     15.998 ms/image  bit-exact 100/100  ok
+  M=100   timed rep 2:     16.970 ms/image  bit-exact 100/100  ok
+  M=100   plain rep 3:     16.018 ms/image  bit-exact 100/100  ok
+  M=100   timed rep 3:     16.647 ms/image  bit-exact 100/100  ok
+  M=100   plain rep 4:     16.025 ms/image  bit-exact 100/100  ok
+  M=100   timed rep 4:     17.019 ms/image  bit-exact 100/100  ok
+  M=100   plain rep 5:     15.944 ms/image  bit-exact 100/100  ok
+  M=100   timed rep 5:     16.993 ms/image  bit-exact 100/100  ok
+  M=100   plain rep 6:     15.601 ms/image  bit-exact 100/100  ok
+  M=100   timed rep 6:     17.030 ms/image  bit-exact 100/100  ok
+  M=100   plain rep 7:     15.960 ms/image  bit-exact 100/100  ok
+  M=100   timed rep 7:     17.019 ms/image  bit-exact 100/100  ok
+M=100: plain 15.960 ms/image, timed 16.993 (instrumentation +6.5 %)
+  M=1000  plain rep 0 (warm-up):      3.122 ms/image  bit-exact 1000/1000  ok
+  M=1000  timed rep 0 (warm-up):      3.214 ms/image  bit-exact 1000/1000  ok
+  M=1000  plain rep 1:      3.086 ms/image  bit-exact 1000/1000  ok
+  M=1000  timed rep 1:      3.191 ms/image  bit-exact 1000/1000  ok
+  M=1000  plain rep 2:      3.097 ms/image  bit-exact 1000/1000  ok
+  M=1000  timed rep 2:      3.245 ms/image  bit-exact 1000/1000  ok
+  M=1000  plain rep 3:      3.046 ms/image  bit-exact 1000/1000  ok
+  M=1000  timed rep 3:      3.210 ms/image  bit-exact 1000/1000  ok
+  M=1000  plain rep 4:      2.977 ms/image  bit-exact 1000/1000  ok
+  M=1000  timed rep 4:      3.199 ms/image  bit-exact 1000/1000  ok
+  M=1000  plain rep 5:      3.061 ms/image  bit-exact 1000/1000  ok
+  M=1000  timed rep 5:      3.049 ms/image  bit-exact 1000/1000  ok
+  M=1000  plain rep 6:      2.975 ms/image  bit-exact 1000/1000  ok
+  M=1000  timed rep 6:      3.205 ms/image  bit-exact 1000/1000  ok
+  M=1000  plain rep 7:      3.054 ms/image  bit-exact 1000/1000  ok
+  M=1000  timed rep 7:      3.133 ms/image  bit-exact 1000/1000  ok
+M=1000: plain 3.054 ms/image, timed 3.199 (instrumentation +4.7 %)
+SUMMARY M,item,group,median_ms_per_image,pct
+SUMMARY 1,end_to_end_plain,total,1392.87652,93.87
+SUMMARY 1,end_to_end_timed,total,1483.83739,100.00
+SUMMARY 1,copy_in,dma_in_sw,228.56734,15.40
+SUMMARY 1,flush_in,dma_in_sw,129.95728,8.76
+SUMMARY 1,sentinel_out,dma_out_sw,224.99874,15.16
+SUMMARY 1,mreg_write,control_sw,33.21469,2.24
+SUMMARY 1,s2mm_program,dma_out_sw,126.89381,8.55
+SUMMARY 1,mm2s_program,dma_in_sw,254.38602,17.14
+SUMMARY 1,invalidate,dma_out_sw,128.23686,8.64
+SUMMARY 1,copy_out,dma_out_sw,25.55396,1.72
+SUMMARY 1,readback,control_sw,120.83503,8.14
+SUMMARY 1,slice,a9_network,19.25082,1.30
+SUMMARY 1,ksum,a9_network,58.08520,3.91
+SUMMARY 1,quantize,a9_network,0.60055,0.04
+SUMMARY 1,pad,a9_network,0.38845,0.03
+SUMMARY 1,l1_post,a9_network,1.56016,0.11
+SUMMARY 1,l2_post,a9_network,1.70136,0.11
+SUMMARY 1,start_poll_minus_fabric,control_sw,86.36216,5.82
+SUMMARY 1,fabric,array_hw,0.21600,0.01
+SUMMARY 1,residual,python_glue,41.30065,2.78
+SUMMARY 1,fabric_weight_in_beats,array_hw_detail,0.06400,0.00
+SUMMARY 1,fabric_array_steps,array_hw_detail,0.12000,0.01
+SUMMARY 1,fabric_extra_output_beats,array_hw_detail,0.03200,0.00
+SUMMARY 1,fabric_stream_waits,array_hw_detail,0.00000,0.00
+SUMMARY 100,end_to_end_plain,total,15.96022,93.92
+SUMMARY 100,end_to_end_timed,total,16.99316,100.00
+SUMMARY 100,copy_in,dma_in_sw,2.35711,13.87
+SUMMARY 100,flush_in,dma_in_sw,1.37170,8.07
+SUMMARY 100,sentinel_out,dma_out_sw,2.36586,13.92
+SUMMARY 100,mreg_write,control_sw,0.34672,2.04
+SUMMARY 100,s2mm_program,dma_out_sw,1.31081,7.71
+SUMMARY 100,mm2s_program,dma_in_sw,2.64239,15.55
+SUMMARY 100,invalidate,dma_out_sw,1.30422,7.67
+SUMMARY 100,copy_out,dma_out_sw,0.40798,2.40
+SUMMARY 100,readback,control_sw,1.22856,7.23
+SUMMARY 100,slice,a9_network,0.48568,2.86
+SUMMARY 100,ksum,a9_network,1.57648,9.28
+SUMMARY 100,quantize,a9_network,0.11077,0.65
+SUMMARY 100,pad,a9_network,0.00715,0.04
+SUMMARY 100,l1_post,a9_network,0.04633,0.27
+SUMMARY 100,l2_post,a9_network,0.02329,0.14
+SUMMARY 100,start_poll_minus_fabric,control_sw,0.84316,4.96
+SUMMARY 100,fabric,array_hw,0.03384,0.20
+SUMMARY 100,residual,python_glue,0.47531,2.80
+SUMMARY 100,fabric_weight_in_beats,array_hw_detail,0.00064,0.00
+SUMMARY 100,fabric_array_steps,array_hw_detail,0.00912,0.05
+SUMMARY 100,fabric_extra_output_beats,array_hw_detail,0.02408,0.14
+SUMMARY 100,fabric_stream_waits,array_hw_detail,0.00000,0.00
+SUMMARY 1000,end_to_end_plain,total,3.05439,95.49
+SUMMARY 1000,end_to_end_timed,total,3.19857,100.00
+SUMMARY 1000,copy_in,dma_in_sw,0.29630,9.26
+SUMMARY 1000,flush_in,dma_in_sw,0.18604,5.82
+SUMMARY 1000,sentinel_out,dma_out_sw,0.27291,8.53
+SUMMARY 1000,mreg_write,control_sw,0.04466,1.40
+SUMMARY 1000,s2mm_program,dma_out_sw,0.14242,4.45
+SUMMARY 1000,mm2s_program,dma_in_sw,0.26832,8.39
+SUMMARY 1000,invalidate,dma_out_sw,0.13637,4.26
+SUMMARY 1000,copy_out,dma_out_sw,0.14260,4.46
+SUMMARY 1000,readback,control_sw,0.12896,4.03
+SUMMARY 1000,slice,a9_network,0.22946,7.17
+SUMMARY 1000,ksum,a9_network,0.97672,30.54
+SUMMARY 1000,quantize,a9_network,0.13400,4.19
+SUMMARY 1000,pad,a9_network,0.00423,0.13
+SUMMARY 1000,l1_post,a9_network,0.03763,1.18
+SUMMARY 1000,l2_post,a9_network,0.00659,0.21
+SUMMARY 1000,start_poll_minus_fabric,control_sw,0.08187,2.56
+SUMMARY 1000,fabric,array_hw,0.03218,1.01
+SUMMARY 1000,residual,python_glue,0.06699,2.09
+SUMMARY 1000,fabric_weight_in_beats,array_hw_detail,0.00006,0.00
+SUMMARY 1000,fabric_array_steps,array_hw_detail,0.00811,0.25
+SUMMARY 1000,fabric_extra_output_beats,array_hw_detail,0.02401,0.75
+SUMMARY 1000,fabric_stream_waits,array_hw_detail,0.00000,0.00
+timer cost 5.29 us per call
+checks failed: 0   end 2026-12-22 14:01:30 UTC
+RESULT: PASS
+EXIT 0

@@ -1,0 +1,23 @@
+date_utc 2026-12-22 14:30:11
+pynq 3.1.1  numpy 1.21.5  python 3.10.4
+kernel 6.6.10-xilinx-v2024.1-g3c0eca68c652  machine armv7l
+cpu_mhz (pynq Clocks.cpu_mhz) 650.0
+fclk0_mhz 100.0
+nproc 2  affinity [1]
+loadavg 0.70 0.89 0.97 1/96 13900
+cpufreq dir cpu0 exists False
+cpu0 online 1 (boot cpu)  governor <No such file or directory>  cur_freq_khz <No such file or directory>
+cpu1 online 1  governor <No such file or directory>  cur_freq_khz <No such file or directory>
+cpuinfo processor	: 0
+cpuinfo model name	: ARMv7 Processor rev 0 (v7l)
+cpuinfo BogoMIPS	: 325.00
+cpuinfo CPU part	: 0xc09
+cpuinfo processor	: 1
+cpuinfo model name	: ARMv7 Processor rev 0 (v7l)
+cpuinfo BogoMIPS	: 325.00
+cpuinfo CPU part	: 0xc09
+timer perf_counter_ns: implementation clock_gettime(CLOCK_MONOTONIC), monotonic True, resolution 1e-09 s
+PL bitfile loaded (pynq PL.bitfile_name) /home/xilinx/jupyter_notebooks/x5/x1b_r2_c1/accel.bit
+numpy blas: /usr/lib/arm-linux-gnueabihf/atlas/libblas.so.3.10.3
+gcc: gcc (Ubuntu 11.2.0-19ubuntu1) 11.2.0
+cpu affinity: not pinned (as X1a/X1b); neon2t = 2 pthreads, one per batch half

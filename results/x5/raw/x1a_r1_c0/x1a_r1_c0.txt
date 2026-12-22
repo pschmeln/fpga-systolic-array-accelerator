@@ -1,0 +1,224 @@
+X1a start 2026-12-22 13:27:33 UTC  reps 7  warmup 1
+md5 7e2e11575b09222c4e2f5d33dcd53d17  accel.bit
+md5 9ac63b7ca19845916f097455d29acf89  accel.hwh
+md5 a257f2262d5fa19b6528a272e272e4b5  e4_data.npz
+md5 43a7ee11972c5456696ba0f7a92c247e  e3d_mlp.py
+md5 ee008a1bd6bc5278fa46d8e6253c6802  e5_timing.py
+md5 df64357faf0ae0f87e3d00a36cb4175e  x1a_lean.py
+md5 9b824e84e5148e2bd74aaade7d6c7caf  golden_model.py
+md5 32216f98e15b349e1c395a4220357cd0  quantize.py
+md5 e1755fe8e05a31b73e53f0d5081c7105  data.py
+ENV date_utc 2026-12-22 13:27:37
+ENV pynq 3.1.1  numpy 1.21.5  python 3.10.4
+ENV kernel 6.6.10-xilinx-v2024.1-g3c0eca68c652  machine armv7l
+ENV cpu_mhz (pynq Clocks.cpu_mhz) 650.0
+ENV fclk0_mhz 100.0
+ENV nproc 2  affinity [0]
+ENV loadavg 0.73 0.90 0.63 1/94 6314
+ENV cpufreq dir cpu0 exists False
+ENV cpu0 online 1 (boot cpu)  governor <No such file or directory>  cur_freq_khz <No such file or directory>
+ENV cpu1 online 1  governor <No such file or directory>  cur_freq_khz <No such file or directory>
+ENV cpuinfo processor	: 0
+ENV cpuinfo model name	: ARMv7 Processor rev 0 (v7l)
+ENV cpuinfo BogoMIPS	: 325.00
+ENV cpuinfo CPU part	: 0xc09
+ENV cpuinfo processor	: 1
+ENV cpuinfo model name	: ARMv7 Processor rev 0 (v7l)
+ENV cpuinfo BogoMIPS	: 325.00
+ENV cpuinfo CPU part	: 0xc09
+ENV timer perf_counter_ns: implementation clock_gettime(CLOCK_MONOTONIC), monotonic True, resolution 1e-09 s
+CAL timer_back_to_back                 n=99999  median      5.231 us  p5      5.101  p95      5.378
+CAL pynq_mmio_read_dma_sr              n=20000  median     20.055 us  p5     19.662  p95     20.861
+CAL memview_read_dma_sr                n=20000  median      5.822 us  p5      5.680  p95      6.105
+CAL memview_read_wrapper_status        n=20000  median      6.517 us  p5      6.363  p95      6.850
+CAL memview_write_wrapper_mreg         n=20000  median      7.422 us  p5      7.243  p95      7.680
+CAL flush_l1_in_M1_55KB                n=200    median    243.589 us  p5    242.271  p95    252.143
+CAL invalidate_l1_out_M1_24KB          n=200    median    186.499 us  p5    185.427  p95    190.917
+CAL flush_l2_in_M1_1KB                 n=200    median    154.453 us  p5    153.334  p95    157.814
+CAL invalidate_l2_out_M1_0KB           n=200    median    154.755 us  p5    153.519  p95    162.209
+CAL flush_l1_in_M100_661KB             n=200    median   1394.466 us  p5   1392.100  p95   1428.640
+CAL invalidate_l1_out_M100_2450KB      n=200    median   4892.819 us  p5   4866.238  p95   4956.451
+CAL flush_l2_in_M100_13KB              n=200    median    164.921 us  p5    163.650  p95    171.108
+CAL invalidate_l2_out_M100_50KB        n=200    median    235.478 us  p5    234.375  p95    240.944
+CAL flush_l1_in_M1000_6174KB           n=50     median  11923.871 us  p5  11865.148  p95  18924.350
+CAL invalidate_l1_out_M1000_24500KB    n=50     median  47651.613 us  p5  47503.758  p95  50130.468
+CAL flush_l2_in_M1000_126KB            n=50     median    380.691 us  p5    377.949  p95    406.405
+CAL invalidate_l2_out_M1000_500KB      n=50     median   1111.075 us  p5   1103.769  p95   1253.019
+CAL invalidate_uncached_default_24500KB n=50     median    139.674 us  p5    138.374  p95    144.884
+CAL numpy_ksum_uncached_24500KB        n=5      median 403757.874 us  p5 403506.152  p95 426208.767
+CAL numpy_ksum_cacheable_24500KB       n=5      median  98268.177 us  p5  98144.533  p95  98407.206
+golden on the board, images 0-9999: 71.6 s (not timed)
+  M=1     e5plain      rep 0 (warm-up):  1316.6741 ms/image  bit-exact 10/10  ok
+  M=1     lean         rep 0 (warm-up):    11.6239 ms/image  bit-exact 10/10  ok
+  M=1     lean_timed   rep 0 (warm-up):    11.7910 ms/image  bit-exact 10/10  ok
+  CHECK FAIL M=1 lean_counted rep 0: {} jobs 8000
+  M=1     lean_counted rep 0 (warm-up):    34.8741 ms/image  bit-exact 10/10  FAIL
+  M=1     e5plain      rep 1:  1310.1465 ms/image  bit-exact 10/10  ok
+  M=1     lean         rep 1:    11.6622 ms/image  bit-exact 10/10  ok
+  M=1     lean_timed   rep 1:    11.7833 ms/image  bit-exact 10/10  ok
+  M=1     lean_counted rep 1:    32.3054 ms/image  bit-exact 10/10  ok
+  M=1     e5plain      rep 2:  1310.1059 ms/image  bit-exact 10/10  ok
+  M=1     lean         rep 2:    11.5926 ms/image  bit-exact 10/10  ok
+  M=1     lean_timed   rep 2:    11.8097 ms/image  bit-exact 10/10  ok
+  CHECK FAIL M=1 lean_counted rep 2: {} jobs 8000
+  M=1     lean_counted rep 2:    33.7237 ms/image  bit-exact 10/10  FAIL
+  M=1     e5plain      rep 3:  1337.2171 ms/image  bit-exact 10/10  ok
+  M=1     lean         rep 3:    11.5925 ms/image  bit-exact 10/10  ok
+  M=1     lean_timed   rep 3:    11.7725 ms/image  bit-exact 10/10  ok
+  M=1     lean_counted rep 3:    32.3140 ms/image  bit-exact 10/10  ok
+  M=1     e5plain      rep 4:  1319.9658 ms/image  bit-exact 10/10  ok
+  M=1     lean         rep 4:    11.5887 ms/image  bit-exact 10/10  ok
+  M=1     lean_timed   rep 4:    12.2257 ms/image  bit-exact 10/10  ok
+  CHECK FAIL M=1 lean_counted rep 4: {} jobs 8000
+  M=1     lean_counted rep 4:    34.4113 ms/image  bit-exact 10/10  FAIL
+  M=1     e5plain      rep 5:  1317.3182 ms/image  bit-exact 10/10  ok
+  M=1     lean         rep 5:    11.5923 ms/image  bit-exact 10/10  ok
+  M=1     lean_timed   rep 5:    11.8036 ms/image  bit-exact 10/10  ok
+  M=1     lean_counted rep 5:    32.4154 ms/image  bit-exact 10/10  ok
+  M=1     e5plain      rep 6:  1315.5491 ms/image  bit-exact 10/10  ok
+  M=1     lean         rep 6:    11.5737 ms/image  bit-exact 10/10  ok
+  M=1     lean_timed   rep 6:    13.5872 ms/image  bit-exact 10/10  ok
+  CHECK FAIL M=1 lean_counted rep 6: {} jobs 8000
+  M=1     lean_counted rep 6:    32.7098 ms/image  bit-exact 10/10  FAIL
+  M=1     e5plain      rep 7:  1316.3795 ms/image  bit-exact 10/10  ok
+  M=1     lean         rep 7:    11.6145 ms/image  bit-exact 10/10  ok
+  M=1     lean_timed   rep 7:    11.7808 ms/image  bit-exact 10/10  ok
+  CHECK FAIL M=1 lean_counted rep 7: {} jobs 8000
+  M=1     lean_counted rep 7:    32.5492 ms/image  bit-exact 10/10  FAIL
+M=1: e5plain 1316.379  lean 11.5925  lean_timed 11.8036  lean_counted 32.5492 ms/image  speed-up 113.6x
+  M=100   e5plain      rep 0 (warm-up):    15.2239 ms/image  bit-exact 100/100  ok
+  M=100   lean         rep 0 (warm-up):     0.5760 ms/image  bit-exact 100/100  ok
+  M=100   lean_timed   rep 0 (warm-up):     0.5733 ms/image  bit-exact 100/100  ok
+  M=100   lean_counted rep 0 (warm-up):     0.7808 ms/image  bit-exact 100/100  ok
+  M=100   e5plain      rep 1:    15.1709 ms/image  bit-exact 100/100  ok
+  M=100   lean         rep 1:     0.5652 ms/image  bit-exact 100/100  ok
+  M=100   lean_timed   rep 1:     0.5681 ms/image  bit-exact 100/100  ok
+  M=100   lean_counted rep 1:     0.7703 ms/image  bit-exact 100/100  ok
+  M=100   e5plain      rep 2:    15.1907 ms/image  bit-exact 100/100  ok
+  M=100   lean         rep 2:     0.5625 ms/image  bit-exact 100/100  ok
+  M=100   lean_timed   rep 2:     0.5672 ms/image  bit-exact 100/100  ok
+  M=100   lean_counted rep 2:     0.7720 ms/image  bit-exact 100/100  ok
+  M=100   e5plain      rep 3:    15.0667 ms/image  bit-exact 100/100  ok
+  M=100   lean         rep 3:     0.5640 ms/image  bit-exact 100/100  ok
+  M=100   lean_timed   rep 3:     0.5707 ms/image  bit-exact 100/100  ok
+  M=100   lean_counted rep 3:     0.7714 ms/image  bit-exact 100/100  ok
+  M=100   e5plain      rep 4:    14.7391 ms/image  bit-exact 100/100  ok
+  M=100   lean         rep 4:     0.5642 ms/image  bit-exact 100/100  ok
+  M=100   lean_timed   rep 4:     0.5668 ms/image  bit-exact 100/100  ok
+  CHECK FAIL M=100 lean_counted rep 4: {} jobs 800
+  M=100   lean_counted rep 4:     0.8653 ms/image  bit-exact 100/100  FAIL
+  M=100   e5plain      rep 5:    14.8507 ms/image  bit-exact 100/100  ok
+  M=100   lean         rep 5:     0.5651 ms/image  bit-exact 100/100  ok
+  M=100   lean_timed   rep 5:     0.5693 ms/image  bit-exact 100/100  ok
+  M=100   lean_counted rep 5:     0.7736 ms/image  bit-exact 100/100  ok
+  M=100   e5plain      rep 6:    15.1463 ms/image  bit-exact 100/100  ok
+  M=100   lean         rep 6:     0.5702 ms/image  bit-exact 100/100  ok
+  M=100   lean_timed   rep 6:     0.5665 ms/image  bit-exact 100/100  ok
+  M=100   lean_counted rep 6:     0.7724 ms/image  bit-exact 100/100  ok
+  M=100   e5plain      rep 7:    15.0447 ms/image  bit-exact 100/100  ok
+  M=100   lean         rep 7:     0.5659 ms/image  bit-exact 100/100  ok
+  M=100   lean_timed   rep 7:     0.5691 ms/image  bit-exact 100/100  ok
+  M=100   lean_counted rep 7:     0.7722 ms/image  bit-exact 100/100  ok
+M=100: e5plain 15.067  lean 0.5651  lean_timed 0.5681  lean_counted 0.7722 ms/image  speed-up 26.7x
+  M=1000  e5plain      rep 0 (warm-up):     2.8217 ms/image  bit-exact 1000/1000  ok
+  M=1000  lean         rep 0 (warm-up):     0.5007 ms/image  bit-exact 1000/1000  ok
+  M=1000  lean_timed   rep 0 (warm-up):     0.4940 ms/image  bit-exact 1000/1000  ok
+  M=1000  lean_counted rep 0 (warm-up):     0.5134 ms/image  bit-exact 1000/1000  ok
+  M=1000  e5plain      rep 1:     2.9407 ms/image  bit-exact 1000/1000  ok
+  M=1000  lean         rep 1:     0.4712 ms/image  bit-exact 1000/1000  ok
+  M=1000  lean_timed   rep 1:     0.4908 ms/image  bit-exact 1000/1000  ok
+  M=1000  lean_counted rep 1:     0.5138 ms/image  bit-exact 1000/1000  ok
+  M=1000  e5plain      rep 2:     2.9295 ms/image  bit-exact 1000/1000  ok
+  M=1000  lean         rep 2:     0.5190 ms/image  bit-exact 1000/1000  ok
+  M=1000  lean_timed   rep 2:     0.4911 ms/image  bit-exact 1000/1000  ok
+  M=1000  lean_counted rep 2:     0.5094 ms/image  bit-exact 1000/1000  ok
+  M=1000  e5plain      rep 3:     2.9676 ms/image  bit-exact 1000/1000  ok
+  M=1000  lean         rep 3:     0.4950 ms/image  bit-exact 1000/1000  ok
+  M=1000  lean_timed   rep 3:     0.4961 ms/image  bit-exact 1000/1000  ok
+  CHECK FAIL M=1000 lean_counted rep 3: {} jobs 800
+  M=1000  lean_counted rep 3:     0.5341 ms/image  bit-exact 1000/1000  FAIL
+  M=1000  e5plain      rep 4:     2.9150 ms/image  bit-exact 1000/1000  ok
+  M=1000  lean         rep 4:     0.4912 ms/image  bit-exact 1000/1000  ok
+  M=1000  lean_timed   rep 4:     0.4946 ms/image  bit-exact 1000/1000  ok
+  M=1000  lean_counted rep 4:     0.5126 ms/image  bit-exact 1000/1000  ok
+  M=1000  e5plain      rep 5:     2.9340 ms/image  bit-exact 1000/1000  ok
+  M=1000  lean         rep 5:     0.4948 ms/image  bit-exact 1000/1000  ok
+  M=1000  lean_timed   rep 5:     0.4938 ms/image  bit-exact 1000/1000  ok
+  M=1000  lean_counted rep 5:     0.5163 ms/image  bit-exact 1000/1000  ok
+  M=1000  e5plain      rep 6:     2.9417 ms/image  bit-exact 1000/1000  ok
+  M=1000  lean         rep 6:     0.4904 ms/image  bit-exact 1000/1000  ok
+  M=1000  lean_timed   rep 6:     0.5247 ms/image  bit-exact 1000/1000  ok
+  M=1000  lean_counted rep 6:     0.5107 ms/image  bit-exact 1000/1000  ok
+  M=1000  e5plain      rep 7:     2.9471 ms/image  bit-exact 1000/1000  ok
+  M=1000  lean         rep 7:     0.4892 ms/image  bit-exact 1000/1000  ok
+  M=1000  lean_timed   rep 7:     0.4906 ms/image  bit-exact 1000/1000  ok
+  M=1000  lean_counted rep 7:     0.5026 ms/image  bit-exact 1000/1000  ok
+M=1000: e5plain 2.941  lean 0.4912  lean_timed 0.4938  lean_counted 0.5126 ms/image  speed-up 6.0x
+SUMMARY 1,end_to_end_e5plain,total,1316.37945,11152.34
+SUMMARY 1,end_to_end_lean,total,11.59249,98.21
+SUMMARY 1,end_to_end_lean_timed,total,11.80362,100.00
+SUMMARY 1,end_to_end_lean_counted,total,32.54921,275.76
+SUMMARY 1,quantize,a9_network,0.55612,4.71
+SUMMARY 1,l1_fill,dma_in_sw,0.16632,1.41
+SUMMARY 1,l1_flush,dma_in_sw,0.37246,3.16
+SUMMARY 1,l1_jobs,job_loop,7.29481,61.80
+SUMMARY 1,l1_invalidate,dma_out_sw,0.26182,2.22
+SUMMARY 1,l1_ksum,a9_network,0.39425,3.34
+SUMMARY 1,l1_post,a9_network,0.80740,6.84
+SUMMARY 1,l2_fill,dma_in_sw,0.05099,0.43
+SUMMARY 1,l2_flush,dma_in_sw,0.22778,1.93
+SUMMARY 1,l2_jobs,job_loop,0.20907,1.77
+SUMMARY 1,l2_invalidate,dma_out_sw,0.18360,1.56
+SUMMARY 1,l2_ksum,a9_network,0.16789,1.42
+SUMMARY 1,l2_post,a9_network,0.84583,7.17
+SUMMARY 1,fabric,array_hw,0.21600,1.83
+SUMMARY 1,jobs_minus_fabric,control_sw,7.28252,61.70
+SUMMARY 1,residual,python_glue,0.26934,2.28
+SUMMARY 1,counted_minus_lean,info,20.93470,177.36
+SUMMARY 100,end_to_end_e5plain,total,15.06667,2652.21
+SUMMARY 100,end_to_end_lean,total,0.56514,99.48
+SUMMARY 100,end_to_end_lean_timed,total,0.56808,100.00
+SUMMARY 100,end_to_end_lean_counted,total,0.77221,135.93
+SUMMARY 100,quantize,a9_network,0.10637,18.72
+SUMMARY 100,l1_fill,dma_in_sw,0.11410,20.08
+SUMMARY 100,l1_flush,dma_in_sw,0.02020,3.56
+SUMMARY 100,l1_jobs,job_loop,0.11506,20.25
+SUMMARY 100,l1_invalidate,dma_out_sw,0.04978,8.76
+SUMMARY 100,l1_ksum,a9_network,0.09544,16.80
+SUMMARY 100,l1_post,a9_network,0.02952,5.20
+SUMMARY 100,l2_fill,dma_in_sw,0.00294,0.52
+SUMMARY 100,l2_flush,dma_in_sw,0.00349,0.61
+SUMMARY 100,l2_jobs,job_loop,0.00297,0.52
+SUMMARY 100,l2_invalidate,dma_out_sw,0.00277,0.49
+SUMMARY 100,l2_ksum,a9_network,0.00507,0.89
+SUMMARY 100,l2_post,a9_network,0.01339,2.36
+SUMMARY 100,fabric,array_hw,0.03384,5.96
+SUMMARY 100,jobs_minus_fabric,control_sw,0.08419,14.82
+SUMMARY 100,residual,python_glue,0.00662,1.17
+SUMMARY 100,counted_minus_lean,info,0.20738,36.51
+SUMMARY 1000,end_to_end_e5plain,total,2.94067,595.51
+SUMMARY 1000,end_to_end_lean,total,0.49118,99.47
+SUMMARY 1000,end_to_end_lean_timed,total,0.49380,100.00
+SUMMARY 1000,end_to_end_lean_counted,total,0.51257,103.80
+SUMMARY 1000,quantize,a9_network,0.13128,26.58
+SUMMARY 1000,l1_fill,dma_in_sw,0.11697,23.69
+SUMMARY 1000,l1_flush,dma_in_sw,0.01243,2.52
+SUMMARY 1000,l1_jobs,job_loop,0.03883,7.86
+SUMMARY 1000,l1_invalidate,dma_out_sw,0.04777,9.67
+SUMMARY 1000,l1_ksum,a9_network,0.10309,20.88
+SUMMARY 1000,l1_post,a9_network,0.02505,5.07
+SUMMARY 1000,l2_fill,dma_in_sw,0.00241,0.49
+SUMMARY 1000,l2_flush,dma_in_sw,0.00071,0.14
+SUMMARY 1000,l2_jobs,job_loop,0.00086,0.17
+SUMMARY 1000,l2_invalidate,dma_out_sw,0.00115,0.23
+SUMMARY 1000,l2_ksum,a9_network,0.00308,0.62
+SUMMARY 1000,l2_post,a9_network,0.00439,0.89
+SUMMARY 1000,fabric,array_hw,0.03218,6.52
+SUMMARY 1000,jobs_minus_fabric,control_sw,0.00750,1.52
+SUMMARY 1000,residual,python_glue,0.00394,0.80
+SUMMARY 1000,counted_minus_lean,info,0.02139,4.33
+CSV10 all10k_M100,10000,100,lean_counted,1,80000,79994,47,0,10000/10000,10000/10000,9801,98.01,14c48cfdac2a5d3f,101.322,10.1322,FAIL {}
+CSV10 all10k_M1000,10000,1000,lean,0,0,0,0,0,10000/10000,10000/10000,9801,98.01,14c48cfdac2a5d3f,4.963,0.4963,PASS
+checks failed: 8   end 2026-12-22 13:33:40 UTC
+RESULT: FAIL
+EXIT 0

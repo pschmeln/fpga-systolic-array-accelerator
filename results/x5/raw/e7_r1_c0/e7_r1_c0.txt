@@ -1,0 +1,100 @@
+E7 start 2026-12-22 13:48:43 UTC  reps 7  warmup 1
+md5 a257f2262d5fa19b6528a272e272e4b5  e4_data.npz
+md5 978125ca4a70b2632bdbfef90252bdfe  mlp_float32.npz
+md5 cd89ea7bbfd15210e0b847b72e1b0919  mlp_int8.npz
+md5 43a7ee11972c5456696ba0f7a92c247e  e3d_mlp.py
+md5 ee008a1bd6bc5278fa46d8e6253c6802  e5_timing.py
+md5 ae83b6b350056989c2d709f7fdc30aac  e7_cpu.py
+md5 9b824e84e5148e2bd74aaade7d6c7caf  golden_model.py
+md5 32216f98e15b349e1c395a4220357cd0  quantize.py
+md5 e1755fe8e05a31b73e53f0d5081c7105  data.py
+md5 c5ccd3dc137a4cbc63a2c12ab6cf3067  e7_cpu/build.sh
+md5 54c07569d63737e1dfd11860ae868fee  e7_cpu/e7_main.c
+md5 46bcb664a9d9381ede376f4f7042e926  e7_cpu/mlp.h
+md5 d148bfd1492e9f906175a04cf864ce93  e7_cpu/mlp_plain.c
+md5 3130bd5e376641cb27ea51e5b677466f  e7_cpu/mlp_neon.c
+md5 4cbd9e9fdd66614abd5ca8504c9917e0  e7_cpu/e7_mlp
+ENV date_utc 2026-12-22 13:48:43
+ENV pynq 3.1.1  numpy 1.21.5  python 3.10.4
+ENV kernel 6.6.10-xilinx-v2024.1-g3c0eca68c652  machine armv7l
+ENV cpu_mhz (pynq Clocks.cpu_mhz) 650.0
+ENV fclk0_mhz 100.0
+ENV nproc 2  affinity [0]
+ENV loadavg 0.74 0.95 0.94 1/96 8813
+ENV cpufreq dir cpu0 exists False
+ENV cpu0 online 1 (boot cpu)  governor <No such file or directory>  cur_freq_khz <No such file or directory>
+ENV cpu1 online 1  governor <No such file or directory>  cur_freq_khz <No such file or directory>
+ENV cpuinfo processor	: 0
+ENV cpuinfo model name	: ARMv7 Processor rev 0 (v7l)
+ENV cpuinfo BogoMIPS	: 325.00
+ENV cpuinfo CPU part	: 0xc09
+ENV cpuinfo processor	: 1
+ENV cpuinfo model name	: ARMv7 Processor rev 0 (v7l)
+ENV cpuinfo BogoMIPS	: 325.00
+ENV cpuinfo CPU part	: 0xc09
+ENV timer perf_counter_ns: implementation clock_gettime(CLOCK_MONOTONIC), monotonic True, resolution 1e-09 s
+ENV PL bitfile loaded (pynq PL.bitfile_name) /home/xilinx/jupyter_notebooks/x5/x1b_r1_c0/accel.bit
+ENV numpy blas: /usr/lib/arm-linux-gnueabihf/atlas/libblas.so.3.10.3
+ENV gcc: gcc (Ubuntu 11.2.0-19ubuntu1) 11.2.0
+ENV cpu affinity: not pinned (as X1a/X1b); neon2t = 2 pthreads, one per batch half
+golden on the board, all 10,000 images: 70.5 s
+CHECK golden(board) vs golden(PC): 0 mismatched images {}
+run /home/xilinx/jupyter_notebooks/x5/e7_r1_c0/e7_cpu/e7_mlp /home/xilinx/jupyter_notebooks/x5/e7_r1_c0/e7_data /home/xilinx/jupyter_notebooks/x5/e7_r1_c0/e7_out
+C program exit 0, 34.5 s
+C MODEL s_x 7.874015748e-03 (float 7.874015719e-03)  m1_shift 11..  m2_shift[0] 0
+C TIMER clock_gettime(CLOCK_MONOTONIC) back-to-back median 1292 ns p5 1273 p95 1305
+C CHECK10K scalar 100 0 9801  (3446.1 ms total)
+C CHECK10K scalar 1000 0 9801  (3414.4 ms total)
+C CHECK10K autovec 100 0 9801  (3600.8 ms total)
+C CHECK10K autovec 1000 0 9801  (3628.8 ms total)
+C CHECK10K neon 100 0 9801  (834.3 ms total)
+C CHECK10K neon 1000 0 9801  (835.6 ms total)
+C CHECK10K neon2t 100 0 9801  (890.0 ms total)
+C CHECK10K neon2t 1000 0 9801  (824.6 ms total)
+C DONE
+CHECK10K scalar   M=100   mismatched images 0  correct 9801/10000 = 98.01 %  
+CHECK10K scalar   M=1000  mismatched images 0  correct 9801/10000 = 98.01 %  
+CHECK10K autovec  M=100   mismatched images 0  correct 9801/10000 = 98.01 %  
+CHECK10K autovec  M=1000  mismatched images 0  correct 9801/10000 = 98.01 %  
+CHECK10K neon     M=100   mismatched images 0  correct 9801/10000 = 98.01 %  
+CHECK10K neon     M=1000  mismatched images 0  correct 9801/10000 = 98.01 %  
+CHECK10K neon2t   M=100   mismatched images 0  correct 9801/10000 = 98.01 %  
+CHECK10K neon2t   M=1000  mismatched images 0  correct 9801/10000 = 98.01 %  
+CHECK timed repeats with mismatched images: 0 of 160
+NUMPY float32: accuracy 98.01 % (PC float32 98.01 %), class agreement with int8 golden 99.90 %
+SUMMARY M=1     scalar         median 0.3424 ms/image  IQR 9.23 %  range 0.3419-0.4072
+SUMMARY M=1     autovec        median 0.3678 ms/image  IQR 1.29 %  range 0.3637-0.3770
+SUMMARY M=1     neon           median 0.1012 ms/image  IQR 12.51 %  range 0.1003-0.1388
+SUMMARY M=1     scalar_timed   median 0.3562 ms/image  IQR 3.88 %  range 0.3497-0.3771  stages q/l1/l1p/l2/l2p % 13.3 82.4 1.7 1.1 0.5
+SUMMARY M=1     autovec_timed  median 0.3760 ms/image  IQR 7.99 %  range 0.3721-0.4285  stages q/l1/l1p/l2/l2p % 12.5 83.3 1.8 1.1 0.5
+SUMMARY M=1     neon_timed     median 0.1076 ms/image  IQR 2.25 %  range 0.1070-0.1130  stages q/l1/l1p/l2/l2p % 21.5 65.3 5.7 2.8 1.7
+SUMMARY M=1     numpy_f32      median 0.6192 ms/image  IQR 1.93 %  range 0.6068-0.6221
+SUMMARY M=100   scalar         median 0.3456 ms/image  IQR 2.79 %  range 0.3418-0.3649
+SUMMARY M=100   autovec        median 0.3676 ms/image  IQR 1.60 %  range 0.3606-0.3723
+SUMMARY M=100   neon           median 0.0820 ms/image  IQR 3.56 %  range 0.0814-0.0943
+SUMMARY M=100   scalar_timed   median 0.3498 ms/image  IQR 2.43 %  range 0.3388-0.3527  stages q/l1/l1p/l2/l2p % 13.6 84.2 1.4 0.7 0.1
+SUMMARY M=100   autovec_timed  median 0.3686 ms/image  IQR 1.77 %  range 0.3577-0.3796  stages q/l1/l1p/l2/l2p % 12.8 84.8 1.4 0.8 0.1
+SUMMARY M=100   neon_timed     median 0.0822 ms/image  IQR 8.35 %  range 0.0819-0.1783  stages q/l1/l1p/l2/l2p % 23.5 69.7 5.1 1.3 0.3
+SUMMARY M=100   neon2t         median 0.0888 ms/image  IQR 5.67 %  range 0.0858-0.0914
+SUMMARY M=100   numpy_f32      median 0.1556 ms/image  IQR 0.27 %  range 0.1551-0.1559
+SUMMARY M=1000  scalar         median 0.3403 ms/image  IQR 2.54 %  range 0.3374-0.3559
+SUMMARY M=1000  autovec        median 0.3573 ms/image  IQR 0.07 %  range 0.3571-0.3706
+SUMMARY M=1000  neon           median 0.0814 ms/image  IQR 0.09 %  range 0.0814-0.0815
+SUMMARY M=1000  scalar_timed   median 0.3375 ms/image  IQR 0.39 %  range 0.3374-0.3434  stages q/l1/l1p/l2/l2p % 13.8 84.0 1.4 0.7 0.1
+SUMMARY M=1000  autovec_timed  median 0.3572 ms/image  IQR 0.35 %  range 0.3571-0.3713  stages q/l1/l1p/l2/l2p % 13.0 84.9 1.3 0.7 0.1
+SUMMARY M=1000  neon_timed     median 0.0815 ms/image  IQR 1.00 %  range 0.0814-0.0835  stages q/l1/l1p/l2/l2p % 27.6 65.0 5.9 1.1 0.3
+SUMMARY M=1000  neon2t         median 0.0823 ms/image  IQR 0.15 %  range 0.0822-0.0875
+SUMMARY M=1000  numpy_f32      median 0.1603 ms/image  IQR 0.18 %  range 0.1602-0.1608
+EXPECT PASS  X1 vectorization proof: {'forward_scalar': 0, 'forward_autovec': 72, 'forward_neon': 128}
+EXPECT FAIL  X2 neon < autovec < scalar at M=1000: 0.0814 0.3573 0.3403
+EXPECT PASS  X3 M=1 within +30 % of M=1000: scalar 1.006 autovec 1.029 neon 1.244
+EXPECT FAIL  X4 neon2t speed-up 1.5-2.0x at M=1000: 0.99x
+EXPECT FAIL  X5 IQR <= 5 %: max 12.51 %
+EXPECT FAIL  X6 every C variant faster than X1b: M1:scalar:11.61x M1:autovec:10.81x M1:neon:39.27x M100:scalar:0.92x M100:autovec:0.86x M100:neon:3.87x M100:neon2t:3.57x M1000:scalar:0.91x M1000:autovec:0.87x M1000:neon:3.80x M1000:neon2t:3.76x
+COMPARE ms/image (median): M, C scalar, C autovec, C neon, C neon2t, NumPy f32, X1a, X1b
+COMPARE 1, 0.3424, 0.3678, 0.1012, n/a, 0.6192, 11.449, 3.976
+COMPARE 100, 0.3456, 0.3676, 0.0820, 0.0888, 0.1556, 0.5626, 0.3171
+COMPARE 1000, 0.3403, 0.3573, 0.0814, 0.0823, 0.1603, 0.4896, 0.3097
+checks failed: 0 []   end 2026-12-22 13:50:57 UTC
+RESULT: PASS
+EXIT 0

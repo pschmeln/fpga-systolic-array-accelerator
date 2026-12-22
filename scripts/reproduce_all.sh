@@ -10,7 +10,7 @@
 #
 # What it re-runs (PC only; nothing here talks to the board or starts Vivado):
 #   A  analysis scripts, from the committed board CSVs in results/:
-#      e5, x1a, x1b, e7, e8 (+ figures), x4, x4v. Each overwrites its own
+#      e5, x1a, x1b, e7, e8 (+ figures), x4, x4v, x5. Each overwrites its own
 #      committed outputs in place; `git status` afterwards is the verdict.
 #      Their console output goes to results/r1/raw/ and is diffed against the
 #      committed console logs where one exists (informational: those logs
@@ -111,6 +111,7 @@ run_an e8_analyze   wsl python/e8_analyze.py   results/e8/raw/e8_analyze_2026-12
 run_an e8_plot      win python/e8_plot.py
 run_an x4_analyze   wsl python/x4_analyze.py
 run_an x4v_analyze  wsl python/x4v_analyze.py  results/x4v/raw/x4v_analyze.txt
+run_an x5_analyze   wsl python/x5_analyze.py   results/x5/raw/x5_analyze.txt
 # x4_analyze prints the record and the R1 run in one log; the committed logs are split
 for t in record r1; do
     ref=results/x4/raw/x4_analyze_record.txt; [ $t = r1 ] && ref=results/x4/raw/r1/x4_analyze_r1.txt
@@ -235,6 +236,7 @@ cat <<'EOF'
   results/x1b  k-accumulation (CSV in)      board: python3 x1b_kacc.py
   results/x4   C host driver (CSV in)       board: bash x4_chost/run_x4.sh <log> [reverse]
   results/x4v  variance study (CSV in)      board: sw/x4_chost/run_x4v.sh (as root, nohup)
+  results/x5   per-core re-runs (CSV in)    board: sw/x5_run.sh (as root, nohup; analysis re-run in A)
   Board timing numbers vary run to run by design; "reproduce" for them means
   "the analysis of the committed raw CSVs is byte-identical", tested in A.
 EOF

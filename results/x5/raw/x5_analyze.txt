@@ -1,0 +1,116 @@
+X5 checks (python/x5_analyze.py)
+self-test, records recomputed from committed reps: PASS
+e5_r1_c0: PASS
+   psr samples 181, off the pinned core 0: 0
+   repeats bit-exact 48/48
+   counted repeats with waits 0/48, IN_WAIT sum 0, OUT_WAIT sum 0
+   script RESULT PASS, exit 0, checks failed: 0
+e5_r1_c1: PASS
+   psr samples 194, off the pinned core 1: 0
+   repeats bit-exact 48/48
+   counted repeats with waits 0/48, IN_WAIT sum 0, OUT_WAIT sum 0
+   script RESULT PASS, exit 0, checks failed: 0
+e5_r2_c0: PASS
+   psr samples 181, off the pinned core 0: 0
+   repeats bit-exact 48/48
+   counted repeats with waits 0/48, IN_WAIT sum 0, OUT_WAIT sum 0
+   script RESULT PASS, exit 0, checks failed: 0
+e5_r2_c1: PASS
+   psr samples 193, off the pinned core 1: 0
+   repeats bit-exact 48/48
+   counted repeats with waits 0/48, IN_WAIT sum 0, OUT_WAIT sum 0
+   script RESULT PASS, exit 0, checks failed: 0
+e7_r1_c0: PASS
+   psr samples 86, off the pinned core 0: 0
+   repeats bit-exact 160/160
+   e7_10k: all variants 0 mismatched, 9801 correct
+   script RESULT PASS, exit 0, checks failed: 0 []
+e7_r1_c1: PASS
+   psr samples 92, off the pinned core 1: 0
+   repeats bit-exact 160/160
+   e7_10k: all variants 0 mismatched, 9801 correct
+   script RESULT PASS, exit 0, checks failed: 0 []
+e7_r2_c0: PASS
+   psr samples 86, off the pinned core 0: 0
+   repeats bit-exact 160/160
+   e7_10k: all variants 0 mismatched, 9801 correct
+   script RESULT PASS, exit 0, checks failed: 0 []
+e7_r2_c1: PASS
+   psr samples 98, off the pinned core 1: 0
+   repeats bit-exact 160/160
+   e7_10k: all variants 0 mismatched, 9801 correct
+   script RESULT PASS, exit 0, checks failed: 0 []
+x1a_r1_c0: PASS
+   psr samples 178, off the pinned core 0: 0
+   repeats bit-exact 96/96
+   counted repeats with waits 7/24, IN_WAIT sum 61, OUT_WAIT sum 0
+   all10k_M100: 10000/10000 bit-exact, 9801 correct, sha 14c48cfdac2a5d3f, waits in/out 47/0, script verdict FAIL {}
+   all10k_M1000: 10000/10000 bit-exact, 9801 correct, sha 14c48cfdac2a5d3f, waits in/out 0/0, script verdict PASS
+   script RESULT FAIL, exit 0, checks failed: 8
+   script FAIL is wait/cycle-counter only, every image bit-exact: expectation finding
+x1a_r1_c1: PASS
+   psr samples 192, off the pinned core 1: 0
+   repeats bit-exact 96/96
+   counted repeats with waits 7/24, IN_WAIT sum 102, OUT_WAIT sum 0
+   all10k_M100: 10000/10000 bit-exact, 9801 correct, sha 14c48cfdac2a5d3f, waits in/out 149/0, script verdict FAIL {}
+   all10k_M1000: 10000/10000 bit-exact, 9801 correct, sha 14c48cfdac2a5d3f, waits in/out 0/0, script verdict PASS
+   script RESULT FAIL, exit 0, checks failed: 8
+   script FAIL is wait/cycle-counter only, every image bit-exact: expectation finding
+x1a_r2_c0: PASS
+   psr samples 178, off the pinned core 0: 0
+   repeats bit-exact 96/96
+   counted repeats with waits 3/24, IN_WAIT sum 4, OUT_WAIT sum 0
+   all10k_M100: 10000/10000 bit-exact, 9801 correct, sha 14c48cfdac2a5d3f, waits in/out 16/0, script verdict FAIL {}
+   all10k_M1000: 10000/10000 bit-exact, 9801 correct, sha 14c48cfdac2a5d3f, waits in/out 0/0, script verdict PASS
+   script RESULT FAIL, exit 0, checks failed: 4
+   script FAIL is wait/cycle-counter only, every image bit-exact: expectation finding
+x1a_r2_c1: PASS
+   psr samples 191, off the pinned core 1: 0
+   repeats bit-exact 96/96
+   counted repeats with waits 1/24, IN_WAIT sum 10, OUT_WAIT sum 0
+   all10k_M100: 10000/10000 bit-exact, 9801 correct, sha 14c48cfdac2a5d3f, waits in/out 45/0, script verdict FAIL {}
+   all10k_M1000: 10000/10000 bit-exact, 9801 correct, sha 14c48cfdac2a5d3f, waits in/out 0/0, script verdict PASS
+   script RESULT FAIL, exit 0, checks failed: 2
+   script FAIL is wait/cycle-counter only, every image bit-exact: expectation finding
+x1b_r1_c0: PASS
+   psr samples 79, off the pinned core 0: 0
+   repeats bit-exact 120/120
+   counted repeats with waits 0/24, IN_WAIT sum 0, OUT_WAIT sum 0
+   all10k_M100: 10000/10000 bit-exact, 9801 correct, sha 14c48cfdac2a5d3f, waits in/out 0/0, script verdict PASS
+   all10k_M1000: 10000/10000 bit-exact, 9801 correct, sha 14c48cfdac2a5d3f, waits in/out 0/0, script verdict PASS
+   script RESULT PASS, exit 0, 
+x1b_r1_c1: PASS
+   psr samples 86, off the pinned core 1: 0
+   repeats bit-exact 120/120
+   counted repeats with waits 0/24, IN_WAIT sum 0, OUT_WAIT sum 0
+   all10k_M100: 10000/10000 bit-exact, 9801 correct, sha 14c48cfdac2a5d3f, waits in/out 0/0, script verdict PASS
+   all10k_M1000: 10000/10000 bit-exact, 9801 correct, sha 14c48cfdac2a5d3f, waits in/out 0/0, script verdict PASS
+   script RESULT PASS, exit 0, 
+x1b_r2_c0: PASS
+   psr samples 77, off the pinned core 0: 0
+   repeats bit-exact 120/120
+   counted repeats with waits 0/24, IN_WAIT sum 0, OUT_WAIT sum 0
+   all10k_M100: 10000/10000 bit-exact, 9801 correct, sha 14c48cfdac2a5d3f, waits in/out 0/0, script verdict PASS
+   all10k_M1000: 10000/10000 bit-exact, 9801 correct, sha 14c48cfdac2a5d3f, waits in/out 0/0, script verdict PASS
+   script RESULT PASS, exit 0, 
+x1b_r2_c1: PASS
+   psr samples 86, off the pinned core 1: 0
+   repeats bit-exact 120/120
+   counted repeats with waits 0/24, IN_WAIT sum 0, OUT_WAIT sum 0
+   all10k_M100: 10000/10000 bit-exact, 9801 correct, sha 14c48cfdac2a5d3f, waits in/out 0/0, script verdict PASS
+   all10k_M1000: 10000/10000 bit-exact, 9801 correct, sha 14c48cfdac2a5d3f, waits in/out 0/0, script verdict PASS
+   script RESULT PASS, exit 0, 
+runs found: 16 (design: 16)
+
+EXPECTATIONS (prediction section 3)
+X1 core-1/core-0 ratio in [1.00, 1.12] on every CPU-timed metric: FAIL (30/31) outside: e7 neon M=1 1.1436
+   ratios: min 1.0052, median 1.0415, max 1.1436
+X2 array time without counted waits identical on both cores: PASS (9/9)
+X3 within-core run-to-run <= 3 %: FAIL (48/49) over: e7 autovec M=100 c0 3.04 c1 0.71
+X4 old values inside their range: 37/49; outside: x1a e5plain M=1 -1.12 %; x1a e5plain M=100 -1.84 %; x1a e5plain M=1000 -1.73 %; x1a lean M=1 -0.20 %; x1a lean M=1000 -0.32 %; e7 autovec M=1 +0.20 %; e7 autovec M=100 +0.93 %; e7 autovec M=1000 +3.15 %; e7 numpy_f32 M=1 -10.73 %; e7 numpy_f32 M=1000 -0.29 %; e7 scalar M=1 +0.49 %; e7 scalar M=1000 +1.34 %
+   X4 rule (X1a, X1b, E7 scalar/autovec/NEON M=1 inside or within 2 %): FAIL -> e7 autovec M=1000 +3.15 %
+   X4 rule (E5: at least one of 6 outside by > 2 %): FAIL (0 of 6)
+X5 E7 NEON (e7_cpu.py pinned) vs X4v per core within 3 %: FAIL | M=100 core 0: 0.08179 vs X4v 0.08031 (+1.85 %); M=100 core 1: 0.09065 vs X4v 0.08706 (+4.13 %); M=1000 core 0: 0.08146 vs X4v 0.07948 (+2.48 %); M=1000 core 1: 0.08898 vs X4v 0.08612 (+3.32 %)
+
+CORRECTNESS: PASS (all runs)
+

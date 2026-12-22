@@ -1,0 +1,290 @@
+X1b start 2026-12-22 14:23:21 UTC  reps 7  warmup 1
+md5 20d93ac98d352da65bd3ee6f1414b4ca  accel.bit
+md5 ff77ea8c1c62defb075803fea6b5e993  accel.hwh
+md5 a257f2262d5fa19b6528a272e272e4b5  e4_data.npz
+md5 43a7ee11972c5456696ba0f7a92c247e  e3d_mlp.py
+md5 ee008a1bd6bc5278fa46d8e6253c6802  e5_timing.py
+md5 df64357faf0ae0f87e3d00a36cb4175e  x1a_lean.py
+md5 c236f5f874c5b2b08a609fd78ae74a8a  x1b_kacc.py
+md5 9b824e84e5148e2bd74aaade7d6c7caf  golden_model.py
+md5 32216f98e15b349e1c395a4220357cd0  quantize.py
+md5 e1755fe8e05a31b73e53f0d5081c7105  data.py
+ENV date_utc 2026-12-22 14:23:27
+ENV pynq 3.1.1  numpy 1.21.5  python 3.10.4
+ENV kernel 6.6.10-xilinx-v2024.1-g3c0eca68c652  machine armv7l
+ENV cpu_mhz (pynq Clocks.cpu_mhz) 650.0
+ENV fclk0_mhz 100.0
+ENV nproc 2  affinity [1]
+ENV loadavg 0.90 1.00 1.00 1/98 13109
+ENV cpufreq dir cpu0 exists False
+ENV cpu0 online 1 (boot cpu)  governor <No such file or directory>  cur_freq_khz <No such file or directory>
+ENV cpu1 online 1  governor <No such file or directory>  cur_freq_khz <No such file or directory>
+ENV cpuinfo processor	: 0
+ENV cpuinfo model name	: ARMv7 Processor rev 0 (v7l)
+ENV cpuinfo BogoMIPS	: 325.00
+ENV cpuinfo CPU part	: 0xc09
+ENV cpuinfo processor	: 1
+ENV cpuinfo model name	: ARMv7 Processor rev 0 (v7l)
+ENV cpuinfo BogoMIPS	: 325.00
+ENV cpuinfo CPU part	: 0xc09
+ENV timer perf_counter_ns: implementation clock_gettime(CLOCK_MONOTONIC), monotonic True, resolution 1e-09 s
+ENV wrapper INFO 0x08200808  MMAX 1024  KT after load 1
+CAL timer_back_to_back                 n=99999  median      5.206 us  p5      5.065  p95      5.342
+CAL flush_l1_in_M1_55KB                n=200    median    251.075 us  p5    249.384  p95    260.349
+CAL invalidate_l1_out_M1_0KB           n=200    median    161.302 us  p5    159.957  p95    164.674
+CAL flush_l2_in_M1_1KB                 n=200    median    161.663 us  p5    160.389  p95    164.691
+CAL invalidate_l2_out_M1_0KB           n=200    median    161.702 us  p5    160.566  p95    165.536
+CAL flush_l1_in_M100_661KB             n=200    median   1411.239 us  p5   1400.423  p95   2168.379
+CAL invalidate_l1_out_M100_25KB        n=200    median    217.768 us  p5    194.639  p95    299.949
+CAL flush_l2_in_M100_13KB              n=200    median    173.121 us  p5    171.832  p95    177.495
+CAL invalidate_l2_out_M100_6KB         n=200    median    162.518 us  p5    161.095  p95    166.915
+CAL flush_l1_in_M1000_6174KB           n=50     median  11890.266 us  p5  11818.224  p95  12027.924
+CAL invalidate_l1_out_M1000_250KB      n=50     median    628.192 us  p5    626.614  p95    662.207
+CAL flush_l2_in_M1000_126KB            n=50     median    387.923 us  p5    384.399  p95    412.296
+CAL invalidate_l2_out_M1000_62KB       n=50     median    267.257 us  p5    265.848  p95    284.553
+golden on the board, images 0-9999: 82.2 s (not timed)
+  M=1     x1a          rep 0 (warm-up):    12.9842 ms/image  bit-exact 10/10  ok
+  M=1     x1a_timed    rep 0 (warm-up):    11.8325 ms/image  bit-exact 10/10  ok
+  M=1     x1b          rep 0 (warm-up):     4.1768 ms/image  bit-exact 10/10  ok
+  M=1     x1b_timed    rep 0 (warm-up):     4.3003 ms/image  bit-exact 10/10  ok
+  M=1     x1b_counted  rep 0 (warm-up):     4.4796 ms/image  bit-exact 10/10  ok
+  M=1     x1a          rep 1:    11.5896 ms/image  bit-exact 10/10  ok
+  M=1     x1a_timed    rep 1:    11.7384 ms/image  bit-exact 10/10  ok
+  M=1     x1b          rep 1:     4.1418 ms/image  bit-exact 10/10  ok
+  M=1     x1b_timed    rep 1:     4.3057 ms/image  bit-exact 10/10  ok
+  M=1     x1b_counted  rep 1:     4.5480 ms/image  bit-exact 10/10  ok
+  M=1     x1a          rep 2:    11.5554 ms/image  bit-exact 10/10  ok
+  M=1     x1a_timed    rep 2:    11.7460 ms/image  bit-exact 10/10  ok
+  M=1     x1b          rep 2:     4.1356 ms/image  bit-exact 10/10  ok
+  M=1     x1b_timed    rep 2:     4.3107 ms/image  bit-exact 10/10  ok
+  M=1     x1b_counted  rep 2:     4.4720 ms/image  bit-exact 10/10  ok
+  M=1     x1a          rep 3:    11.5740 ms/image  bit-exact 10/10  ok
+  M=1     x1a_timed    rep 3:    13.7127 ms/image  bit-exact 10/10  ok
+  M=1     x1b          rep 3:     4.8143 ms/image  bit-exact 10/10  ok
+  M=1     x1b_timed    rep 3:     4.4247 ms/image  bit-exact 10/10  ok
+  M=1     x1b_counted  rep 3:     4.4894 ms/image  bit-exact 10/10  ok
+  M=1     x1a          rep 4:    11.5945 ms/image  bit-exact 10/10  ok
+  M=1     x1a_timed    rep 4:    11.7289 ms/image  bit-exact 10/10  ok
+  M=1     x1b          rep 4:     4.1339 ms/image  bit-exact 10/10  ok
+  M=1     x1b_timed    rep 4:     4.3217 ms/image  bit-exact 10/10  ok
+  M=1     x1b_counted  rep 4:     4.4999 ms/image  bit-exact 10/10  ok
+  M=1     x1a          rep 5:    11.5747 ms/image  bit-exact 10/10  ok
+  M=1     x1a_timed    rep 5:    11.7326 ms/image  bit-exact 10/10  ok
+  M=1     x1b          rep 5:     4.1574 ms/image  bit-exact 10/10  ok
+  M=1     x1b_timed    rep 5:     4.3066 ms/image  bit-exact 10/10  ok
+  M=1     x1b_counted  rep 5:     4.4822 ms/image  bit-exact 10/10  ok
+  M=1     x1a          rep 6:    11.5661 ms/image  bit-exact 10/10  ok
+  M=1     x1a_timed    rep 6:    11.7248 ms/image  bit-exact 10/10  ok
+  M=1     x1b          rep 6:     4.1462 ms/image  bit-exact 10/10  ok
+  M=1     x1b_timed    rep 6:     4.3037 ms/image  bit-exact 10/10  ok
+  M=1     x1b_counted  rep 6:     4.4691 ms/image  bit-exact 10/10  ok
+  M=1     x1a          rep 7:    11.5756 ms/image  bit-exact 10/10  ok
+  M=1     x1a_timed    rep 7:    11.7906 ms/image  bit-exact 10/10  ok
+  M=1     x1b          rep 7:     4.1273 ms/image  bit-exact 10/10  ok
+  M=1     x1b_timed    rep 7:     4.3052 ms/image  bit-exact 10/10  ok
+  M=1     x1b_counted  rep 7:     4.4781 ms/image  bit-exact 10/10  ok
+M=1: x1a 11.5747  x1b 4.1418 ms/image  speed-up 2.79x  gain 64.2 %  (x1b_timed 4.3066, x1b_counted 4.4822)
+  M=100   x1a          rep 0 (warm-up):     0.9194 ms/image  bit-exact 100/100  ok
+  M=100   x1a_timed    rep 0 (warm-up):     0.5813 ms/image  bit-exact 100/100  ok
+  M=100   x1b          rep 0 (warm-up):     0.3598 ms/image  bit-exact 100/100  ok
+  M=100   x1b_timed    rep 0 (warm-up):     0.3719 ms/image  bit-exact 100/100  ok
+  M=100   x1b_counted  rep 0 (warm-up):     0.3470 ms/image  bit-exact 100/100  ok
+  M=100   x1a          rep 1:     0.5799 ms/image  bit-exact 100/100  ok
+  M=100   x1a_timed    rep 1:     0.5773 ms/image  bit-exact 100/100  ok
+  M=100   x1b          rep 1:     0.3293 ms/image  bit-exact 100/100  ok
+  M=100   x1b_timed    rep 1:     0.3316 ms/image  bit-exact 100/100  ok
+  M=100   x1b_counted  rep 1:     0.3335 ms/image  bit-exact 100/100  ok
+  M=100   x1a          rep 2:     0.5777 ms/image  bit-exact 100/100  ok
+  M=100   x1a_timed    rep 2:     0.5787 ms/image  bit-exact 100/100  ok
+  M=100   x1b          rep 2:     0.3289 ms/image  bit-exact 100/100  ok
+  M=100   x1b_timed    rep 2:     0.3310 ms/image  bit-exact 100/100  ok
+  M=100   x1b_counted  rep 2:     0.3323 ms/image  bit-exact 100/100  ok
+  M=100   x1a          rep 3:     0.5785 ms/image  bit-exact 100/100  ok
+  M=100   x1a_timed    rep 3:     0.5809 ms/image  bit-exact 100/100  ok
+  M=100   x1b          rep 3:     0.3292 ms/image  bit-exact 100/100  ok
+  M=100   x1b_timed    rep 3:     0.3317 ms/image  bit-exact 100/100  ok
+  M=100   x1b_counted  rep 3:     0.3323 ms/image  bit-exact 100/100  ok
+  M=100   x1a          rep 4:     0.5782 ms/image  bit-exact 100/100  ok
+  M=100   x1a_timed    rep 4:     0.5777 ms/image  bit-exact 100/100  ok
+  M=100   x1b          rep 4:     0.3280 ms/image  bit-exact 100/100  ok
+  M=100   x1b_timed    rep 4:     0.3308 ms/image  bit-exact 100/100  ok
+  M=100   x1b_counted  rep 4:     0.3321 ms/image  bit-exact 100/100  ok
+  M=100   x1a          rep 5:     0.5768 ms/image  bit-exact 100/100  ok
+  M=100   x1a_timed    rep 5:     0.5776 ms/image  bit-exact 100/100  ok
+  M=100   x1b          rep 5:     0.3291 ms/image  bit-exact 100/100  ok
+  M=100   x1b_timed    rep 5:     0.3313 ms/image  bit-exact 100/100  ok
+  M=100   x1b_counted  rep 5:     0.3319 ms/image  bit-exact 100/100  ok
+  M=100   x1a          rep 6:     0.5754 ms/image  bit-exact 100/100  ok
+  M=100   x1a_timed    rep 6:     0.5768 ms/image  bit-exact 100/100  ok
+  M=100   x1b          rep 6:     0.3294 ms/image  bit-exact 100/100  ok
+  M=100   x1b_timed    rep 6:     0.3327 ms/image  bit-exact 100/100  ok
+  M=100   x1b_counted  rep 6:     0.3315 ms/image  bit-exact 100/100  ok
+  M=100   x1a          rep 7:     0.5782 ms/image  bit-exact 100/100  ok
+  M=100   x1a_timed    rep 7:     0.5804 ms/image  bit-exact 100/100  ok
+  M=100   x1b          rep 7:     0.3297 ms/image  bit-exact 100/100  ok
+  M=100   x1b_timed    rep 7:     0.3731 ms/image  bit-exact 100/100  ok
+  M=100   x1b_counted  rep 7:     0.3489 ms/image  bit-exact 100/100  ok
+M=100: x1a 0.5782  x1b 0.3292 ms/image  speed-up 1.76x  gain 43.1 %  (x1b_timed 0.3316, x1b_counted 0.3323)
+  M=1000  x1a          rep 0 (warm-up):     0.7154 ms/image  bit-exact 1000/1000  ok
+  M=1000  x1a_timed    rep 0 (warm-up):     0.5192 ms/image  bit-exact 1000/1000  ok
+  M=1000  x1b          rep 0 (warm-up):     0.3422 ms/image  bit-exact 1000/1000  ok
+  M=1000  x1b_timed    rep 0 (warm-up):     0.3233 ms/image  bit-exact 1000/1000  ok
+  M=1000  x1b_counted  rep 0 (warm-up):     0.3222 ms/image  bit-exact 1000/1000  ok
+  M=1000  x1a          rep 1:     0.4766 ms/image  bit-exact 1000/1000  ok
+  M=1000  x1a_timed    rep 1:     0.5245 ms/image  bit-exact 1000/1000  ok
+  M=1000  x1b          rep 1:     0.3237 ms/image  bit-exact 1000/1000  ok
+  M=1000  x1b_timed    rep 1:     0.3231 ms/image  bit-exact 1000/1000  ok
+  M=1000  x1b_counted  rep 1:     0.3224 ms/image  bit-exact 1000/1000  ok
+  M=1000  x1a          rep 2:     0.5066 ms/image  bit-exact 1000/1000  ok
+  M=1000  x1a_timed    rep 2:     0.5174 ms/image  bit-exact 1000/1000  ok
+  M=1000  x1b          rep 2:     0.3241 ms/image  bit-exact 1000/1000  ok
+  M=1000  x1b_timed    rep 2:     0.3441 ms/image  bit-exact 1000/1000  ok
+  M=1000  x1b_counted  rep 2:     0.3225 ms/image  bit-exact 1000/1000  ok
+  M=1000  x1a          rep 3:     0.5180 ms/image  bit-exact 1000/1000  ok
+  M=1000  x1a_timed    rep 3:     0.5178 ms/image  bit-exact 1000/1000  ok
+  M=1000  x1b          rep 3:     0.3251 ms/image  bit-exact 1000/1000  ok
+  M=1000  x1b_timed    rep 3:     0.3242 ms/image  bit-exact 1000/1000  ok
+  M=1000  x1b_counted  rep 3:     0.3225 ms/image  bit-exact 1000/1000  ok
+  M=1000  x1a          rep 4:     0.5166 ms/image  bit-exact 1000/1000  ok
+  M=1000  x1a_timed    rep 4:     0.5157 ms/image  bit-exact 1000/1000  ok
+  M=1000  x1b          rep 4:     0.3225 ms/image  bit-exact 1000/1000  ok
+  M=1000  x1b_timed    rep 4:     0.3244 ms/image  bit-exact 1000/1000  ok
+  M=1000  x1b_counted  rep 4:     0.3371 ms/image  bit-exact 1000/1000  ok
+  M=1000  x1a          rep 5:     0.5187 ms/image  bit-exact 1000/1000  ok
+  M=1000  x1a_timed    rep 5:     0.5136 ms/image  bit-exact 1000/1000  ok
+  M=1000  x1b          rep 5:     0.3228 ms/image  bit-exact 1000/1000  ok
+  M=1000  x1b_timed    rep 5:     0.3223 ms/image  bit-exact 1000/1000  ok
+  M=1000  x1b_counted  rep 5:     0.3221 ms/image  bit-exact 1000/1000  ok
+  M=1000  x1a          rep 6:     0.5133 ms/image  bit-exact 1000/1000  ok
+  M=1000  x1a_timed    rep 6:     0.5472 ms/image  bit-exact 1000/1000  ok
+  M=1000  x1b          rep 6:     0.3220 ms/image  bit-exact 1000/1000  ok
+  M=1000  x1b_timed    rep 6:     0.3223 ms/image  bit-exact 1000/1000  ok
+  M=1000  x1b_counted  rep 6:     0.3219 ms/image  bit-exact 1000/1000  ok
+  M=1000  x1a          rep 7:     0.5341 ms/image  bit-exact 1000/1000  ok
+  M=1000  x1a_timed    rep 7:     0.5139 ms/image  bit-exact 1000/1000  ok
+  M=1000  x1b          rep 7:     0.3209 ms/image  bit-exact 1000/1000  ok
+  M=1000  x1b_timed    rep 7:     0.3227 ms/image  bit-exact 1000/1000  ok
+  M=1000  x1b_counted  rep 7:     0.3234 ms/image  bit-exact 1000/1000  ok
+M=1000: x1a 0.5166  x1b 0.3228 ms/image  speed-up 1.60x  gain 37.5 %  (x1b_timed 0.3231, x1b_counted 0.3225)
+SUMMARY 1,end_to_end_x1a,total,11.57468,98.61
+SUMMARY 1,end_to_end_x1a_timed,total,11.73842,100.00
+SUMMARY 1,end_to_end_x1b,total,4.14184,96.17
+SUMMARY 1,end_to_end_x1b_timed,total,4.30657,100.00
+SUMMARY 1,end_to_end_x1b_counted,total,4.48221,104.08
+SUMMARY 1,x1a:quantize,a9_network,0.57961,4.94
+SUMMARY 1,x1a:l1_fill,dma_in_sw,0.16944,1.44
+SUMMARY 1,x1a:l1_flush,dma_in_sw,0.37677,3.21
+SUMMARY 1,x1a:l1_jobs,job_loop,7.05316,60.09
+SUMMARY 1,x1a:l1_invalidate,dma_out_sw,0.26586,2.26
+SUMMARY 1,x1a:l1_ksum,a9_network,0.41641,3.55
+SUMMARY 1,x1a:l1_post,a9_network,0.84961,7.24
+SUMMARY 1,x1a:l2_fill,dma_in_sw,0.05153,0.44
+SUMMARY 1,x1a:l2_flush,dma_in_sw,0.23913,2.04
+SUMMARY 1,x1a:l2_jobs,job_loop,0.20384,1.74
+SUMMARY 1,x1a:l2_invalidate,dma_out_sw,0.19364,1.65
+SUMMARY 1,x1a:l2_ksum,a9_network,0.17985,1.53
+SUMMARY 1,x1a:l2_post,a9_network,0.88413,7.53
+SUMMARY 1,x1a:residual,python_glue,0.27567,2.35
+SUMMARY 1,x1b:quantize,a9_network,0.57169,13.27
+SUMMARY 1,x1b:l1_fill,dma_in_sw,0.16921,3.93
+SUMMARY 1,x1b:l1_flush,dma_in_sw,0.36920,8.57
+SUMMARY 1,x1b:l1_jobs,job_loop,0.32635,7.58
+SUMMARY 1,x1b:l1_invalidate,dma_out_sw,0.19953,4.63
+SUMMARY 1,x1b:l1_ksum,a9_network,0.07910,1.84
+SUMMARY 1,x1b:l1_post,a9_network,0.81682,18.97
+SUMMARY 1,x1b:l2_fill,dma_in_sw,0.05039,1.17
+SUMMARY 1,x1b:l2_flush,dma_in_sw,0.22313,5.18
+SUMMARY 1,x1b:l2_jobs,job_loop,0.08253,1.92
+SUMMARY 1,x1b:l2_invalidate,dma_out_sw,0.18769,4.36
+SUMMARY 1,x1b:l2_ksum,a9_network,0.07332,1.70
+SUMMARY 1,x1b:l2_post,a9_network,0.87885,20.41
+SUMMARY 1,x1b:residual,python_glue,0.27403,6.36
+SUMMARY 1,x1b:fabric,array_hw,0.19230,4.47
+SUMMARY 1,x1b:jobs_minus_fabric,control_sw,0.22122,5.14
+SUMMARY 1,x1b:wait_cycles_ms,info,0.00000,0.00
+SUMMARY 100,end_to_end_x1a,total,0.57820,100.09
+SUMMARY 100,end_to_end_x1a_timed,total,0.57770,100.00
+SUMMARY 100,end_to_end_x1b,total,0.32923,99.30
+SUMMARY 100,end_to_end_x1b_timed,total,0.33155,100.00
+SUMMARY 100,end_to_end_x1b_counted,total,0.33228,100.22
+SUMMARY 100,x1a:quantize,a9_network,0.11051,19.13
+SUMMARY 100,x1a:l1_fill,dma_in_sw,0.11741,20.32
+SUMMARY 100,x1a:l1_flush,dma_in_sw,0.02031,3.52
+SUMMARY 100,x1a:l1_jobs,job_loop,0.11021,19.08
+SUMMARY 100,x1a:l1_invalidate,dma_out_sw,0.04990,8.64
+SUMMARY 100,x1a:l1_ksum,a9_network,0.09997,17.31
+SUMMARY 100,x1a:l1_post,a9_network,0.03195,5.53
+SUMMARY 100,x1a:l2_fill,dma_in_sw,0.00299,0.52
+SUMMARY 100,x1a:l2_flush,dma_in_sw,0.00361,0.62
+SUMMARY 100,x1a:l2_jobs,job_loop,0.00295,0.51
+SUMMARY 100,x1a:l2_invalidate,dma_out_sw,0.00292,0.51
+SUMMARY 100,x1a:l2_ksum,a9_network,0.00522,0.90
+SUMMARY 100,x1a:l2_post,a9_network,0.01409,2.44
+SUMMARY 100,x1a:residual,python_glue,0.00688,1.19
+SUMMARY 100,x1b:quantize,a9_network,0.11120,33.54
+SUMMARY 100,x1b:l1_fill,dma_in_sw,0.11732,35.39
+SUMMARY 100,x1b:l1_flush,dma_in_sw,0.02031,6.12
+SUMMARY 100,x1b:l1_jobs,job_loop,0.01142,3.44
+SUMMARY 100,x1b:l1_invalidate,dma_out_sw,0.00244,0.74
+SUMMARY 100,x1b:l1_ksum,a9_network,0.00386,1.16
+SUMMARY 100,x1b:l1_post,a9_network,0.03162,9.54
+SUMMARY 100,x1b:l2_fill,dma_in_sw,0.00301,0.91
+SUMMARY 100,x1b:l2_flush,dma_in_sw,0.00341,1.03
+SUMMARY 100,x1b:l2_jobs,job_loop,0.00115,0.35
+SUMMARY 100,x1b:l2_invalidate,dma_out_sw,0.00209,0.63
+SUMMARY 100,x1b:l2_ksum,a9_network,0.00185,0.56
+SUMMARY 100,x1b:l2_post,a9_network,0.01421,4.29
+SUMMARY 100,x1b:residual,python_glue,0.00700,2.11
+SUMMARY 100,x1b:fabric,array_hw,0.01014,3.06
+SUMMARY 100,x1b:jobs_minus_fabric,control_sw,0.00243,0.73
+SUMMARY 100,x1b:wait_cycles_ms,info,0.00000,0.00
+SUMMARY 1000,end_to_end_x1a,total,0.51662,99.85
+SUMMARY 1000,end_to_end_x1a_timed,total,0.51741,100.00
+SUMMARY 1000,end_to_end_x1b,total,0.32285,99.93
+SUMMARY 1000,end_to_end_x1b_timed,total,0.32307,100.00
+SUMMARY 1000,end_to_end_x1b_counted,total,0.32245,99.81
+SUMMARY 1000,x1a:quantize,a9_network,0.13702,26.48
+SUMMARY 1000,x1a:l1_fill,dma_in_sw,0.12130,23.44
+SUMMARY 1000,x1a:l1_flush,dma_in_sw,0.01248,2.41
+SUMMARY 1000,x1a:l1_jobs,job_loop,0.04097,7.92
+SUMMARY 1000,x1a:l1_invalidate,dma_out_sw,0.04787,9.25
+SUMMARY 1000,x1a:l1_ksum,a9_network,0.11145,21.54
+SUMMARY 1000,x1a:l1_post,a9_network,0.02583,4.99
+SUMMARY 1000,x1a:l2_fill,dma_in_sw,0.00251,0.48
+SUMMARY 1000,x1a:l2_flush,dma_in_sw,0.00072,0.14
+SUMMARY 1000,x1a:l2_jobs,job_loop,0.00089,0.17
+SUMMARY 1000,x1a:l2_invalidate,dma_out_sw,0.00116,0.22
+SUMMARY 1000,x1a:l2_ksum,a9_network,0.00330,0.64
+SUMMARY 1000,x1a:l2_post,a9_network,0.00471,0.91
+SUMMARY 1000,x1a:residual,python_glue,0.00402,0.78
+SUMMARY 1000,x1b:quantize,a9_network,0.13717,42.46
+SUMMARY 1000,x1b:l1_fill,dma_in_sw,0.12151,37.61
+SUMMARY 1000,x1b:l1_flush,dma_in_sw,0.01246,3.86
+SUMMARY 1000,x1b:l1_jobs,job_loop,0.00841,2.60
+SUMMARY 1000,x1b:l1_invalidate,dma_out_sw,0.00069,0.21
+SUMMARY 1000,x1b:l1_ksum,a9_network,0.00304,0.94
+SUMMARY 1000,x1b:l1_post,a9_network,0.02651,8.21
+SUMMARY 1000,x1b:l2_fill,dma_in_sw,0.00251,0.78
+SUMMARY 1000,x1b:l2_flush,dma_in_sw,0.00072,0.22
+SUMMARY 1000,x1b:l2_jobs,job_loop,0.00031,0.10
+SUMMARY 1000,x1b:l2_invalidate,dma_out_sw,0.00032,0.10
+SUMMARY 1000,x1b:l2_ksum,a9_network,0.00087,0.27
+SUMMARY 1000,x1b:l2_post,a9_network,0.00471,1.46
+SUMMARY 1000,x1b:residual,python_glue,0.00402,1.24
+SUMMARY 1000,x1b:fabric,array_hw,0.00848,2.63
+SUMMARY 1000,x1b:jobs_minus_fabric,control_sw,0.00024,0.07
+SUMMARY 1000,x1b:wait_cycles_ms,info,0.00000,0.00
+CSV10 all10k_M100,10000,100,x1b_counted,1,1000,1000,0,0,10000/10000,10000/10000,9801,98.01,14c48cfdac2a5d3f,39.436,3.9436,PASS
+CSV10 all10k_M1000,10000,1000,x1b,0,0,0,0,0,10000/10000,10000/10000,9801,98.01,14c48cfdac2a5d3f,3.008,0.3008,PASS
+EXPECTATIONS (do not change RESULT; see the prediction file):
+  PASS  M=1 waits < 15 % of array cycles: 0 of 1346100 cycles = 0.000 %
+  PASS  M=1 X1a on this overlay within 10 % of the X1a record: 11.5747 vs 11.449 ms (+1.1 %)
+  PASS  M=100 waits < 15 % of array cycles: 0 of 709800 cycles = 0.000 %
+  PASS  M=100 X1a on this overlay within 10 % of the X1a record: 0.5782 vs 0.5626 ms (+2.8 %)
+  PASS  M=1000 waits < 15 % of array cycles: 0 of 5938800 cycles = 0.000 %
+  PASS  M=1000 X1a on this overlay within 10 % of the X1a record: 0.5166 vs 0.4896 ms (+5.5 %)
+  PASS  all10k_M100 waits < 15 % of array cycles: 0 of 10140000 = 0.000 %; jobs without waits 1000/1000
+expectations failed: 0 of 7
+correctness checks failed: 0   end 2026-12-22 14:26:08 UTC
+RESULT: PASS
+EXIT 0

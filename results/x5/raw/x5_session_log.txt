@@ -1,0 +1,181 @@
+== X5 session start 2026-12-22 13:13:04 UTC
+uptime:  13:13:04 up  6:32,  1 user,  load average: 0.08, 0.02, 0.01
+kernel: 6.6.10-xilinx-v2024.1-g3c0eca68c652  cpus online: 0-1
+== run e5_r1_c0 start 13:13:04 loadavg 0.08 0.02 0.01
+   top:   PID PSR %CPU COMMAND
+   top:  4533   0 33.7 sshd
+   top:  4562   1  4.0 bash
+   top:  4550   1  1.0 sshd
+   top:  4552   1  1.0 bash
+   top:     1   1  0.0 systemd
+md5 gate PASS (8 files)
+   pid 4612, pid 4612's current affinity mask: 1
+   psr samples 181, off core 0: 0
+   RESULT: PASS  exit 0  end 13:19:30
+== run e5_r1_c1 start 13:20:00 loadavg 0.66 0.73 0.38
+   top:   PID PSR %CPU COMMAND
+   top:  4562   1  0.2 bash
+   top:     1   0  0.0 systemd
+   top:     2   1  0.0 kthreadd
+   top:     3   0  0.0 pool_workqueue_release
+   top:     4   0  0.0 kworker/R-rcu_g
+md5 gate PASS (8 files)
+   pid 5438, pid 5438's current affinity mask: 2
+   psr samples 194, off core 1: 0
+   RESULT: PASS  exit 0  end 13:26:52
+== run x1a_r1_c0 start 13:27:22 loadavg 0.57 0.88 0.62
+   top:   PID PSR %CPU COMMAND
+   top:  4562   1  0.2 bash
+   top:     1   0  0.0 systemd
+   top:     2   0  0.0 kthreadd
+   top:     3   0  0.0 pool_workqueue_release
+   top:     4   0  0.0 kworker/R-rcu_g
+md5 gate PASS (9 files)
+   pid 6279, pid 6279's current affinity mask: 1
+   psr samples 178, off core 0: 0
+   RESULT: FAIL  exit 0  end 13:33:43
+== run x1a_r1_c1 start 13:34:13 loadavg 0.79 0.99 0.79
+   top:   PID PSR %CPU COMMAND
+   top:  4562   0  0.2 bash
+   top:     1   0  0.0 systemd
+   top:     2   1  0.0 kthreadd
+   top:     3   0  0.0 pool_workqueue_release
+   top:     4   0  0.0 kworker/R-rcu_g
+md5 gate PASS (9 files)
+   pid 7058, pid 7058's current affinity mask: 2
+   psr samples 192, off core 1: 0
+   RESULT: FAIL  exit 0  end 13:41:05
+== run x1b_r1_c0 start 13:41:35 loadavg 0.77 1.02 0.91
+   top:   PID PSR %CPU COMMAND
+   top:  4562   0  0.2 bash
+   top:     1   0  0.0 systemd
+   top:     2   1  0.0 kthreadd
+   top:     3   0  0.0 pool_workqueue_release
+   top:     4   0  0.0 kworker/R-rcu_g
+md5 gate PASS (10 files)
+   pid 7974, pid 7974's current affinity mask: 1
+   psr samples 79, off core 0: 0
+   RESULT: PASS  exit 0  end 13:44:25
+== run x1b_r1_c1 start 13:44:55 loadavg 0.67 0.96 0.92
+   top:   PID PSR %CPU COMMAND
+   top:  4562   1  0.2 bash
+   top:     1   0  0.0 systemd
+   top:     2   1  0.0 kthreadd
+   top:     3   0  0.0 pool_workqueue_release
+   top:     4   0  0.0 kworker/R-rcu_g
+md5 gate PASS (10 files)
+   pid 8355, pid 8355's current affinity mask: 2
+   psr samples 86, off core 1: 0
+   RESULT: PASS  exit 0  end 13:48:00
+== run e7_r1_c0 start 13:48:30 loadavg 0.69 0.95 0.94
+   top:   PID PSR %CPU COMMAND
+   top:  4562   1  0.2 bash
+   top:     1   0  0.0 systemd
+   top:     2   1  0.0 kthreadd
+   top:     3   0  0.0 pool_workqueue_release
+   top:     4   0  0.0 kworker/R-rcu_g
+md5 gate PASS (15 files)
+   pid 8787, pid 8787's current affinity mask: 1
+   psr samples 86, off core 0: 0
+   RESULT: PASS  exit 0  end 13:50:58
+== run e7_r1_c1 start 13:51:28 loadavg 0.81 0.98 0.97
+   top:   PID PSR %CPU COMMAND
+   top:  4562   0  0.2 bash
+   top:     1   0  0.0 systemd
+   top:     2   1  0.0 kthreadd
+   top:     3   0  0.0 pool_workqueue_release
+   top:     4   0  0.0 kworker/R-rcu_g
+md5 gate PASS (15 files)
+   pid 9275, pid 9275's current affinity mask: 2
+   psr samples 92, off core 1: 0
+   RESULT: PASS  exit 0  end 13:54:11
+== run e5_r2_c1 start 13:54:41 loadavg 0.74 0.97 0.98
+   top:   PID PSR %CPU COMMAND
+   top:  4562   0  0.2 bash
+   top:  8492   0  0.1 kworker/0:1H-kblockd
+   top:     1   0  0.0 systemd
+   top:     2   0  0.0 kthreadd
+   top:     3   0  0.0 pool_workqueue_release
+md5 gate PASS (8 files)
+   pid 9761, pid 9761's current affinity mask: 2
+   psr samples 193, off core 1: 0
+   RESULT: PASS  exit 0  end 14:01:32
+== run e5_r2_c0 start 14:02:02 loadavg 0.61 0.92 0.97
+   top:   PID PSR %CPU COMMAND
+   top:  4562   0  0.2 bash
+   top:     1   1  0.0 systemd
+   top:     2   0  0.0 kthreadd
+   top:     3   0  0.0 pool_workqueue_release
+   top:     4   0  0.0 kworker/R-rcu_g
+md5 gate PASS (8 files)
+   pid 10595, pid 10595's current affinity mask: 1
+   psr samples 181, off core 0: 0
+   RESULT: PASS  exit 0  end 14:08:28
+== run x1a_r2_c1 start 14:08:58 loadavg 0.63 0.89 0.97
+   top:   PID PSR %CPU COMMAND
+   top:  4562   0  0.2 bash
+   top:     1   1  0.0 systemd
+   top:     2   1  0.0 kthreadd
+   top:     3   0  0.0 pool_workqueue_release
+   top:     4   0  0.0 kworker/R-rcu_g
+md5 gate PASS (9 files)
+   pid 11386, pid 11386's current affinity mask: 2
+   psr samples 191, off core 1: 0
+   RESULT: FAIL  exit 0  end 14:15:45
+== run x1a_r2_c0 start 14:16:15 loadavg 0.67 0.95 0.98
+   top:   PID PSR %CPU COMMAND
+   top:  4562   0  0.2 bash
+   top:     1   1  0.0 systemd
+   top:     2   0  0.0 kthreadd
+   top:     3   0  0.0 pool_workqueue_release
+   top:     4   0  0.0 kworker/R-rcu_g
+md5 gate PASS (9 files)
+   pid 12245, pid 12245's current affinity mask: 1
+   psr samples 178, off core 0: 0
+   RESULT: FAIL  exit 0  end 14:22:37
+== run x1b_r2_c1 start 14:23:07 loadavg 0.75 0.98 0.99
+   top:   PID PSR %CPU COMMAND
+   top:  4562   1  0.2 bash
+   top:     1   1  0.0 systemd
+   top:     2   1  0.0 kthreadd
+   top:     3   0  0.0 pool_workqueue_release
+   top:     4   0  0.0 kworker/R-rcu_g
+md5 gate PASS (10 files)
+   pid 13066, pid 13066's current affinity mask: 2
+   psr samples 86, off core 1: 0
+   RESULT: PASS  exit 0  end 14:26:11
+== run x1b_r2_c0 start 14:26:41 loadavg 0.60 0.90 0.97
+   top:   PID PSR %CPU COMMAND
+   top:  4562   0  0.2 bash
+   top:     1   0  0.0 systemd
+   top:     2   0  0.0 kthreadd
+   top:     3   0  0.0 pool_workqueue_release
+   top:     4   0  0.0 kworker/R-rcu_g
+md5 gate PASS (10 files)
+   pid 13478, pid 13478's current affinity mask: 1
+   psr samples 77, off core 0: 0
+   RESULT: PASS  exit 0  end 14:29:27
+== run e7_r2_c1 start 14:29:57 loadavg 0.61 0.89 0.97
+   top:   PID PSR %CPU COMMAND
+   top:  4562   0  0.2 bash
+   top:     1   0  0.0 systemd
+   top:     2   0  0.0 kthreadd
+   top:     3   0  0.0 pool_workqueue_release
+   top:     4   0  0.0 kworker/R-rcu_g
+md5 gate PASS (15 files)
+   pid 13874, pid 13874's current affinity mask: 2
+   psr samples 98, off core 1: 0
+   RESULT: PASS  exit 0  end 14:32:51
+== run e7_r2_c0 start 14:33:21 loadavg 0.78 0.97 0.99
+   top:   PID PSR %CPU COMMAND
+   top:  4562   0  0.2 bash
+   top: 13783   0  0.1 kworker/0:0H-mmc_complete
+   top:     1   0  0.0 systemd
+   top:     2   0  0.0 kthreadd
+   top:     3   0  0.0 pool_workqueue_release
+md5 gate PASS (15 files)
+   pid 14434, pid 14434's current affinity mask: 1
+   psr samples 86, off core 0: 0
+   RESULT: PASS  exit 0  end 14:35:49
+== X5 session end 2026-12-22 14:36:19 UTC
+EXIT 0

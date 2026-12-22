@@ -1,0 +1,3 @@
+run,images,M,mode,tile_check,jobs_counted,jobs_clean,in_wait_sum,out_wait_sum,img_bit_exact,top1_agree,correct,accuracy_pct,scores_sha256_16,wall_s,ms_per_image,result
+all10k_M100,10000,100,lean_counted,1,80000,79995,45,0,10000/10000,10000/10000,9801,98.01,14c48cfdac2a5d3f,107.042,10.7042,FAIL {}
+all10k_M1000,10000,1000,lean,0,0,0,0,0,10000/10000,10000/10000,9801,98.01,14c48cfdac2a5d3f,5.112,0.5112,PASS

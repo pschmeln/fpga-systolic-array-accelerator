@@ -1,0 +1,197 @@
+item,round,core,metric,M,median_ms_per_image
+e5,1,0,array (counters),1,0.216000
+e5,1,0,array (counters),100,0.033840
+e5,1,0,array (counters),1000,0.032184
+e5,1,0,array (counters) minus waits,1,0.216000
+e5,1,0,array (counters) minus waits,100,0.033840
+e5,1,0,array (counters) minus waits,1000,0.032184
+e5,1,0,plain,1,1324.002631
+e5,1,0,plain,100,15.123961
+e5,1,0,plain,1000,2.940403
+e5,1,0,timed,1,1416.205119
+e5,1,0,timed,100,16.092114
+e5,1,0,timed,1000,3.058544
+e5,1,1,array (counters),1,0.216000
+e5,1,1,array (counters),100,0.033840
+e5,1,1,array (counters),1000,0.032184
+e5,1,1,array (counters) minus waits,1,0.216000
+e5,1,1,array (counters) minus waits,100,0.033840
+e5,1,1,array (counters) minus waits,1000,0.032184
+e5,1,1,plain,1,1402.520384
+e5,1,1,plain,100,16.000004
+e5,1,1,plain,1000,3.086370
+e5,1,1,timed,1,1491.653356
+e5,1,1,timed,100,16.986959
+e5,1,1,timed,1000,3.208111
+e5,2,0,array (counters),1,0.216000
+e5,2,0,array (counters),100,0.033840
+e5,2,0,array (counters),1000,0.032184
+e5,2,0,array (counters) minus waits,1,0.216000
+e5,2,0,array (counters) minus waits,100,0.033840
+e5,2,0,array (counters) minus waits,1000,0.032184
+e5,2,0,plain,1,1338.541518
+e5,2,0,plain,100,15.300638
+e5,2,0,plain,1000,2.955600
+e5,2,0,timed,1,1423.284239
+e5,2,0,timed,100,16.300704
+e5,2,0,timed,1000,3.103711
+e5,2,1,array (counters),1,0.216000
+e5,2,1,array (counters),100,0.033840
+e5,2,1,array (counters),1000,0.032184
+e5,2,1,array (counters) minus waits,1,0.216000
+e5,2,1,array (counters) minus waits,100,0.033840
+e5,2,1,array (counters) minus waits,1000,0.032184
+e5,2,1,plain,1,1392.876515
+e5,2,1,plain,100,15.960216
+e5,2,1,plain,1000,3.054389
+e5,2,1,timed,1,1483.837386
+e5,2,1,timed,100,16.993160
+e5,2,1,timed,1000,3.198573
+e7,1,0,autovec,1,0.367802
+e7,1,0,autovec,100,0.367581
+e7,1,0,autovec,1000,0.357270
+e7,1,0,neon,1,0.101246
+e7,1,0,neon,100,0.081986
+e7,1,0,neon,1000,0.081405
+e7,1,0,numpy_f32,1,0.619237
+e7,1,0,numpy_f32,100,0.155648
+e7,1,0,numpy_f32,1000,0.160319
+e7,1,0,scalar,1,0.342382
+e7,1,0,scalar,100,0.345571
+e7,1,0,scalar,1000,0.340293
+e7,1,1,autovec,1,0.383204
+e7,1,1,autovec,100,0.378008
+e7,1,1,autovec,1000,0.369017
+e7,1,1,neon,1,0.115203
+e7,1,1,neon,100,0.091798
+e7,1,1,neon,1000,0.088977
+e7,1,1,numpy_f32,1,0.666169
+e7,1,1,numpy_f32,100,0.160941
+e7,1,1,numpy_f32,1000,0.161423
+e7,1,1,scalar,1,0.345314
+e7,1,1,scalar,100,0.349702
+e7,1,1,scalar,1000,0.340579
+e7,2,0,autovec,1,0.363655
+e7,2,0,autovec,100,0.356564
+e7,2,0,autovec,1000,0.356216
+e7,2,0,neon,1,0.101046
+e7,2,0,neon,100,0.081599
+e7,2,0,neon,1000,0.081509
+e7,2,0,numpy_f32,1,0.614304
+e7,2,0,numpy_f32,100,0.156064
+e7,2,0,numpy_f32,1000,0.160725
+e7,2,0,scalar,1,0.342506
+e7,2,0,scalar,100,0.337332
+e7,2,0,scalar,1000,0.336776
+e7,2,1,autovec,1,0.379568
+e7,2,1,autovec,100,0.375330
+e7,2,1,autovec,1000,0.368972
+e7,2,1,neon,1,0.116144
+e7,2,1,neon,100,0.089506
+e7,2,1,neon,1000,0.088989
+e7,2,1,numpy_f32,1,0.674521
+e7,2,1,numpy_f32,100,0.161057
+e7,2,1,numpy_f32,1000,0.161298
+e7,2,1,scalar,1,0.346560
+e7,2,1,scalar,100,0.349310
+e7,2,1,scalar,1000,0.340361
+x1a,1,0,all10k_M1000 lean,1000,0.496300
+x1a,1,0,array (counters),1,0.216001
+x1a,1,0,array (counters),100,0.033840
+x1a,1,0,array (counters),1000,0.032184
+x1a,1,0,array (counters) minus waits,1,0.216000
+x1a,1,0,array (counters) minus waits,100,0.033840
+x1a,1,0,array (counters) minus waits,1000,0.032184
+x1a,1,0,e5plain,1,1316.379451
+x1a,1,0,e5plain,100,15.066668
+x1a,1,0,e5plain,1000,2.940670
+x1a,1,0,lean,1,11.592494
+x1a,1,0,lean,100,0.565139
+x1a,1,0,lean,1000,0.491179
+x1a,1,1,all10k_M1000 lean,1000,0.515400
+x1a,1,1,array (counters),1,0.216002
+x1a,1,1,array (counters),100,0.033840
+x1a,1,1,array (counters),1000,0.032184
+x1a,1,1,array (counters) minus waits,1,0.216000
+x1a,1,1,array (counters) minus waits,100,0.033840
+x1a,1,1,array (counters) minus waits,1000,0.032184
+x1a,1,1,e5plain,1,1395.594516
+x1a,1,1,e5plain,100,15.927703
+x1a,1,1,e5plain,1000,3.068050
+x1a,1,1,lean,1,11.728282
+x1a,1,1,lean,100,0.578690
+x1a,1,1,lean,1000,0.512165
+x1a,2,0,all10k_M1000 lean,1000,0.498000
+x1a,2,0,array (counters),1,0.216000
+x1a,2,0,array (counters),100,0.033840
+x1a,2,0,array (counters),1000,0.032184
+x1a,2,0,array (counters) minus waits,1,0.216000
+x1a,2,0,array (counters) minus waits,100,0.033840
+x1a,2,0,array (counters) minus waits,1000,0.032184
+x1a,2,0,e5plain,1,1331.963683
+x1a,2,0,e5plain,100,15.280296
+x1a,2,0,e5plain,1000,2.941734
+x1a,2,0,lean,1,11.471825
+x1a,2,0,lean,100,0.561947
+x1a,2,0,lean,1000,0.492556
+x1a,2,1,all10k_M1000 lean,1000,0.511200
+x1a,2,1,array (counters),1,0.216000
+x1a,2,1,array (counters),100,0.033840
+x1a,2,1,array (counters),1000,0.032184
+x1a,2,1,array (counters) minus waits,1,0.216000
+x1a,2,1,array (counters) minus waits,100,0.033840
+x1a,2,1,array (counters) minus waits,1000,0.032184
+x1a,2,1,e5plain,1,1413.169760
+x1a,2,1,e5plain,100,16.010300
+x1a,2,1,e5plain,1000,3.086973
+x1a,2,1,lean,1,11.818558
+x1a,2,1,lean,100,0.580047
+x1a,2,1,lean,1000,0.513543
+x1b,1,0,array (counters),1,0.192300
+x1b,1,0,array (counters),100,0.010140
+x1b,1,0,array (counters),1000,0.008484
+x1b,1,0,array (counters) minus waits,1,0.192300
+x1b,1,0,array (counters) minus waits,100,0.010140
+x1b,1,0,array (counters) minus waits,1000,0.008484
+x1b,1,0,x1a,1,11.428696
+x1b,1,0,x1a,100,0.564932
+x1b,1,0,x1a,1000,0.490398
+x1b,1,0,x1b,1,3.973474
+x1b,1,0,x1b,100,0.317333
+x1b,1,0,x1b,1000,0.310682
+x1b,1,1,array (counters),1,0.192300
+x1b,1,1,array (counters),100,0.010140
+x1b,1,1,array (counters),1000,0.008484
+x1b,1,1,array (counters) minus waits,1,0.192300
+x1b,1,1,array (counters) minus waits,100,0.010140
+x1b,1,1,array (counters) minus waits,1000,0.008484
+x1b,1,1,x1a,1,11.617495
+x1b,1,1,x1a,100,0.578904
+x1b,1,1,x1a,1000,0.513345
+x1b,1,1,x1b,1,4.155478
+x1b,1,1,x1b,100,0.328867
+x1b,1,1,x1b,1000,0.323184
+x1b,2,0,array (counters),1,0.192300
+x1b,2,0,array (counters),100,0.010140
+x1b,2,0,array (counters),1000,0.008484
+x1b,2,0,array (counters) minus waits,1,0.192300
+x1b,2,0,array (counters) minus waits,100,0.010140
+x1b,2,0,array (counters) minus waits,1000,0.008484
+x1b,2,0,x1a,1,11.505199
+x1b,2,0,x1a,100,0.563568
+x1b,2,0,x1a,1000,0.493738
+x1b,2,0,x1b,1,3.971860
+x1b,2,0,x1b,100,0.317029
+x1b,2,0,x1b,1000,0.309718
+x1b,2,1,array (counters),1,0.192300
+x1b,2,1,array (counters),100,0.010140
+x1b,2,1,array (counters),1000,0.008484
+x1b,2,1,array (counters) minus waits,1,0.192300
+x1b,2,1,array (counters) minus waits,100,0.010140
+x1b,2,1,array (counters) minus waits,1000,0.008484
+x1b,2,1,x1a,1,11.574685
+x1b,2,1,x1a,100,0.578200
+x1b,2,1,x1a,1000,0.516621
+x1b,2,1,x1b,1,4.141842
+x1b,2,1,x1b,100,0.329230
+x1b,2,1,x1b,1000,0.322845

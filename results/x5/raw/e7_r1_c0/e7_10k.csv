@@ -1,0 +1,9 @@
+variant,M,mismatched_images,correct,accuracy_pct,fails
+scalar,100,0,9801,98.01,
+scalar,1000,0,9801,98.01,
+autovec,100,0,9801,98.01,
+autovec,1000,0,9801,98.01,
+neon,100,0,9801,98.01,
+neon,1000,0,9801,98.01,
+neon2t,100,0,9801,98.01,
+neon2t,1000,0,9801,98.01,
