@@ -5,7 +5,11 @@ four AFTER checks and three expectations FAILED (listed first, below, with
 their cause). The independent repeat R1 (fresh boot, 2026-12-22) passed every
 correctness check again but FAILED R1's reproducibility criterion: 10 of 29
 mode/M medians moved by more than 5 % (all faster in R1) and 3 expectation
-verdicts changed (section "R1", below).** So X4 is not "built". Per the
+verdicts changed (section "R1", below).** So X4 is **built with an open
+finding** (Manager decision Dec 22, worker.md v3: R1 is a timing expectation,
+correctness passed in both runs; the reasons are in
+`review/X4_R1_CHECK_2026-12-22.md`, which also finds two speed states switching
+inside one session; follow-up: `results/x4v/`). Per the
 addendum's FAIL clause, both runs are recorded and any paper number takes the
 SLOWER X4 and the FASTER E7 of the two runs (`x4_r1_compare.csv`, last block).
 
@@ -249,7 +253,8 @@ output, regression logs).
 
 ### Not done in this run
 
-- (R1 has since run: see "R1" above. It FAILED; X4 is not built.)
+- (R1 has since run: see "R1" above. It FAILED; X4 is built with an open
+  finding, see the status paragraph at the top.)
 - No per-image int32 overflow check in the C host (RV1 R-17): by B1, no int8
   input in [-127, 127] can overflow either layer with these weights.
 
