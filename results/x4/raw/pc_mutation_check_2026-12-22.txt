@@ -1,0 +1,28 @@
+Tue Dec 22 06:06:50 UTC 2026
+== unmodified (expect PASS)
+  unmodified: PASS
+== V2 mutants (each must FAIL)
+  killed  no clear_ioc before arming S2MM  (x4_host.c, md5 49e3fa2d)
+  killed  poll IDLE instead of IOC  (x4_host.c, md5 9f42f427)
+  killed  read-out before the S2MM wait  (x4_host.c, md5 1884d915)
+  killed  wrong ilen stride (one pass)  (x4_host.c, md5 cd2f9f9f)
+  killed  wrong c*olen offset  (x4_host.c, md5 720dc721)
+  killed  share without the weight transfer  (x4_host.c, md5 83cdac1d)
+  killed  bias added twice  (x4_host.c, md5 51864cdb)
+  killed  rep8 fill: activations over the weight rows  (x4_host.c, md5 2881dd00)
+  killed  rep8 fill: only column block 0  (x4_host.c, md5 b81ae835)
+  killed  share: activation block of pass 0 every pass  (x4_host.c, md5 17329b2f)
+  killed  read-out: last column block not clipped to C  (x4_host.c, md5 2caaa60d)
+  killed  argmax takes the last maximum  (x4_host.c, md5 6a1f8382)
+  killed  M register not written  (x4_host.c, md5 f9d9c0fa)
+  killed  weight tiles not flipped  (x4_layout.py, md5 f200a4ee)
+  killed  weight tiles transposed  (x4_layout.py, md5 8dc42d8f)
+  killed  probe answer ignored (K1 has no teeth)  (x4_host.c, md5 8a97be8b)
+== equivalent mutants (listed, not counted)
+  equivalent: ReLU missing (equivalent: requant of a negative is <= 0, then clipped to 0) -> check says PASS
+== barrier mutants (the PC model cannot see memory ordering; listed, not counted)
+  not detectable on the PC: DSB st removed before the first register write (barrier) -> check says PASS
+  not detectable on the PC: DSB sy removed after the last poll (barrier) -> check says PASS
+V2 PASS: 16/16 mutants killed; 2 barrier mutants not detectable on the PC
+RESULT: PASS
+EXIT 0

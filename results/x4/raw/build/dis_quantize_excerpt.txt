@@ -1,0 +1,45 @@
+== <x4_run> (libx4.so of the run of record), first 16 instructions from the first vdiv.f32
+    1770:	adds	r0, r5, r1
+    1772:	adds	r1, #16
+    1774:	adds	r3, #64	; 0x40
+    1776:	cmp	r1, r4
+    1778:	vdiv.f32	s14, s13, s15
+    177c:	vstr	s14, [sp, #152]	; 0x98
+    1780:	vldr	s13, [r3, #-60]	; 0xffffffc4
+    1784:	vdiv.f32	s14, s13, s15
+    1788:	vstr	s14, [sp, #156]	; 0x9c
+    178c:	vldr	s13, [r3, #-56]	; 0xffffffc8
+    1790:	vdiv.f32	s14, s13, s15
+    1794:	vstr	s14, [sp, #160]	; 0xa0
+    1798:	vldr	s13, [r3, #-52]	; 0xffffffcc
+    179c:	vdiv.f32	s14, s13, s15
+    17a0:	vstr	s14, [sp, #164]	; 0xa4
+    17a4:	vldr	s13, [r3, #-48]	; 0xffffffd0
+    17a8:	vdiv.f32	s14, s13, s15
+    17ac:	vstr	s14, [sp, #168]	; 0xa8
+    17b0:	vldr	s13, [r3, #-44]	; 0xffffffd4
+    17b4:	vdiv.f32	s14, s13, s15
+    17b8:	vstr	s14, [sp, #172]	; 0xac
+== <forward_neon> (libx4.so of the run of record), first 16 instructions from the first vdiv.f32
+    31d0:	adds	r2, #64	; 0x40
+    31d2:	vldr	s13, [r2, #-44]	; 0xffffffd4
+    31d6:	vldr	s14, [r2, #-40]	; 0xffffffd8
+    31da:	vldr	s12, [r2, #-36]	; 0xffffffdc
+    31de:	vdiv.f32	s10, s11, s15
+    31e2:	vdiv.f32	s11, s13, s15
+    31e6:	vdiv.f32	s13, s14, s15
+    31ea:	vdiv.f32	s14, s12, s15
+    31ee:	vldr	s9, [r2, #-64]	; 0xffffffc0
+    31f2:	vdiv.f32	s12, s9, s15
+    31f6:	vstr	s10, [r4]
+    31fa:	vstr	s11, [r5]
+    31fe:	vstr	s13, [r6]
+    3202:	vstr	s14, [r7]
+    3206:	vldr	s11, [r2, #-32]	; 0xffffffe0
+    320a:	vldr	s13, [r2, #-28]	; 0xffffffe4
+    320e:	vldr	s14, [r2, #-24]	; 0xffffffe8
+    3212:	vldr	s9, [r2, #-20]	; 0xffffffec
+    3216:	vdiv.f32	s10, s11, s15
+    321a:	vdiv.f32	s11, s13, s15
+    321e:	vdiv.f32	s13, s14, s15
+eddd32fd24a1b5daf4fc7efd78a78448  libx4.so

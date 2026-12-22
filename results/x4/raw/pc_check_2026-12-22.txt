@@ -1,0 +1,60 @@
+Tue Dec 22 06:06:43 UTC 2026
+== V1: fabric model vs the RTL testbench vectors
+  V1 mnist_l1_k50_n0            M=16    KT=1   ok
+  V1 mnist_l2_k0_n0             M=16    KT=1   ok
+  V1 long_M64                   M=64    KT=1   ok
+  V1 long_M255                  M=255   KT=1   ok
+  V1 long_M1024                 M=1024  KT=1   ok
+  V1 long_M100_min_neg          M=100   KT=1   ok
+  V1 kacc_mnist_l1_n0_KT98      M=16    KT=98  ok
+  V1 kacc_mnist_l2_n0_KT8       M=16    KT=8   ok
+  V1 kacc_KT2_M1                M=1     KT=2   ok
+  V1 kacc_KT3_M17               M=17    KT=3   ok
+  V1 kacc_KT7_M200              M=200   KT=7   ok
+  V1 kacc_KT5_M1024             M=1024  KT=5   ok
+  V1 kacc_KT98_M1               M=1     KT=98  ok
+  V1 kacc_KT98_M4_min_neg       M=4     KT=98  ok
+  V1 kacc_KT6_M3_sign_swing     M=3     KT=6   ok
+  V1 long_M1500_KT1             M=1500  KT=1   ok
+V1 PASS: 16/16 vectors reproduced
+== B1: int32 overflow bound (max over output columns of sum|W| * 127 + |b|)
+B1 L1: bound 3,145,883 (column 52) vs 2^31-1 = 2,147,483,647: PASS  margin 683x
+B1 L2: bound 385,395 (column 3) vs 2^31-1 = 2,147,483,647: PASS  margin 5572x
+== driver runs vs the PC golden
+  rep8  M=1     plain    bit-exact 5/5 jobs 50 ok
+  rep8  M=1     timed    bit-exact 5/5 jobs 50 ok
+  rep8  M=1     counted  bit-exact 5/5 jobs 50 ok
+  rep8  M=7     plain    bit-exact 21/21 jobs 30 ok
+  rep8  M=7     timed    bit-exact 21/21 jobs 30 ok
+  rep8  M=7     counted  bit-exact 21/21 jobs 30 ok
+  rep8  M=100   plain    bit-exact 200/200 jobs 20 ok
+  rep8  M=100   timed    bit-exact 200/200 jobs 20 ok
+  rep8  M=100   counted  bit-exact 200/200 jobs 20 ok
+  P3 rep8  S2MM -> scratch: bit-exact 0/200 (want 0) PASS
+  G1 rep8  synthetic signed inputs: bit-exact 1100/1100, xq min -127 max 127, negative xq per image 391 PASS
+  rep8  M=1024  plain    bit-exact 1024/1024 jobs 10 ok
+  rep8  M=1024  timed    bit-exact 1024/1024 jobs 10 ok
+  rep8  M=1024  counted  bit-exact 1024/1024 jobs 10 ok
+  share M=1     plain    bit-exact 5/5 jobs 50 ok
+  share M=1     timed    bit-exact 5/5 jobs 50 ok
+  share M=1     counted  bit-exact 5/5 jobs 55 ok
+  share M=7     plain    bit-exact 21/21 jobs 30 ok
+  share M=7     timed    bit-exact 21/21 jobs 30 ok
+  share M=7     counted  bit-exact 21/21 jobs 33 ok
+  share M=100   plain    bit-exact 200/200 jobs 20 ok
+  share M=100   timed    bit-exact 200/200 jobs 20 ok
+  share M=100   counted  bit-exact 200/200 jobs 22 ok
+  P3 share S2MM -> scratch: bit-exact 0/200 (want 0) PASS
+  G1 share synthetic signed inputs: bit-exact 1100/1100, xq min -127 max 127, negative xq per image 391 PASS
+  share M=1024  plain    bit-exact 1024/1024 jobs 10 ok
+  share M=1024  timed    bit-exact 1024/1024 jobs 10 ok
+  share M=1024  counted  bit-exact 1024/1024 jobs 11 ok
+== ties: tied top class scores (argmax must take the first maximum, as NumPy)
+  ties rep8 : 4 tied inputs, bit-exact 4/4 (golden classes [5, 0, 8, 0]) PASS
+  ties share: 4 tied inputs, bit-exact 4/4 (golden classes [5, 0, 8, 0]) PASS
+== K1 negative control: a wrong probe answer must be flagged on every batch
+K1neg: probe runs 3, flagged 3 (want 3 and 3): PASS
+== G2: M = 1025 is refused before any register access
+G2 M=1025: rc -5 (want -5), registers unchanged True: PASS
+RESULT: PASS
+EXIT 0

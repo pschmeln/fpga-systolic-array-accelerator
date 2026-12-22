@@ -1,0 +1,500 @@
+     c58:	stmdb	sp!, {r4, r5, r6, r7, r8, r9, sl, fp, lr}
+     c5c:	mov	r5, r0
+     c5e:	sub	sp, #76	; 0x4c
+     c60:	ldr	r0, [r0, #32]
+     c62:	mov	r9, r2
+     c64:	str	r1, [sp, #60]	; 0x3c
+     c66:	ldr	r1, [r5, #24]
+     c68:	str	r3, [sp, #64]	; 0x40
+     c6a:	add.w	r3, r0, #8
+     c6e:	str	r1, [sp, #20]
+     c70:	mul.w	r3, r1, r3
+     c74:	lsls	r3, r3, #3
+     c76:	str	r3, [sp, #48]	; 0x30
+     c78:	lsls	r3, r0, #5
+     c7a:	str	r3, [sp, #40]	; 0x28
+     c7c:	dsb	st
+     c80:	ldr.w	r2, [pc, #1208]	; 113c <run_layer+0x4e4>
+     c84:	add	r2, pc
+     c86:	ldr	r3, [r2, #0]
+     c88:	str	r0, [r3, #8]
+     c8a:	str	r3, [sp, #32]
+     c8c:	str	r1, [r3, #32]
+     c8e:	ldr	r3, [r5, #28]
+     c90:	str	r3, [sp, #36]	; 0x24
+     c92:	cmp	r3, #0
+     c94:	beq.w	df6 <run_layer+0x19e>
+     c98:	ldr.w	r3, [pc, #1188]	; 1140 <run_layer+0x4e8>
+     c9c:	mov.w	fp, r0, lsl #3
+     ca0:	movw	r1, #11521	; 0x2d01
+     ca4:	vmov.i32	d16, #0	; 0x00000000
+     ca8:	str.w	fp, [sp, #16]
+     cac:	movt	r1, #305	; 0x131
+     cb0:	add	r3, pc
+     cb2:	mov	fp, r9
+     cb4:	add.w	r8, r3, #6127616	; 0x5d8000
+     cb8:	ldr	r3, [r2, #4]
+     cba:	add.w	r2, r2, #6127616	; 0x5d8000
+     cbe:	add.w	r8, r8, #16384	; 0x4000
+     cc2:	add.w	r2, r2, #16384	; 0x4000
+     cc6:	str	r2, [sp, #56]	; 0x38
+     cc8:	ldr.w	r2, [pc, #1144]	; 1144 <run_layer+0x4ec>
+     ccc:	add	r2, pc
+     cce:	str	r2, [sp, #68]	; 0x44
+     cd0:	movs	r2, #0
+     cd2:	str	r2, [sp, #28]
+     cd4:	str	r2, [sp, #44]	; 0x2c
+     cd6:	str	r2, [sp, #24]
+     cd8:	str	r2, [sp, #52]	; 0x34
+     cda:	str	r2, [sp, #36]	; 0x24
+     cdc:	ldr	r2, [sp, #56]	; 0x38
+     cde:	mov.w	r0, #1000	; 0x3e8
+     ce2:	vstr	d16, [r2, #152]	; 0x98
+     ce6:	mov.w	r2, #4096	; 0x1000
+     cea:	str	r2, [r3, #52]	; 0x34
+     cec:	b.n	cf4 <run_layer+0x9c>
+     cee:	subs	r0, #1
+     cf0:	beq.w	1082 <run_layer+0x42a>
+     cf4:	ldr	r2, [r3, #52]	; 0x34
+     cf6:	ands.w	r2, r2, #4096	; 0x1000
+     cfa:	bne.n	cee <run_layer+0x96>
+     cfc:	ldr	r0, [r5, #20]
+     cfe:	ldr	r6, [sp, #24]
+     d00:	add	r0, r6
+     d02:	str	r0, [r3, #72]	; 0x48
+     d04:	cmp.w	fp, #0
+     d08:	beq.w	e30 <run_layer+0x1d8>
+     d0c:	ldr.w	r4, [pc, #1080]	; 1148 <run_layer+0x4f0>
+     d10:	ldr	r0, [r5, #20]
+     d12:	add	r4, pc
+     d14:	add.w	r4, r4, #6127616	; 0x5d8000
+     d18:	adds	r7, r6, r0
+     d1a:	add.w	r4, r4, #16384	; 0x4000
+     d1e:	ldr	r6, [r3, #72]	; 0x48
+     d20:	ldr.w	r0, [r4, #156]	; 0x9c
+     d24:	cmp	r7, r6
+     d26:	it	ne
+     d28:	addne	r0, #1
+     d2a:	str.w	r0, [r4, #156]	; 0x9c
+     d2e:	ldr	r0, [sp, #40]	; 0x28
+     d30:	str	r0, [r3, #88]	; 0x58
+     d32:	ldr	r0, [sp, #60]	; 0x3c
+     d34:	cmp	r0, #0
+     d36:	bne.w	e42 <run_layer+0x1ea>
+     d3a:	ldr	r0, [r3, #4]
+     d3c:	ldr.w	r2, [r4, #152]	; 0x98
+     d40:	eor.w	r0, r0, #2
+     d44:	ubfx	r0, r0, #1, #1
+     d48:	add	r0, r2
+     d4a:	ldr	r2, [r5, #4]
+     d4c:	str.w	r0, [r4, #152]	; 0x98
+     d50:	ldr	r0, [sp, #28]
+     d52:	add	r2, r0
+     d54:	str	r2, [r3, #24]
+     d56:	ldr	r2, [r5, #4]
+     d58:	adds	r6, r0, r2
+     d5a:	ldr	r0, [r3, #24]
+     d5c:	ldr.w	r2, [r4, #156]	; 0x9c
+     d60:	cmp	r6, r0
+     d62:	it	ne
+     d64:	addne	r2, #1
+     d66:	str.w	r2, [r4, #156]	; 0x9c
+     d6a:	ldr	r2, [sp, #48]	; 0x30
+     d6c:	mov.w	sl, #0
+     d70:	movs	r7, #1
+     d72:	str	r2, [r3, #40]	; 0x28
+     d74:	ldr	r2, [sp, #32]
+     d76:	str	r7, [r2, #0]
+     d78:	movs	r2, #1
+     d7a:	b.n	d88 <run_layer+0x130>
+     d7c:	lsls	r4, r4, #19
+     d7e:	bmi.n	dc0 <run_layer+0x168>
+     d80:	adds	r2, #1
+     d82:	cmp	r2, r1
+     d84:	beq.w	10ae <run_layer+0x456>
+     d88:	ldr	r4, [r3, #52]	; 0x34
+     d8a:	ands.w	r0, r4, #112	; 0x70
+     d8e:	beq.n	d7c <run_layer+0x124>
+     d90:	ldr	r1, [pc, #952]	; (114c <run_layer+0x4f4>)
+     d92:	movw	r0, #8088	; 0x1f98
+     d96:	ldr	r5, [pc, #952]	; (1150 <run_layer+0x4f8>)
+     d98:	mov.w	r3, #256	; 0x100
+     d9c:	movs	r6, #52	; 0x34
+     d9e:	movt	r0, #93	; 0x5d
+     da2:	add	r1, pc
+     da4:	movs	r2, #1
+     da6:	add	r5, pc
+     da8:	add	r0, r1
+     daa:	str	r4, [sp, #8]
+     dac:	mov	r1, r3
+     dae:	strd	r5, r6, [sp]
+     db2:	blx	7c4 <__snprintf_chk@plt>
+     db6:	mvn.w	r0, #1
+     dba:	add	sp, #76	; 0x4c
+     dbc:	ldmia.w	sp!, {r4, r5, r6, r7, r8, r9, sl, fp, pc}
+     dc0:	ldr	r4, [sp, #36]	; 0x24
+     dc2:	add	r2, sl
+     dc4:	add	r4, r2
+     dc6:	str	r4, [sp, #36]	; 0x24
+     dc8:	cmp.w	fp, #0
+     dcc:	bne.w	1002 <run_layer+0x3aa>
+     dd0:	ldr	r2, [sp, #24]
+     dd2:	ldr	r4, [sp, #40]	; 0x28
+     dd4:	ldr	r0, [sp, #52]	; 0x34
+     dd6:	add	r2, r4
+     dd8:	ldr	r4, [sp, #20]
+     dda:	str	r2, [sp, #24]
+     ddc:	adds	r0, #1
+     dde:	ldr	r2, [sp, #44]	; 0x2c
+     de0:	str	r0, [sp, #52]	; 0x34
+     de2:	add	r2, r4
+     de4:	ldr	r4, [sp, #48]	; 0x30
+     de6:	str	r2, [sp, #44]	; 0x2c
+     de8:	ldr	r2, [sp, #28]
+     dea:	add	r2, r4
+     dec:	str	r2, [sp, #28]
+     dee:	ldr	r2, [r5, #28]
+     df0:	cmp	r2, r0
+     df2:	bhi.w	cdc <run_layer+0x84>
+     df6:	ldr	r1, [pc, #860]	; (1154 <run_layer+0x4fc>)
+     df8:	add	r1, pc
+     dfa:	ldr	r3, [r1, #4]
+     dfc:	ldr	r0, [r3, #4]
+     dfe:	ldr	r3, [r3, #52]	; 0x34
+     e00:	orrs	r0, r3
+     e02:	ands.w	r0, r0, #112	; 0x70
+     e06:	bne.w	10e6 <run_layer+0x48e>
+     e0a:	movw	r3, #8080	; 0x1f90
+     e0e:	ldr	r5, [sp, #36]	; 0x24
+     e10:	mov	r4, r3
+     e12:	movt	r3, #93	; 0x5d
+     e16:	movt	r4, #93	; 0x5d
+     e1a:	add	r3, r1
+     e1c:	ldr	r2, [r1, r4]
+     e1e:	adds	r2, r2, r5
+     e20:	str	r2, [r1, r4]
+     e22:	ldr	r2, [r3, #4]
+     e24:	adc.w	r2, r2, r5, asr #31
+     e28:	str	r2, [r3, #4]
+     e2a:	dsb	sy
+     e2e:	b.n	dba <run_layer+0x162>
+     e30:	ldr	r0, [sp, #40]	; 0x28
+     e32:	str	r0, [r3, #88]	; 0x58
+     e34:	ldr	r0, [sp, #60]	; 0x3c
+     e36:	cbnz	r0, e42 <run_layer+0x1ea>
+     e38:	ldr	r2, [r5, #4]
+     e3a:	ldr	r0, [sp, #28]
+     e3c:	add	r2, r0
+     e3e:	str	r2, [r3, #24]
+     e40:	b.n	d6a <run_layer+0x112>
+     e42:	ldr	r4, [sp, #32]
+     e44:	movs	r0, #1
+     e46:	str	r0, [r4, #0]
+     e48:	ldr	r4, [sp, #20]
+     e4a:	cmp	r4, #0
+     e4c:	beq.w	10e0 <run_layer+0x488>
+     e50:	ldr	r4, [sp, #68]	; 0x44
+     e52:	mov.w	sl, #0
+     e56:	mov.w	lr, #4096	; 0x1000
+     e5a:	add.w	ip, r4, #6127616	; 0x5d8000
+     e5e:	ldr	r4, [sp, #44]	; 0x2c
+     e60:	add.w	ip, ip, #16384	; 0x4000
+     e64:	lsls	r6, r4, #6
+     e66:	mov.w	r4, #1000	; 0x3e8
+     e6a:	str.w	lr, [r3, #4]
+     e6e:	b.n	e76 <run_layer+0x21e>
+     e70:	subs	r4, #1
+     e72:	beq.w	f9a <run_layer+0x342>
+     e76:	ldr	r7, [r3, #4]
+     e78:	lsls	r7, r7, #19
+     e7a:	bmi.n	e70 <run_layer+0x218>
+     e7c:	ldr	r4, [r5, #12]
+     e7e:	add	r4, r6
+     e80:	cmp.w	fp, #0
+     e84:	beq.w	f92 <run_layer+0x33a>
+     e88:	ldr	r7, [r3, #4]
+     e8a:	eor.w	r9, r7, #2
+     e8e:	ldr.w	r7, [ip, #152]	; 0x98
+     e92:	ubfx	r9, r9, #1, #1
+     e96:	add	r7, r9
+     e98:	str.w	r7, [ip, #152]	; 0x98
+     e9c:	str	r4, [r3, #24]
+     e9e:	ldr	r4, [r5, #12]
+     ea0:	ldr	r7, [r3, #24]
+     ea2:	add.w	r9, r6, r4
+     ea6:	ldr.w	r4, [ip, #156]	; 0x9c
+     eaa:	cmp	r9, r7
+     eac:	it	ne
+     eae:	addne	r4, #1
+     eb0:	str.w	r4, [ip, #156]	; 0x9c
+     eb4:	movs	r4, #64	; 0x40
+     eb6:	mov.w	r9, #1
+     eba:	str	r4, [r3, #40]	; 0x28
+     ebc:	b.n	eca <run_layer+0x272>
+     ebe:	lsls	r4, r7, #19
+     ec0:	bmi.n	f02 <run_layer+0x2aa>
+     ec2:	add.w	r9, r9, #1
+     ec6:	cmp	r9, r1
+     ec8:	beq.n	fc8 <run_layer+0x370>
+     eca:	ldr	r7, [r3, #4]
+     ecc:	tst.w	r7, #112	; 0x70
+     ed0:	beq.n	ebe <run_layer+0x266>
+     ed2:	ldr	r5, [pc, #644]	; (1158 <run_layer+0x500>)
+     ed4:	ldr	r4, [pc, #644]	; (115c <run_layer+0x504>)
+     ed6:	add	r5, pc
+     ed8:	add	r4, pc
+     eda:	movw	r0, #8088	; 0x1f98
+     ede:	mov.w	r3, #256	; 0x100
+     ee2:	movs	r6, #4
+     ee4:	movt	r0, #93	; 0x5d
+     ee8:	movs	r2, #1
+     eea:	mov	r1, r3
+     eec:	add	r0, r5
+     eee:	strd	r6, r7, [sp, #4]
+     ef2:	str	r4, [sp, #0]
+     ef4:	blx	7c4 <__snprintf_chk@plt>
+     ef8:	mvn.w	r0, #1
+     efc:	add	sp, #76	; 0x4c
+     efe:	ldmia.w	sp!, {r4, r5, r6, r7, r8, r9, sl, fp, pc}
+     f02:	add	r9, sl
+     f04:	mov.w	r4, #1000	; 0x3e8
+     f08:	str.w	lr, [r3, #4]
+     f0c:	b.n	f12 <run_layer+0x2ba>
+     f0e:	subs	r4, #1
+     f10:	beq.n	f9a <run_layer+0x342>
+     f12:	ldr	r7, [r3, #4]
+     f14:	lsls	r7, r7, #19
+     f16:	bmi.n	f0e <run_layer+0x2b6>
+     f18:	ldr	r4, [r5, #4]
+     f1a:	add	r4, r2
+     f1c:	cmp.w	fp, #0
+     f20:	beq.n	f96 <run_layer+0x33e>
+     f22:	ldr	r7, [r3, #4]
+     f24:	eor.w	sl, r7, #2
+     f28:	ldr.w	r7, [r8, #152]	; 0x98
+     f2c:	ubfx	sl, sl, #1, #1
+     f30:	add	r7, sl
+     f32:	str.w	r7, [r8, #152]	; 0x98
+     f36:	str	r4, [r3, #24]
+     f38:	ldr	r4, [r5, #4]
+     f3a:	ldr	r7, [r3, #24]
+     f3c:	add.w	sl, r2, r4
+     f40:	ldr.w	r4, [r8, #156]	; 0x9c
+     f44:	cmp	sl, r7
+     f46:	it	ne
+     f48:	addne	r4, #1
+     f4a:	str.w	r4, [r8, #156]	; 0x9c
+     f4e:	ldr	r4, [sp, #16]
+     f50:	mov.w	sl, #1
+     f54:	str	r4, [r3, #40]	; 0x28
+     f56:	b.n	f64 <run_layer+0x30c>
+     f58:	lsls	r7, r7, #19
+     f5a:	bmi.n	f76 <run_layer+0x31e>
+     f5c:	add.w	sl, sl, #1
+     f60:	cmp	sl, r1
+     f62:	beq.n	ff6 <run_layer+0x39e>
+     f64:	ldr	r7, [r3, #4]
+     f66:	tst.w	r7, #112	; 0x70
+     f6a:	beq.n	f58 <run_layer+0x300>
+     f6c:	ldr	r5, [pc, #496]	; (1160 <run_layer+0x508>)
+     f6e:	ldr	r4, [pc, #500]	; (1164 <run_layer+0x50c>)
+     f70:	add	r5, pc
+     f72:	add	r4, pc
+     f74:	b.n	eda <run_layer+0x282>
+     f76:	ldr	r7, [sp, #20]
+     f78:	add	sl, r9
+     f7a:	ldr	r4, [sp, #16]
+     f7c:	mov.w	r9, r0, lsl #1
+     f80:	adds	r6, #64	; 0x40
+     f82:	cmp	r7, r0
+     f84:	add	r2, r4
+     f86:	add.w	r4, r0, #1
+     f8a:	beq.w	10dc <run_layer+0x484>
+     f8e:	mov	r0, r4
+     f90:	b.n	e66 <run_layer+0x20e>
+     f92:	str	r4, [r3, #24]
+     f94:	b.n	eb4 <run_layer+0x25c>
+     f96:	str	r4, [r3, #24]
+     f98:	b.n	f4e <run_layer+0x2f6>
+     f9a:	ldr	r5, [pc, #460]	; (1168 <run_layer+0x510>)
+     f9c:	movw	r0, #8088	; 0x1f98
+     fa0:	ldr	r4, [pc, #456]	; (116c <run_layer+0x514>)
+     fa2:	mov.w	r3, #256	; 0x100
+     fa6:	movs	r7, #0
+     fa8:	movs	r6, #4
+     faa:	add	r5, pc
+     fac:	movt	r0, #93	; 0x5d
+     fb0:	add	r4, pc
+     fb2:	movs	r2, #1
+     fb4:	mov	r1, r3
+     fb6:	add	r0, r5
+     fb8:	strd	r6, r7, [sp, #4]
+     fbc:	str	r4, [sp, #0]
+     fbe:	blx	7c4 <__snprintf_chk@plt>
+     fc2:	mvn.w	r0, #2
+     fc6:	b.n	dba <run_layer+0x162>
+     fc8:	ldr	r2, [pc, #420]	; (1170 <run_layer+0x518>)
+     fca:	ldr	r4, [pc, #424]	; (1174 <run_layer+0x51c>)
+     fcc:	ldr	r1, [r3, #4]
+     fce:	add	r2, pc
+     fd0:	add	r4, pc
+     fd2:	movw	r0, #8088	; 0x1f98
+     fd6:	mov.w	r3, #256	; 0x100
+     fda:	movs	r5, #4
+     fdc:	movt	r0, #93	; 0x5d
+     fe0:	add	r0, r2
+     fe2:	str	r1, [sp, #8]
+     fe4:	movs	r2, #1
+     fe6:	mov	r1, r3
+     fe8:	strd	r4, r5, [sp]
+     fec:	blx	7c4 <__snprintf_chk@plt>
+     ff0:	mov.w	r0, #4294967295
+     ff4:	b.n	dba <run_layer+0x162>
+     ff6:	ldr	r2, [pc, #384]	; (1178 <run_layer+0x520>)
+     ff8:	ldr	r4, [pc, #384]	; (117c <run_layer+0x524>)
+     ffa:	ldr	r1, [r3, #4]
+     ffc:	add	r2, pc
+     ffe:	add	r4, pc
+    1000:	b.n	fd2 <run_layer+0x37a>
+    1002:	ldr	r4, [pc, #380]	; (1180 <run_layer+0x528>)
+    1004:	movw	lr, #34463	; 0x869f
+    1008:	movt	lr, #1
+    100c:	add	r4, pc
+    100e:	add.w	ip, r4, #6094848	; 0x5d0000
+    1012:	add.w	ip, ip, #4096	; 0x1000
+    1016:	ldr.w	r6, [ip, #3976]	; 0xf88
+    101a:	cmp	r6, lr
+    101c:	bgt.n	110e <run_layer+0x4b6>
+    101e:	rsb	r0, r6, r6, lsl #4
+    1022:	adds	r6, #1
+    1024:	str.w	r6, [ip, #3976]	; 0xf88
+    1028:	lsls	r0, r0, #2
+    102a:	ldr	r6, [sp, #64]	; 0x40
+    102c:	add.w	r0, r0, #102912	; 0x19200
+    1030:	adds	r0, #8
+    1032:	str	r6, [r4, r0]
+    1034:	add	r0, r4
+    1036:	ldr	r6, [r5, #32]
+    1038:	add.w	r4, r4, #6127616	; 0x5d8000
+    103c:	add.w	r4, r4, #16384	; 0x4000
+    1040:	str	r6, [r0, #4]
+    1042:	ldr	r6, [r5, #24]
+    1044:	str	r6, [r0, #8]
+    1046:	ldr	r6, [sp, #32]
+    1048:	ldr	r6, [r6, #4]
+    104a:	str	r6, [r0, #12]
+    104c:	ldr	r6, [sp, #32]
+    104e:	ldr	r6, [r6, #12]
+    1050:	str	r6, [r0, #16]
+    1052:	ldr	r6, [sp, #32]
+    1054:	ldr	r6, [r6, #16]
+    1056:	str	r6, [r0, #20]
+    1058:	ldr	r6, [sp, #32]
+    105a:	ldr	r6, [r6, #20]
+    105c:	str	r6, [r0, #24]
+    105e:	ldr	r6, [sp, #32]
+    1060:	ldr	r6, [r6, #24]
+    1062:	str	r6, [r0, #28]
+    1064:	ldr	r6, [r3, #88]	; 0x58
+    1066:	str	r6, [r0, #32]
+    1068:	ldr	r6, [r3, #4]
+    106a:	str	r6, [r0, #36]	; 0x24
+    106c:	ldr	r6, [r3, #52]	; 0x34
+    106e:	strd	r7, r2, [r0, #44]	; 0x2c
+    1072:	str	r6, [r0, #40]	; 0x28
+    1074:	ldr.w	r2, [r4, #152]	; 0x98
+    1078:	str	r2, [r0, #52]	; 0x34
+    107a:	ldr.w	r2, [r4, #156]	; 0x9c
+    107e:	str	r2, [r0, #56]	; 0x38
+    1080:	b.n	dd0 <run_layer+0x178>
+    1082:	ldr	r4, [pc, #256]	; (1184 <run_layer+0x52c>)
+    1084:	mov.w	r3, #256	; 0x100
+    1088:	ldr	r1, [pc, #252]	; (1188 <run_layer+0x530>)
+    108a:	movs	r5, #52	; 0x34
+    108c:	str	r0, [sp, #8]
+    108e:	movw	r0, #8088	; 0x1f98
+    1092:	add	r4, pc
+    1094:	movt	r0, #93	; 0x5d
+    1098:	add	r1, pc
+    109a:	movs	r2, #1
+    109c:	strd	r1, r5, [sp]
+    10a0:	add	r0, r4
+    10a2:	mov	r1, r3
+    10a4:	blx	7c4 <__snprintf_chk@plt>
+    10a8:	mvn.w	r0, #2
+    10ac:	b.n	dba <run_layer+0x162>
+    10ae:	ldr	r4, [pc, #220]	; (118c <run_layer+0x534>)
+    10b0:	movw	r0, #8088	; 0x1f98
+    10b4:	ldr	r1, [pc, #216]	; (1190 <run_layer+0x538>)
+    10b6:	movs	r5, #52	; 0x34
+    10b8:	ldr	r2, [r3, #52]	; 0x34
+    10ba:	movt	r0, #93	; 0x5d
+    10be:	mov.w	r3, #256	; 0x100
+    10c2:	add	r4, pc
+    10c4:	add	r1, pc
+    10c6:	add	r0, r4
+    10c8:	str	r2, [sp, #8]
+    10ca:	movs	r2, #1
+    10cc:	strd	r1, r5, [sp]
+    10d0:	mov	r1, r3
+    10d2:	blx	7c4 <__snprintf_chk@plt>
+    10d6:	mov.w	r0, #4294967295
+    10da:	b.n	dba <run_layer+0x162>
+    10dc:	mov	r7, r9
+    10de:	b.n	d78 <run_layer+0x120>
+    10e0:	mov	sl, r4
+    10e2:	mov	r7, r4
+    10e4:	b.n	d78 <run_layer+0x120>
+    10e6:	ldr	r2, [sp, #64]	; 0x40
+    10e8:	mov.w	r3, #256	; 0x100
+    10ec:	ldr	r4, [pc, #164]	; (1194 <run_layer+0x53c>)
+    10ee:	strd	r0, r2, [sp, #4]
+    10f2:	movw	r0, #8088	; 0x1f98
+    10f6:	add	r4, pc
+    10f8:	movt	r0, #93	; 0x5d
+    10fc:	add	r0, r1
+    10fe:	movs	r2, #1
+    1100:	mov	r1, r3
+    1102:	str	r4, [sp, #0]
+    1104:	blx	7c4 <__snprintf_chk@plt>
+    1108:	mvn.w	r0, #1
+    110c:	b.n	dba <run_layer+0x162>
+    110e:	ldr	r1, [pc, #136]	; (1198 <run_layer+0x540>)
+    1110:	movw	r2, #34464	; 0x86a0
+    1114:	movt	r2, #1
+    1118:	mov.w	r3, #256	; 0x100
+    111c:	strd	r2, r0, [sp, #4]
+    1120:	movw	r0, #8088	; 0x1f98
+    1124:	add	r1, pc
+    1126:	movt	r0, #93	; 0x5d
+    112a:	str	r1, [sp, #0]
+    112c:	movs	r2, #1
+    112e:	add	r0, r4
+    1130:	mov	r1, r3
+    1132:	blx	7c4 <__snprintf_chk@plt>
+    1136:	mvn.w	r0, #3
+    113a:	b.n	dba <run_layer+0x162>
+    113c:	.word	0x0023c4e8
+    1140:	.word	0x0023c4bc
+    1144:	.word	0x0023c4a0
+    1148:	.word	0x0023c45a
+    114c:	.word	0x0023c3ca
+    1150:	.word	0x00003f8a
+    1154:	.word	0x0023c374
+    1158:	.word	0x0023c296
+    115c:	.word	0x00003e58
+    1160:	.word	0x0023c1fc
+    1164:	.word	0x00003dbe
+    1168:	.word	0x0023c1c2
+    116c:	.word	0x00003d58
+    1170:	.word	0x0023c19e
+    1174:	.word	0x00003d80
+    1178:	.word	0x0023c170
+    117c:	.word	0x00003d52
+    1180:	.word	0x0023c160
+    1184:	.word	0x0023c0da
+    1188:	.word	0x00003c70
+    118c:	.word	0x0023c0aa
+    1190:	.word	0x00003c8c
+    1194:	.word	0x00003cb6
+    1198:	.word	0x00003c68
