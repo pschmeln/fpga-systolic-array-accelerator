@@ -2,9 +2,12 @@
 
 **Status: run of record PASS on every correctness check and every pre-run gate;
 four AFTER checks and three expectations FAILED (listed first, below, with
-their cause); the independent repeat R1 has NOT run yet.** So X4 is not
-"built" yet: R1 is required before that (addendum R1), and its reboot needs
-the owner's OK.
+their cause). The independent repeat R1 (fresh boot, 2026-12-22) passed every
+correctness check again but FAILED R1's reproducibility criterion: 10 of 29
+mode/M medians moved by more than 5 % (all faster in R1) and 3 expectation
+verdicts changed (section "R1", below).** So X4 is not "built". Per the
+addendum's FAIL clause, both runs are recorded and any paper number takes the
+SLOWER X4 and the FASTER E7 of the two runs (`x4_r1_compare.csv`, last block).
 
 **What:** the X1b system with its Python/NumPy host replaced by compiled C on the
 A9. Same overlay (`overlays/x1b`, unchanged RTL), same network, same images.
@@ -150,13 +153,103 @@ The ratios held: X4 rep8 vs NEON 1 core 1.71x / 1.72x at M = 100 / 1000
 (record 1.74x / 1.74x). NEON on one core is the number that moves most between
 sessions; R1's 5 % criterion will test exactly that.
 
+## R1: independent repeat on a fresh boot (addendum R1): **FAIL**
+
+How it was run (2026-12-22): a new board folder `~/jupyter_notebooks/x4_r1`
+filled from the **committed** sources (each file `git show HEAD:<path>`, CR
+stripped; MD5s equal to the run of record's manifest, checked on the PC
+before upload and again on the board, `raw/r1/x4_manifest_r1.txt`); the PC
+checks re-run fresh (`raw/r1/pc_check_r1.txt`, `raw/r1/pc_mutation_check_r1.txt`,
+RESULT: PASS, same lines as the record's). Then ONE `sudo reboot` (06:40 UTC;
+back on the network after ~1.5 min; nothing else changed on the board), and
+as root `bash x4_chost/run_x4.sh x4_r1_2026-12-22.txt reverse`: libx4.so
+rebuilt from those sources (md5 `eddd32fd...`, **identical** to the run of
+record's library, `raw/r1/build/build_log.txt`), new Python process, new
+buffers, mode order **reversed**, 7 timed repeats, all 10,000 images.
+06:43:51-06:50:06 UTC, RESULT: PASS, EXIT 0 (`raw/r1/x4_r1_2026-12-22.txt`).
+Analysis: `python python/x4_analyze.py` (`raw/r1/x4_analyze_r1.txt`).
+
+| R1 criterion (addendum) | Result |
+| --- | --- |
+| Fresh boot (Peter's OK, Dec 22) | yes: one reboot at 06:40 UTC, run started ~3 min after boot |
+| Sources rebuilt from the commit, MD5s logged and equal (CR stripped) | **PASS** (D1 gate; all 15 sources) |
+| Every correctness check again | **PASS**: all 30 GATE lines, both RECORD lines and E1post PASS (`x4_gates_r1.csv`); 12 runs of 10,000 images, each 10,000/10,000 bit-exact, 9,801 correct = 98.01 %, SHA 14c48cfdac2a5d3f (`x4_10k_runs_r1.csv`); C3/N15/K1 on 16,320 + 202,200 counted jobs, 0 wrong probes |
+| Every X4 and control median within 5 % of the record, or inside the wider of the two runs' [Q1 - 1.5 IQR, Q3 + 1.5 IQR] | **FAIL**: 19 of 29 PASS, 10 FAIL (below) |
+| Every expectation verdict X1-X7 the same | **FAIL**: 17 equal, 3 changed, all in X3 (controls vs their E7/X1b records): e7_neon M = 100 and 1000 PASS -> FAIL (-9.2 / -9.9 % vs the E7 record), x1b M = 1000 FAIL -> PASS. X1, X2, X4, X5, X6, X7 unchanged |
+
+Medians, ms per image (`x4_r1_compare.csv`; every mode in that file):
+
+| M | mode | record | R1 | change | 5 % | wider IQR range | verdict |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | X4 rep8 | 0.2963 | 0.2898 | -2.2 % | yes | yes | PASS |
+| 1 | E7 NEON 1 core | 0.1066 | 0.0964 | -9.6 % | no | yes | PASS |
+| 1 | X1b Python | 4.1001 | 4.1331 | +0.8 % | yes | yes | PASS |
+| 100 | X4 rep8 | 0.0497 | 0.0477 | -3.9 % | yes | no | PASS |
+| 100 | E7 NEON 1 core | 0.0866 | 0.0805 | -7.1 % | no | no | **FAIL** |
+| 100 | E7 NEON 2 cores | 0.0444 | 0.0445 | +0.4 % | yes | yes | PASS |
+| 100 | X1b Python | 0.3282 | 0.3164 | -3.6 % | yes | no | PASS |
+| 1000 | X4 rep8 | 0.0496 | 0.0464 | -6.5 % | no | no | **FAIL** |
+| 1000 | X4 share | 0.0489 | 0.0460 | -6.0 % | no | no | **FAIL** |
+| 1000 | E7 NEON 1 core | 0.0861 | 0.0796 | -7.6 % | no | no | **FAIL** |
+| 1000 | E7 NEON 2 cores | 0.0406 | 0.0407 | +0.5 % | yes | yes | PASS |
+| 1000 | X1b Python | 0.3311 | 0.3164 | -4.4 % | yes | no | PASS |
+
+The other FAILs: E7 NEON timed at M = 100 and 1000, and X4 rep8 timed and
+counted and X4 share timed and counted at M = 1000 (all -5.9 to -7.5 %).
+
+What the failure is: **R1 was faster almost everywhere**: X4 by 6-6.5 % at
+M = 1000 (1-4 % at M = 1 and 100), NEON on 1 core by 7-10 % at every M, X1b
+by up to 4.4 %, while NEON on 2 cores did not move (+0.4 / +0.5 %). The ratios moved less than the medians
+because both sides got faster: X4 rep8 vs NEON 1 core 1.69x / 1.72x at
+M = 100 / 1000 in R1 (record 1.74x / 1.74x); X4 vs X1b 6.6x / 6.8x (record
+6.6x / 6.7x); X4 (1 core) vs NEON 2 cores 8 % / 14 % slower (record 12 % /
+22 %). The like-for-like ratio (T2 b) is **6.06x** in R1 vs 6.61x in the
+record: the fabric did not change (0.00852 ms/image both runs), NEON's matmul
+stages did (0.0516 vs 0.0563 ms).
+
+Cause: **not known.** Same bitstream, same library bytes, same clocks (A9
+650 MHz, FCLK0 100 MHz), same kernel. What differs: the fresh boot (CMA
+buffer placement, page cache, whatever ran in the earlier boot), the order,
+and the folder. Observations that bound it: the run of record's boot had been
+up ~1.4 h when it started; the same-boot notebook repeat minutes after the
+record was already 2.5-10 % faster on the 1-core modes; R1 has
+new order effects the record did not (S1a/S1b FAIL in R1: NEON 1 core at M = 1
++11.8 % between first and last place in a repeat, X1b +10.5 %; in the record
+the worst was 2.7 %). So single-core timing on this board moves by up to
+~10 % between sessions, and with the order, more than the 5 % R1 allows. A
+hypothesis, untested: memory-system state (CMA / page placement, L2 contents
+left by the previous mode). Testing it needs more board sessions, which is a
+decision for the Manager.
+
+Other check changes in R1 (AFTER checks, not part of the R1 criterion):
+S1a and S1b PASS -> FAIL (above); E1, E2, F3, W1 FAIL in both runs; X4 (waits)
+FAIL in both (158,902 vs 156,337 wait cycles over 8,160 rep8 jobs).
+
+Per the addendum's FAIL clause, numbers for the paper (slower X4, faster E7
+of the two runs; `x4_r1_compare.csv`, last block): X4 rep8 0.2963 / 0.0497 /
+0.0496 ms/image (the record's); E7 NEON 1 core 0.0964 / 0.0805 / 0.0796 (R1's);
+2 cores 0.0443 / 0.0406 (R1's standalone at M = 100, the record's at 1000).
+**X4 vs NEON 1 core: 0.33x (slower) / 1.62x / 1.60x; vs NEON 2 cores: 0.89x /
+0.82x.**
+
+Correction found while evaluating R1: `python/x4_analyze.py`'s R1 comparison
+used the UNION of the two runs' IQR ranges, which always holds both medians,
+so the "or within the IQR range" alternative could never fail (with it, all
+29 medians showed PASS). Fixed before this README was written: the wider of the
+two ranges, both medians inside it (stricter; the code comment says so). The
+overall verdict is FAIL either way, because 3 X3 verdicts changed. Re-running
+the analyzer leaves every `*_record*` file byte-identical (git shows no change).
+
+R1 files: `x4_reps_r1.csv`, `x4_summary_r1.csv`, `x4_checks_r1.csv`,
+`x4_compare_r1.csv`, `x4_gates_r1.csv`, `x4_10k_runs_r1.csv`,
+`x4_calib_r1.csv`, `x4_e7_standalone_r1.csv`, `x4_env_r1.txt`,
+`x4_jobs_r1_*.csv`, `x4_r1_compare.csv`; `raw/r1/` (run log, E7 standalone
+pre/post, build log and `run_layer` disassembly, manifest, PC logs, analyzer
+output, regression logs).
+
 ### Not done in this run
 
-- **R1** (addendum): an independent second run in a fresh folder with the
-  library rebuilt from the committed sources and the mode order reversed. It
-  needs a reboot, and a reboot needs the owner's OK. If the reboot is refused,
-  R1 runs in the same boot and is recorded as "R1 same boot" (what that leaves
-  untested is in the addendum). Until R1 passes, X4 is not built.
+- (R1 has since run: see "R1" above. It FAILED; X4 is not built.)
 - No per-image int32 overflow check in the C host (RV1 R-17): by B1, no int8
   input in [-127, 127] can overflow either layer with these weights.
 

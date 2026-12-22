@@ -1,0 +1,16 @@
+# md5 of the committed sources (git blobs at e51a759, CR stripped), Tue Dec 22 06:37:00 UTC 2026
+43a7ee11972c5456696ba0f7a92c247e e3d_mlp.py
+ee008a1bd6bc5278fa46d8e6253c6802 e5_timing.py
+df64357faf0ae0f87e3d00a36cb4175e x1a_lean.py
+c236f5f874c5b2b08a609fd78ae74a8a x1b_kacc.py
+97fd4fa923d73c2b9439f043f3b475a7 x4_layout.py
+2ef541d84cb560bdf02a1e18c3e49c39 x4_chost.py
+9b824e84e5148e2bd74aaade7d6c7caf golden_model.py
+32216f98e15b349e1c395a4220357cd0 quantize.py
+e1755fe8e05a31b73e53f0d5081c7105 data.py
+55b6613d452490d2fdfdd6621a081950 x4_chost/x4_host.c
+0523ae5fa8084abcde11431550dcb2d1 x4_chost/build.sh
+1ef238f226402fbae1b65e99f21066aa x4_chost/hog.c
+57c02dbd803c520005328d3bdd4e9e84 x4_chost/run_x4.sh
+3130bd5e376641cb27ea51e5b677466f e7_cpu/mlp_neon.c
+02b705085bfe99b9e9827cdd9628dde5 e7_cpu/mlp.h

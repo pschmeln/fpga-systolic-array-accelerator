@@ -1,0 +1,33 @@
+check,kind,result,detail
+S3,AFTER,PASS,"all 7 values, min, max, IQR in x4_summary; outliers > Q3+1.5 IQR: M=1 x1b: rep6=5.143462; M=1 x4_share: rep5=2.467882; M=1 x4_share_counted: rep4=3.217283; M=100 x1b: rep2=0.318641; M=100 x4_rep8: rep4=0.048818; M=100 x4_share: rep4=0.067930; M=100 x4_share_timed: rep4=0.068001; M=1000 e7_neon_timed: rep2=0.080181"
+E1,AFTER,FAIL,"e7_neon M=1: in-library 0.0964 vs standalone pre 0.1007 / post 0.1013 (-4.6 %); e7_neon M=100: in-library 0.0805 vs standalone pre 0.0928 / post 0.0817 (-7.8 %); e7_neon M=1000: in-library 0.0796 vs standalone pre 0.0892 / post 0.0812 (-6.6 %); e7_neon2t M=100: in-library 0.0445 vs standalone pre 0.0442 / post 0.0444 (+0.6 %); e7_neon2t M=1000: in-library 0.0407 vs standalone pre 0.0413 / post 0.0417 (-1.9 %); ratios below use the FASTER of the two (addendum E1, CHANGED)"
+E2,AFTER,FAIL,M=1: X4 quantize 0.02904 vs E7 0.02539 ms/image (+14.4 %); M=100: X4 quantize 0.02652 vs E7 0.02376 ms/image (+11.6 %); M=1000: X4 quantize 0.02563 vs E7 0.02291 ms/image (+11.8 %)
+S1a,AFTER,FAIL,"18 mode/M with both a first and a last occurrence; worst M=1 e7_neon +11.8 %; over 3 %: M=1 e7_neon +11.8 %, M=1 x4_rep8_counted +3.8 %"
+S1b,AFTER,FAIL,"first half vs second half of the order, every mode/M; worst M=1 e7_neon +11.8 %; over 3 %: M=1 e7_neon +11.8 % (3/4 reps), M=1 x1b +10.5 % (3/4 reps)"
+W1,AFTER,FAIL,"208 calls; largest gap at M>=100: 20.23 % (M=100 x4_share); FAILS: M=1 e7_neon_timed rep 0: C 10.518 ms, Python 12.041 ms (12.65 %); M=1 e7_neon rep 0: C 9.628 ms, Python 11.893 ms (19.05 %); M=1 e7_neon_timed rep 1: C 11.651 ms, Python 13.374 ms (12.88 %); M=1 x4_rep8_counted rep 5: C 31.548 ms, Python 35.119 ms (10.17 %); M=1 e7_neon rep 5: C 10.027 ms, Python 11.941 ms (16.03 %); M=1 e7_neon_timed rep 6: C 10.550 ms, Python 12.192 ms (13.47 %); M=1 e7_neon rep 6: C 9.637 ms, Python 13.780 ms (30.06 %); M=100 e7_neon_timed rep 0: C 8.202 ms, Python 8.660 ms (5.30 %)"
+W2,AFTER,PASS,"timed residual in [0, 3 %) on every timed call; instrumentation cost vs plain: M=1 rep8: timed +6.4 %, counted +8.9 %; M=1 share: timed +0.5 %, counted +31.4 %; M=100 rep8: timed -0.0 %, counted +0.5 %; M=100 share: timed +0.3 %, counted +10.4 %; M=1000 rep8: timed +0.3 %, counted +0.4 %; M=1000 share: timed -0.1 %, counted +1.2 %"
+F3,AFTER,FAIL,"48 plain calls: rep8 CYC_TOTAL = formula, share CYC_ADV = 8(M+14) + identity; polls >= 10 x batches; share IN_WAIT of the last L2 job: [2144, 2149, 2152, 2156, 2162, 2185]...; FAILS: M=1 x4_rep8 rep 0 cyc 212 inw 17; M=1 x4_rep8 rep 1 cyc 213 inw 18; M=1 x4_rep8 rep 2 cyc 213 inw 18; M=1 x4_rep8 rep 3 cyc 213 inw 18; M=1 x4_rep8 rep 4 cyc 212 inw 17; M=1 x4_rep8 rep 5 cyc 213 inw 18"
+C3/N15/K1 (timing run),AFTER,PASS,"48 counted calls, 16320 jobs, every job checked; share probes 816 run, 0 wrong"
+X1 M=1,EXPECT,PASS,x4_rep8 0.2898 ms/image vs predicted ~0.265 (0.22-0.33)
+X1 M=100,EXPECT,PASS,x4_rep8 0.0477 ms/image vs predicted ~0.051 (0.042-0.068)
+X1 M=1000,EXPECT,PASS,x4_rep8 0.0464 ms/image vs predicted ~0.05 (0.04-0.065)
+X2 M=1,EXPECT,PASS,"x4_rep8 vs e7_neon (in-library): A slower (0/7 reps faster), medians 0.2898 vs 0.0964; wanted A slower"
+X2 M=100,EXPECT,PASS,"x4_rep8 vs e7_neon (in-library): A faster (7/7 reps faster), medians 0.0477 vs 0.0805; wanted A faster"
+X2 M=1000,EXPECT,PASS,"x4_rep8 vs e7_neon (in-library): A faster (7/7 reps faster), medians 0.0464 vs 0.0796; wanted A faster"
+X3 e7_neon M=1,EXPECT,FAIL,"0.0964 vs record 0.1134 (-15.0 %) (M = 1 record used n = 10 images; here n = 100, S4)"
+X3 e7_neon M=100,EXPECT,FAIL,0.0805 vs record 0.0886 (-9.2 %)
+X3 e7_neon M=1000,EXPECT,FAIL,0.0796 vs record 0.0883 (-9.9 %)
+X3 e7_neon2t M=100,EXPECT,PASS,0.0445 vs record 0.0448 (-0.6 %)
+X3 e7_neon2t M=1000,EXPECT,PASS,0.0407 vs record 0.0416 (-2.1 %)
+X3 x1b M=1,EXPECT,PASS,"4.1331 vs record 3.976 (+4.0 %) (M = 1 record used n = 10 images; here n = 100, S4)"
+X3 x1b M=100,EXPECT,PASS,0.3164 vs record 0.3171 (-0.2 %)
+X3 x1b M=1000,EXPECT,PASS,0.3164 vs record 0.3097 (+2.2 %)
+"X4 (waits, timing run)",EXPECT,FAIL,rep8 counted: IN_WAIT + OUT_WAIT summed over 8160 jobs = 158902
+X5 M=1,EXPECT,PASS,"share vs rep8: A slower (0/7 reps faster), medians 2.4215 vs 0.2898; wanted A slower"
+X5 M=100,EXPECT,PASS,"share vs rep8: A slower (0/7 reps faster), medians 0.0669 vs 0.0477; wanted A slower"
+X5 M=1000,EXPECT,PASS,"share vs rep8: A faster (7/7 reps faster), medians 0.0460 vs 0.0464; wanted A faster"
+S2 X4 1 core vs E7 2 cores M=100,AFTER,PASS,"x4_rep8 vs e7_neon2t (in-library): A slower (0/7 reps faster), medians 0.0477 vs 0.0445"
+S2 X4 1 core vs E7 2 cores M=1000,AFTER,PASS,"x4_rep8 vs e7_neon2t (in-library): A slower (0/7 reps faster), medians 0.0464 vs 0.0407"
+X6,EXPECT,PASS,x4_rep8 0.0464 vs E7 2 cores 0.0407 (faster of in-library and standalone): +13.8 %
+X7 (a) counters,EXPECT,PASS,NEON L1+L2 matmul stages 0.05163 ms/image vs array counters 0.00849 -> 6.08x (predicted 6-8x)
+T2 (b) wall,AFTER,PASS,"NEON L1+L2 matmul stages 0.05163 vs X4 l1_jobs + l2_jobs wall 0.00852 ms/image -> 6.06x. Boundaries: (a) array busy cycles only, no DMA set-up, no fill, no read-out; (b) from the first register write of a layer to the end of its last S2MM poll, incl. job control and DMA streaming, no fill/read-out. Any like-for-like claim uses (b)."

@@ -1,0 +1,69 @@
+== date_utc 2026-12-22 06:43:16  host armv7l 6.6.10-xilinx-v2024.1-g3c0eca68c652
+== compiler
+gcc (Ubuntu 11.2.0-19ubuntu1) 11.2.0
+== flags
+COMMON = -O3 -mcpu=cortex-a9 -mtune=cortex-a9 -mfpu=neon -mfloat-abi=hard -std=gnu11 -Wall -Wextra   (identical to sw/e7_cpu/build.sh)
+LIB    = -fPIC -shared
+x4_host.c, ../e7_cpu/mlp_neon.c: COMMON LIB -I../e7_cpu; link -lpthread
+== sources (md5, as on the board; CR stripped: tr -d '\r' | md5sum)
+55b6613d452490d2fdfdd6621a081950  55b6613d452490d2fdfdd6621a081950  x4_host.c
+1ef238f226402fbae1b65e99f21066aa  1ef238f226402fbae1b65e99f21066aa  hog.c
+0523ae5fa8084abcde11431550dcb2d1  0523ae5fa8084abcde11431550dcb2d1  build.sh
+3130bd5e376641cb27ea51e5b677466f  3130bd5e376641cb27ea51e5b677466f  ../e7_cpu/mlp_neon.c
+02b705085bfe99b9e9827cdd9628dde5  02b705085bfe99b9e9827cdd9628dde5  ../e7_cpu/mlp.h
+== built libx4.so  md5 eddd32fd24a1b5daf4fc7efd78a78448
+== built libx4_nobar.so  md5 b55eb55a91184e6abf646787bd71420e
+== built hog  md5 c0e098853ac032ac9b59b3067ec7a24d
+== exported functions
+  00002930 T e7_run
+  00003118 T forward_neon
+  0000119c T now_ns
+  00002ca0 T x4_calib
+  000011f4 T x4_error
+  000012c4 T x4_init
+  00001248 T x4_job_fields
+  00001220 T x4_jobs
+  0000124c T x4_layer_size
+  00001208 T x4_njobs
+  00001230 T x4_polls
+  00001268 T x4_probe_bad
+  00001250 T x4_probe_runs
+  000015a4 T x4_run
+  00001280 T x4_set_probe
+  00002f5c T x4_time_job
+== NEON integer instructions in forward_neon (E7's kernel)
+forward_neon: 128 NEON multiply/accumulate
+== F2: no CPU matmul on the X4 path
+  cmp64            calls to forward_neon/e7_*: 0   vmull.s8/vmlal.s8: 0
+  fill             calls to forward_neon/e7_*: 0   vmull.s8/vmlal.s8: 0
+  now_ns           calls to forward_neon/e7_*: 0   vmull.s8/vmlal.s8: 0
+  read_out         calls to forward_neon/e7_*: 0   vmull.s8/vmlal.s8: 0
+  run_layer        calls to forward_neon/e7_*: 0   vmull.s8/vmlal.s8: 0
+  x4_calib         calls to forward_neon/e7_*: 0   vmull.s8/vmlal.s8: 0
+  x4_error         calls to forward_neon/e7_*: 0   vmull.s8/vmlal.s8: 0
+  x4_init          calls to forward_neon/e7_*: 0   vmull.s8/vmlal.s8: 0
+  x4_job_fields    calls to forward_neon/e7_*: 0   vmull.s8/vmlal.s8: 0
+  x4_jobs          calls to forward_neon/e7_*: 0   vmull.s8/vmlal.s8: 0
+  x4_layer_size    calls to forward_neon/e7_*: 0   vmull.s8/vmlal.s8: 0
+  x4_njobs         calls to forward_neon/e7_*: 0   vmull.s8/vmlal.s8: 0
+  x4_polls         calls to forward_neon/e7_*: 0   vmull.s8/vmlal.s8: 0
+  x4_probe_bad     calls to forward_neon/e7_*: 0   vmull.s8/vmlal.s8: 0
+  x4_probe_runs    calls to forward_neon/e7_*: 0   vmull.s8/vmlal.s8: 0
+  x4_run           calls to forward_neon/e7_*: 0   vmull.s8/vmlal.s8: 0
+  x4_set_probe     calls to forward_neon/e7_*: 0   vmull.s8/vmlal.s8: 0
+  x4_time_job      calls to forward_neon/e7_*: 0   vmull.s8/vmlal.s8: 0
+F2 PASS
+== O1: barriers in run_layer
+  libx4.so run_layer: dsb st 1, dsb sy 1 (want 1 and 1); libx4_nobar.so run_layer: dsb 0 (want 0)
+  every dsb in libx4.so, by function:
+    <run_layer>: c7c: dsb st
+    <run_layer>: e2a: dsb sy
+    <x4_run>: 24cc: dsb st
+    <x4_run>: 2692: dsb sy
+    <x4_calib>: 2de4: dsb st
+    <x4_calib>: 2f34: dsb st
+    <x4_time_job>: 2f92: dsb st
+    <x4_time_job>: 3086: dsb sy
+  run_layer is called, not inlined: 5 call sites
+O1 PASS (counts; placement: see dis_run_layer.txt)
+BUILD OK

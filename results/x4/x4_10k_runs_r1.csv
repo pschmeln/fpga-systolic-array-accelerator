@@ -1,0 +1,13 @@
+mode,M,images,bit_exact,correct,accuracy_pct,scores_sha256_16,jobs_counted,jobs_no_wait,counted_checks,c_total_s,result
+x4_rep8,1,10000,10000,9801,98.01,14c48cfdac2a5d3f,,,,2.878,PASS
+x4_rep8_counted,1,10000,10000,9801,98.01,14c48cfdac2a5d3f,100000,3,ok,3.146,PASS
+x4_rep8,100,10000,10000,9801,98.01,14c48cfdac2a5d3f,,,,0.474,PASS
+x4_rep8_counted,100,10000,10000,9801,98.01,14c48cfdac2a5d3f,1000,0,ok,0.470,PASS
+x4_rep8,1000,10000,10000,9801,98.01,14c48cfdac2a5d3f,,,,0.465,PASS
+x4_rep8_counted,1000,10000,10000,9801,98.01,14c48cfdac2a5d3f,100,0,ok,0.465,PASS
+x4_share,1,10000,10000,9801,98.01,14c48cfdac2a5d3f,,,,24.174,PASS
+x4_share_counted,1,10000,10000,9801,98.01,14c48cfdac2a5d3f,100000,0,ok probe 10000/10000 bad 0,31.762,PASS
+x4_share,100,10000,10000,9801,98.01,14c48cfdac2a5d3f,,,,0.661,PASS
+x4_share_counted,100,10000,10000,9801,98.01,14c48cfdac2a5d3f,1000,0,ok probe 100/100 bad 0,0.731,PASS
+x4_share,1000,10000,10000,9801,98.01,14c48cfdac2a5d3f,,,,0.459,PASS
+x4_share_counted,1000,10000,10000,9801,98.01,14c48cfdac2a5d3f,100,0,ok probe 10/10 bad 0,0.467,PASS

@@ -1,0 +1,157 @@
+X4 start 2026-12-22 06:43:51 UTC  tag r1  reps 7  warmup 1  order REVERSED (R1)
+md5 20d93ac98d352da65bd3ee6f1414b4ca  accel.bit  (PC n/a)
+md5 ff77ea8c1c62defb075803fea6b5e993  accel.hwh  (PC n/a)
+md5 a257f2262d5fa19b6528a272e272e4b5  e4_data.npz  (PC n/a)
+md5 43a7ee11972c5456696ba0f7a92c247e  e3d_mlp.py  (PC 43a7ee11972c5456696ba0f7a92c247e)
+md5 ee008a1bd6bc5278fa46d8e6253c6802  e5_timing.py  (PC ee008a1bd6bc5278fa46d8e6253c6802)
+md5 df64357faf0ae0f87e3d00a36cb4175e  x1a_lean.py  (PC df64357faf0ae0f87e3d00a36cb4175e)
+md5 c236f5f874c5b2b08a609fd78ae74a8a  x1b_kacc.py  (PC c236f5f874c5b2b08a609fd78ae74a8a)
+md5 97fd4fa923d73c2b9439f043f3b475a7  x4_layout.py  (PC 97fd4fa923d73c2b9439f043f3b475a7)
+md5 2ef541d84cb560bdf02a1e18c3e49c39  x4_chost.py  (PC 2ef541d84cb560bdf02a1e18c3e49c39)
+md5 9b824e84e5148e2bd74aaade7d6c7caf  golden_model.py  (PC 9b824e84e5148e2bd74aaade7d6c7caf)
+md5 32216f98e15b349e1c395a4220357cd0  quantize.py  (PC 32216f98e15b349e1c395a4220357cd0)
+md5 e1755fe8e05a31b73e53f0d5081c7105  data.py  (PC e1755fe8e05a31b73e53f0d5081c7105)
+md5 55b6613d452490d2fdfdd6621a081950  x4_chost/x4_host.c  (PC 55b6613d452490d2fdfdd6621a081950)
+md5 0523ae5fa8084abcde11431550dcb2d1  x4_chost/build.sh  (PC 0523ae5fa8084abcde11431550dcb2d1)
+md5 1ef238f226402fbae1b65e99f21066aa  x4_chost/hog.c  (PC 1ef238f226402fbae1b65e99f21066aa)
+md5 57c02dbd803c520005328d3bdd4e9e84  x4_chost/run_x4.sh  (PC 57c02dbd803c520005328d3bdd4e9e84)
+md5 3130bd5e376641cb27ea51e5b677466f  e7_cpu/mlp_neon.c  (PC 3130bd5e376641cb27ea51e5b677466f)
+md5 02b705085bfe99b9e9827cdd9628dde5  e7_cpu/mlp.h  (PC 02b705085bfe99b9e9827cdd9628dde5)
+GATE D1: PASS  sources = PC manifest (CR stripped); libx4.so loaded by path /home/xilinx/jupyter_notebooks/x4_r1/x4_chost/libx4.so md5 eddd32fd24a1b5daf4fc7efd78a78448, build log ['eddd32fd24a1b5daf4fc7efd78a78448']
+ENV date_utc 2026-12-22 06:43:57
+ENV pynq 3.1.1  numpy 1.21.5  python 3.10.4
+ENV kernel 6.6.10-xilinx-v2024.1-g3c0eca68c652  machine armv7l
+ENV cpu_mhz (pynq Clocks.cpu_mhz) 650.0
+ENV fclk0_mhz 100.0
+ENV nproc 2  affinity [0, 1]
+ENV loadavg 1.38 0.96 0.40 2/97 1104
+ENV cpufreq dir cpu0 exists False
+ENV cpu0 online 1 (boot cpu)  governor <No such file or directory>  cur_freq_khz <No such file or directory>
+ENV cpu1 online 1  governor <No such file or directory>  cur_freq_khz <No such file or directory>
+ENV cpuinfo processor	: 0
+ENV cpuinfo model name	: ARMv7 Processor rev 0 (v7l)
+ENV cpuinfo BogoMIPS	: 325.00
+ENV cpuinfo CPU part	: 0xc09
+ENV cpuinfo processor	: 1
+ENV cpuinfo model name	: ARMv7 Processor rev 0 (v7l)
+ENV cpuinfo BogoMIPS	: 325.00
+ENV cpuinfo CPU part	: 0xc09
+ENV timer perf_counter_ns: implementation clock_gettime(CLOCK_MONOTONIC), monotonic True, resolution 1e-09 s
+GATE D2: PASS  bit/hwh md5 ok, INFO 0x08200808, MMAX 1024, FCLK0 100.0 MHz
+GATE D3: PASS  e4_data.npz md5 ok; golden recomputed in-run (81 s), golden scores SHA 14c48cfdac2a5d3f
+SETUP x4: x4_init 1.498 ms (incl. E7 weight packing), allocate + weight write of 24 layers 256.9 ms total
+BUF rep8  M=1     L1 in 0x15850000 out 0x1584a000  L2 in 0x1584c000 out 0x1584e000
+BUF rep8  M=7     L1 in 0x158e0000 out 0x1586c000  L2 in 0x1586e000 out 0x158f8000
+BUF rep8  M=100   L1 in 0x15900000 out 0x15860000  L2 in 0x15868000 out 0x1585e000
+BUF rep8  M=333   L1 in 0x16100000 out 0x159c0000  L2 in 0x159b0000 out 0x159a8000
+BUF rep8  M=1000  L1 in 0x15a00000 out 0x15880000  L2 in 0x158c0000 out 0x15870000
+BUF rep8  M=1024  L1 in 0x16400000 out 0x16040000  L2 in 0x16080000 out 0x159e0000
+BUF share M=1     L1 in 0x158fa000 out 0x158fc000  L2 in 0x158fe000 out 0x159ae000  w 0x159f0000/0x159a6000
+BUF share M=7     L1 in 0x16008000 out 0x1600a000  L2 in 0x1600c000 out 0x1601e000  w 0x16330000/0x1600e000
+BUF share M=100   L1 in 0x16020000 out 0x159d8000  L2 in 0x159bc000 out 0x159d6000  w 0x16010000/0x159be000
+BUF share M=333   L1 in 0x16340000 out 0x163a0000  L2 in 0x16038000 out 0x160a8000  w 0x16380000/0x16034000
+BUF share M=1000  L1 in 0x16b00000 out 0x160c0000  L2 in 0x16310000 out 0x16320000  w 0x160b0000/0x159fe000
+BUF share M=1024  L1 in 0x16c00000 out 0x163c0000  L2 in 0x16a30000 out 0x16a40000  w 0x16390000/0x16036000
+GATE P2: PASS  24 output buffers, 24 distinct addresses
+GATE F2: PASS  build log: no forward_neon/e7_* call, no vmull.s8/vmlal.s8 in X4 functions
+GATE O1: PASS  build log: run_layer dsb st 1, dsb sy 1; none in the no-barrier build
+GATE V1: PASS  PC log: fabric model = every RTL testbench vector; driver bit-exact on the PC
+GATE V2: PASS  V2 PASS: 16/16 mutants killed; 2 barrier mutants not detectable on the PC
+GATE B1: PASS  B1 L1: bound 3,145,883 (column 52) vs 2^31-1 = 2,147,483,647: PASS  margin 683x; B1 L2: bound 385,395 (column 3) vs 2^31-1 = 2,147,483,647: PASS  margin 5572x
+GATE S4: PASS  M = 1 uses 100 images per repeat
+GATE PR2: PASS  E7 NEON 1 and 2 cores and the X1b Python driver are modes of the run of record
+CAL timer_ns 1409  dma_sr_read_ns 220  wrapper_write_ns 199  c2u_ps_per_B 1652  u2c_ps_per_B 4236  c2c_ps_per_B 4149
+GATE T1: PASS  L1 job KT=98 M=1000 x20: CYC_TOTAL 103254 (formula 103254) = 1032.540 us; wall median 1034.812 us (min 1034.726, max 1036.253); job overhead outside the counter 2272 ns (0.22 %); allowance 2440 ns
+E1 standalone (r1_pre): exit 0, md5 4cbd9e9fdd66614abd5ca8504c9917e0, mismatches 0, 36 s; neon M=1 0.1007, neon M=100 0.0928, neon M=1000 0.0892, neon2t M=100 0.0442, neon2t M=1000 0.0413, neon_timed M=1 0.1076, neon_timed M=100 0.0898, neon_timed M=1000 0.0892
+GATE E1pre: PASS  standalone e7_mlp md5 4cbd9e9fdd66614abd5ca8504c9917e0 (record 4cbd9e9fdd66614abd5ca8504c9917e0), all CHECK10K and REP lines bit-exact, 9801 correct
+warm-up x4_rep8 M=100: bit-exact 100/100 
+warm-up x4_share M=100: bit-exact 100/100 
+GATE P3_rep8: PASS  S2MM -> scratch 0x163b8000: bit-exact 0/100 (want 0), poison values read 0, L1 DMA buffer still all poison True
+GATE P3_share: PASS  S2MM -> scratch 0x163b8000: bit-exact 0/100 (want 0), poison values read 0, L1 DMA buffer still all poison True
+GATE F1_rep8_L1: PASS  W1[k=548, col=24] -76 -> -75 in the DMA buffer only: 71 images changed (expected 71, those with input[k] != 0), acc1 differs only in column 24 by exactly +1 x input[k]: True; upstream tensors equal: True; after restore 100/100 bit-exact
+GATE F1_rep8_L2: PASS  W2[k=39, col=0] -61 -> -60 in the DMA buffer only: 63 images changed (expected 63, those with input[k] != 0), acc2 differs only in column 0 by exactly +1 x input[k]: True; upstream tensors equal: True; after restore 100/100 bit-exact
+GATE F1_share_L1: PASS  W1[k=548, col=24] -76 -> -75 in the DMA buffer only: 71 images changed (expected 71, those with input[k] != 0), acc1 differs only in column 24 by exactly +1 x input[k]: True; upstream tensors equal: True; after restore 100/100 bit-exact
+GATE F1_share_L2: PASS  W2[k=39, col=0] -61 -> -60 in the DMA buffer only: 63 images changed (expected 63, those with input[k] != 0), acc2 differs only in column 0 by exactly +1 x input[k]: True; upstream tensors equal: True; after restore 100/100 bit-exact
+G1 golden on half-way inputs: x/s_x - floor = 0.5 for 48555 of 50176 pixels; golden xq == np.rint(clip): True
+GATE G1_rep8: PASS  1100 synthetic inputs at M=100: bit-exact 1100/1100 vs the board golden; xq min -127 max 127, negative xq per image 391
+GATE G1_share: PASS  1100 synthetic inputs at M=100: bit-exact 1100/1100 vs the board golden; xq min -127 max 127, negative xq per image 391
+GATE G2_rep8_M7: PASS  14 images: bit-exact 14/14
+GATE G2_share_M7: PASS  14 images: bit-exact 14/14
+GATE G2_rep8_M333: PASS  666 images: bit-exact 666/666
+GATE G2_share_M333: PASS  666 images: bit-exact 666/666
+GATE G2_rep8_M1024: PASS  2048 images: bit-exact 2048/2048
+GATE G2_share_M1024: PASS  2048 images: bit-exact 2048/2048
+GATE G2_M1025: PASS  rc -5 (layer shape mismatch (M 1025, K 784)); CYC_TOTAL, M, KT, MM2S_SA, S2MM_DA before (13681, 1024, 8, 379838464, 379879424) after (13681, 1024, 8, 379838464, 379879424)
+GATE O3_rep8: PASS  10,000 images at M=1 with the hog on core 1: bit-exact 10000/10000
+GATE O3_share: PASS  10,000 images at M=1 with the hog on core 1: bit-exact 10000/10000
+O3 hog: hog: 1170 copies of 8 MB in 38.72 s = 242 MB/s copied (read + write each)
+RECORD O2_rep8: PASS  NO-BARRIER build, 10,000 images at M=1 with the hog: bit-exact 10000/10000 (record only: a PASS means bit-exactness does not test the barriers)
+RECORD O2_share: PASS  NO-BARRIER build, 10,000 images at M=1 with the hog: bit-exact 10000/10000 (record only: a PASS means bit-exactness does not test the barriers)
+O2 hog: hog: 1048 copies of 8 MB in 35.82 s = 234 MB/s copied (read + write each)
+  M=1 rep 0 order: x1b e7_neon_timed e7_neon x4_share_counted x4_share_timed x4_share x4_rep8_counted x4_rep8_timed x4_rep8
+  M=1 rep 0 (warm-up): x1b 6.5617  e7_neon_timed 0.1052  e7_neon 0.0963  x4_share_counted 3.1820  x4_share_timed 2.4367  x4_share 2.4221  x4_rep8_counted 0.3209  x4_rep8_timed 0.3116  x4_rep8 0.2966
+  M=1 rep 1 order: e7_neon_timed e7_neon x4_share_counted x4_share_timed x4_share x4_rep8_counted x4_rep8_timed x4_rep8 x1b
+  M=1 rep 1: e7_neon_timed 0.1165  e7_neon 0.1079  x4_share_counted 3.1839  x4_share_timed 2.4362  x4_share 2.4215  x4_rep8_counted 0.3207  x4_rep8_timed 0.3106  x4_rep8 0.2965  x1b 4.1747
+  M=1 rep 2 order: e7_neon x4_share_counted x4_share_timed x4_share x4_rep8_counted x4_rep8_timed x4_rep8 x1b e7_neon_timed
+  M=1 rep 2: e7_neon 0.1077  x4_share_counted 3.1808  x4_share_timed 2.4378  x4_share 2.4219  x4_rep8_counted 0.3202  x4_rep8_timed 0.3111  x4_rep8 0.2966  x1b 4.1331  e7_neon_timed 0.1172
+  M=1 rep 3 order: x4_share_counted x4_share_timed x4_share x4_rep8_counted x4_rep8_timed x4_rep8 x1b e7_neon_timed e7_neon
+  M=1 rep 3: x4_share_counted 3.1782  x4_share_timed 2.4347  x4_share 2.4278  x4_rep8_counted 0.3133  x4_rep8_timed 0.3033  x4_rep8 0.2892  x1b 3.9399  e7_neon_timed 0.1052  e7_neon 0.0963
+  M=1 rep 4 order: x4_share_timed x4_share x4_rep8_counted x4_rep8_timed x4_rep8 x1b e7_neon_timed e7_neon x4_share_counted
+  M=1 rep 4: x4_share_timed 2.4325  x4_share 2.4173  x4_rep8_counted 0.3122  x4_rep8_timed 0.3037  x4_rep8 0.2881  x1b 3.9374  e7_neon_timed 0.1043  e7_neon 0.0954  x4_share_counted 3.2173
+  M=1 rep 5 order: x4_share x4_rep8_counted x4_rep8_timed x4_rep8 x1b e7_neon_timed e7_neon x4_share_counted x4_share_timed
+  M=1 rep 5: x4_share 2.4679  x4_rep8_counted 0.3155  x4_rep8_timed 0.3082  x4_rep8 0.2923  x1b 4.4617  e7_neon_timed 0.1095  e7_neon 0.1003  x4_share_counted 3.2027  x4_share_timed 2.4344
+  M=1 rep 6 order: x4_rep8_counted x4_rep8_timed x4_rep8 x1b e7_neon_timed e7_neon x4_share_counted x4_share_timed x4_share
+  M=1 rep 6: x4_rep8_counted 0.3247  x4_rep8_timed 0.3085  x4_rep8 0.2898  x1b 5.1435  e7_neon_timed 0.1055  e7_neon 0.0964  x4_share_counted 3.1785  x4_share_timed 2.4335  x4_share 2.4195
+  M=1 rep 7 order: x4_rep8_timed x4_rep8 x1b e7_neon_timed e7_neon x4_share_counted x4_share_timed x4_share x4_rep8_counted
+  M=1 rep 7: x4_rep8_timed 0.3025  x4_rep8 0.2885  x1b 3.8651  e7_neon_timed 0.1040  e7_neon 0.0953  x4_share_counted 3.1785  x4_share_timed 2.4334  x4_share 2.4173  x4_rep8_counted 0.3127
+  M=100 rep 0 order: x1b e7_neon_timed e7_neon2t e7_neon x4_share_counted x4_share_timed x4_share x4_rep8_counted x4_rep8_timed x4_rep8
+  M=100 rep 0 (warm-up): x1b 0.4772  e7_neon_timed 0.0820  e7_neon2t 0.0492  e7_neon 0.0816  x4_share_counted 0.0748  x4_share_timed 0.0683  x4_share 0.0679  x4_rep8_counted 0.0480  x4_rep8_timed 0.0480  x4_rep8 0.0478
+  M=100 rep 1 order: e7_neon_timed e7_neon2t e7_neon x4_share_counted x4_share_timed x4_share x4_rep8_counted x4_rep8_timed x4_rep8 x1b
+  M=100 rep 1: e7_neon_timed 0.0805  e7_neon2t 0.0438  e7_neon 0.0805  x4_share_counted 0.0739  x4_share_timed 0.0659  x4_share 0.0669  x4_rep8_counted 0.0468  x4_rep8_timed 0.0468  x4_rep8 0.0478  x1b 0.3165
+  M=100 rep 2 order: e7_neon2t e7_neon x4_share_counted x4_share_timed x4_share x4_rep8_counted x4_rep8_timed x4_rep8 x1b e7_neon_timed
+  M=100 rep 2: e7_neon2t 0.0447  e7_neon 0.0803  x4_share_counted 0.0735  x4_share_timed 0.0672  x4_share 0.0657  x4_rep8_counted 0.0469  x4_rep8_timed 0.0467  x4_rep8 0.0466  x1b 0.3186  e7_neon_timed 0.0809
+  M=100 rep 3 order: e7_neon x4_share_counted x4_share_timed x4_share x4_rep8_counted x4_rep8_timed x4_rep8 x1b e7_neon_timed e7_neon2t
+  M=100 rep 3: e7_neon 0.0817  x4_share_counted 0.0747  x4_share_timed 0.0671  x4_share 0.0670  x4_rep8_counted 0.0480  x4_rep8_timed 0.0480  x4_rep8 0.0478  x1b 0.3164  e7_neon_timed 0.0816  e7_neon2t 0.0444
+  M=100 rep 4 order: x4_share_counted x4_share_timed x4_share x4_rep8_counted x4_rep8_timed x4_rep8 x1b e7_neon_timed e7_neon2t e7_neon
+  M=100 rep 4: x4_share_counted 0.0749  x4_share_timed 0.0680  x4_share 0.0679  x4_rep8_counted 0.0489  x4_rep8_timed 0.0488  x4_rep8 0.0488  x1b 0.3162  e7_neon_timed 0.0816  e7_neon2t 0.0451  e7_neon 0.0817
+  M=100 rep 5 order: x4_share_timed x4_share x4_rep8_counted x4_rep8_timed x4_rep8 x1b e7_neon_timed e7_neon2t e7_neon x4_share_counted
+  M=100 rep 5: x4_share_timed 0.0671  x4_share 0.0668  x4_rep8_counted 0.0480  x4_rep8_timed 0.0477  x4_rep8 0.0477  x1b 0.3154  e7_neon_timed 0.0825  e7_neon2t 0.0445  e7_neon 0.0804  x4_share_counted 0.0736
+  M=100 rep 6 order: x4_share x4_rep8_counted x4_rep8_timed x4_rep8 x1b e7_neon_timed e7_neon2t e7_neon x4_share_counted x4_share_timed
+  M=100 rep 6: x4_share 0.0670  x4_rep8_counted 0.0480  x4_rep8_timed 0.0479  x4_rep8 0.0477  x1b 0.3165  e7_neon_timed 0.0817  e7_neon2t 0.0441  e7_neon 0.0814  x4_share_counted 0.0749  x4_share_timed 0.0672
+  M=100 rep 7 order: x4_rep8_counted x4_rep8_timed x4_rep8 x1b e7_neon_timed e7_neon2t e7_neon x4_share_counted x4_share_timed x4_share
+  M=100 rep 7: x4_rep8_counted 0.0478  x4_rep8_timed 0.0477  x4_rep8 0.0470  x1b 0.3162  e7_neon_timed 0.0807  e7_neon2t 0.0447  e7_neon 0.0804  x4_share_counted 0.0737  x4_share_timed 0.0669  x4_share 0.0665
+  M=1000 rep 0 order: x1b e7_neon_timed e7_neon2t e7_neon x4_share_counted x4_share_timed x4_share x4_rep8_counted x4_rep8_timed x4_rep8
+  M=1000 rep 0 (warm-up): x1b 0.3753  e7_neon_timed 0.0795  e7_neon2t 0.0409  e7_neon 0.0796  x4_share_counted 0.0469  x4_share_timed 0.0463  x4_share 0.0462  x4_rep8_counted 0.0466  x4_rep8_timed 0.0466  x4_rep8 0.0466
+  M=1000 rep 1 order: e7_neon_timed e7_neon2t e7_neon x4_share_counted x4_share_timed x4_share x4_rep8_counted x4_rep8_timed x4_rep8 x1b
+  M=1000 rep 1: e7_neon_timed 0.0797  e7_neon2t 0.0407  e7_neon 0.0796  x4_share_counted 0.0466  x4_share_timed 0.0460  x4_share 0.0460  x4_rep8_counted 0.0466  x4_rep8_timed 0.0467  x4_rep8 0.0466  x1b 0.3191
+  M=1000 rep 2 order: e7_neon2t e7_neon x4_share_counted x4_share_timed x4_share x4_rep8_counted x4_rep8_timed x4_rep8 x1b e7_neon_timed
+  M=1000 rep 2: e7_neon2t 0.0407  e7_neon 0.0795  x4_share_counted 0.0463  x4_share_timed 0.0458  x4_share 0.0456  x4_rep8_counted 0.0463  x4_rep8_timed 0.0462  x4_rep8 0.0464  x1b 0.3156  e7_neon_timed 0.0802
+  M=1000 rep 3 order: e7_neon x4_share_counted x4_share_timed x4_share x4_rep8_counted x4_rep8_timed x4_rep8 x1b e7_neon_timed e7_neon2t
+  M=1000 rep 3: e7_neon 0.0796  x4_share_counted 0.0467  x4_share_timed 0.0459  x4_share 0.0460  x4_rep8_counted 0.0466  x4_rep8_timed 0.0465  x4_rep8 0.0465  x1b 0.3177  e7_neon_timed 0.0795  e7_neon2t 0.0406
+  M=1000 rep 4 order: x4_share_counted x4_share_timed x4_share x4_rep8_counted x4_rep8_timed x4_rep8 x1b e7_neon_timed e7_neon2t e7_neon
+  M=1000 rep 4: x4_share_counted 0.0464  x4_share_timed 0.0459  x4_share 0.0457  x4_rep8_counted 0.0465  x4_rep8_timed 0.0462  x4_rep8 0.0464  x1b 0.3158  e7_neon_timed 0.0798  e7_neon2t 0.0406  e7_neon 0.0796
+  M=1000 rep 5 order: x4_share_timed x4_share x4_rep8_counted x4_rep8_timed x4_rep8 x1b e7_neon_timed e7_neon2t e7_neon x4_share_counted
+  M=1000 rep 5: x4_share_timed 0.0460  x4_share 0.0460  x4_rep8_counted 0.0466  x4_rep8_timed 0.0466  x4_rep8 0.0466  x1b 0.3173  e7_neon_timed 0.0795  e7_neon2t 0.0408  e7_neon 0.0795  x4_share_counted 0.0465
+  M=1000 rep 6 order: x4_share x4_rep8_counted x4_rep8_timed x4_rep8 x1b e7_neon_timed e7_neon2t e7_neon x4_share_counted x4_share_timed
+  M=1000 rep 6: x4_share 0.0460  x4_rep8_counted 0.0463  x4_rep8_timed 0.0464  x4_rep8 0.0463  x1b 0.3148  e7_neon_timed 0.0797  e7_neon2t 0.0408  e7_neon 0.0794  x4_share_counted 0.0467  x4_share_timed 0.0457
+  M=1000 rep 7 order: x4_rep8_counted x4_rep8_timed x4_rep8 x1b e7_neon_timed e7_neon2t e7_neon x4_share_counted x4_share_timed x4_share
+  M=1000 rep 7: x4_rep8_counted 0.0467  x4_rep8_timed 0.0465  x4_rep8 0.0462  x1b 0.3164  e7_neon_timed 0.0797  e7_neon2t 0.0406  e7_neon 0.0796  x4_share_counted 0.0462  x4_share_timed 0.0460  x4_share 0.0457
+CSV10 x4_rep8,1,10000,10000,9801,98.01,14c48cfdac2a5d3f,,,,2.878,PASS
+CSV10 x4_rep8_counted,1,10000,10000,9801,98.01,14c48cfdac2a5d3f,100000,3,ok,3.146,PASS
+CSV10 x4_rep8,100,10000,10000,9801,98.01,14c48cfdac2a5d3f,,,,0.474,PASS
+CSV10 x4_rep8_counted,100,10000,10000,9801,98.01,14c48cfdac2a5d3f,1000,0,ok,0.470,PASS
+CSV10 x4_rep8,1000,10000,10000,9801,98.01,14c48cfdac2a5d3f,,,,0.465,PASS
+CSV10 x4_rep8_counted,1000,10000,10000,9801,98.01,14c48cfdac2a5d3f,100,0,ok,0.465,PASS
+CSV10 x4_share,1,10000,10000,9801,98.01,14c48cfdac2a5d3f,,,,24.174,PASS
+CSV10 x4_share_counted,1,10000,10000,9801,98.01,14c48cfdac2a5d3f,100000,0,ok probe 10000/10000 bad 0,31.762,PASS
+CSV10 x4_share,100,10000,10000,9801,98.01,14c48cfdac2a5d3f,,,,0.661,PASS
+CSV10 x4_share_counted,100,10000,10000,9801,98.01,14c48cfdac2a5d3f,1000,0,ok probe 100/100 bad 0,0.731,PASS
+CSV10 x4_share,1000,10000,10000,9801,98.01,14c48cfdac2a5d3f,,,,0.459,PASS
+CSV10 x4_share_counted,1000,10000,10000,9801,98.01,14c48cfdac2a5d3f,100,0,ok probe 10/10 bad 0,0.467,PASS
+E1 standalone (r1_post): exit 0, md5 4cbd9e9fdd66614abd5ca8504c9917e0, mismatches 0, 35 s; neon M=1 0.1013, neon M=100 0.0817, neon M=1000 0.0812, neon2t M=100 0.0444, neon2t M=1000 0.0417, neon_timed M=1 0.1071, neon_timed M=100 0.0817, neon_timed M=1000 0.0812
+AFTER E1post: PASS  standalone e7_mlp after the run: bit-exact
+GATES: D1=PASS D2=PASS D3=PASS P2=PASS F2=PASS O1=PASS V1=PASS V2=PASS B1=PASS S4=PASS PR2=PASS T1=PASS E1pre=PASS P3_rep8=PASS P3_share=PASS F1_rep8_L1=PASS F1_rep8_L2=PASS F1_share_L1=PASS F1_share_L2=PASS G1_rep8=PASS G1_share=PASS G2_rep8_M7=PASS G2_share_M7=PASS G2_rep8_M333=PASS G2_share_M333=PASS G2_rep8_M1024=PASS G2_share_M1024=PASS G2_M1025=PASS O3_rep8=PASS O3_share=PASS O2_rep8=PASS O2_share=PASS E1post=PASS
+correctness failures: 0
+end 2026-12-22 06:50:06 UTC
+RESULT: PASS
+EXIT 0

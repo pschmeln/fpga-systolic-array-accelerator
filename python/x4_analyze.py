@@ -313,7 +313,7 @@ def write(tag, checks, summary, compare):
             w.writerow([f"{r[k]:.6f}" if isinstance(r[k], float) else r[k] for k in keys])
 
 
-def r1_compare(rec, r1, ck_rec, ck_r1):
+def r1_compare(rec, r1, ck_rec, ck_r1, comp=None):
     rows, ok = [], True
     for M in MS:
         for mode in rec.modes:
@@ -322,21 +322,45 @@ def r1_compare(rec, r1, ck_rec, ck_r1):
                 continue
             sa, sb = iqr_stats(a), iqr_stats(b)
             d = sb["median"] / sa["median"] - 1
-            lo = min(sa["q1"] - 1.5 * (sa["q3"] - sa["q1"]), sb["q1"] - 1.5 * (sb["q3"] - sb["q1"]))
-            hi = max(sa["q3"] + 1.5 * (sa["q3"] - sa["q1"]), sb["q3"] + 1.5 * (sb["q3"] - sb["q1"]))
-            inside = abs(d) <= 0.05 or (lo <= sb["median"] <= hi and lo <= sa["median"] <= hi)
+            # Addendum R1: within 5 %, OR within "the larger of the two runs' IQR-based ranges".
+            # Fixed 2026-12-22 (found when R1 was evaluated): the first version used the UNION of
+            # the two ranges, which always holds both medians (each run's median lies in its own
+            # range), so the alternative could never fail. Now: the wider of the two ranges, and
+            # both medians must lie inside it. Stricter than the union, never looser.
+            ra = (sa["q1"] - 1.5 * (sa["q3"] - sa["q1"]), sa["q3"] + 1.5 * (sa["q3"] - sa["q1"]))
+            rb = (sb["q1"] - 1.5 * (sb["q3"] - sb["q1"]), sb["q3"] + 1.5 * (sb["q3"] - sb["q1"]))
+            lo, hi = ra if ra[1] - ra[0] >= rb[1] - rb[0] else rb
+            in5 = abs(d) <= 0.05
+            in_iqr = lo <= sb["median"] <= hi and lo <= sa["median"] <= hi
+            inside = in5 or in_iqr
             ok &= inside
-            rows.append((M, mode, sa["median"], sb["median"], 100 * d, "PASS" if inside else "FAIL"))
+            rows.append((M, mode, sa["median"], sb["median"], 100 * d, "yes" if in5 else "no",
+                         f"[{lo:.6f}, {hi:.6f}]", "yes" if in_iqr else "no", "PASS" if inside else "FAIL"))
     vr = {c[0]: c[2] for c in ck_rec if c[1] == "EXPECT"}
     v1 = {c[0]: c[2] for c in ck_r1 if c[1] == "EXPECT"}
     same = [k for k in vr if vr[k] == v1.get(k)]
     diff = [f"{k}: {vr[k]} -> {v1.get(k)}" for k in vr if vr[k] != v1.get(k)]
     with open(os.path.join(RES, "x4_r1_compare.csv"), "w", newline="") as f:
         w = csv.writer(f)
-        w.writerow(["M", "mode", "median_record", "median_r1", "diff_pct", "within"])
-        w.writerows([(m, md, f"{a:.6f}", f"{b:.6f}", f"{d:+.2f}", s) for m, md, a, b, d, s in rows])
+        w.writerow(["M", "mode", "median_record", "median_r1", "diff_pct", "within_5pct",
+                    "wider_iqr_range", "both_in_range", "verdict"])
+        w.writerows([(m, md, f"{a:.6f}", f"{b:.6f}", f"{d:+.2f}", p5, rg, pi, s)
+                     for m, md, a, b, d, p5, rg, pi, s in rows])
         w.writerow([])
         w.writerow(["expectation verdicts equal", len(same), "differ", "; ".join(diff) or "none"])
+        if comp is not None:
+            # Addendum R1, FAIL clause: the paper gets the SLOWER X4 number and the FASTER E7
+            # number of the two runs (E7 = the faster of in-library and standalone, per run).
+            w.writerow([])
+            w.writerow(["M", "x4_rep8_slower_of_two", "e7_neon_1core_faster_of_two",
+                        "e7_neon_2core_faster_of_two", "x4_vs_e7_1core", "x4_vs_e7_2core"])
+            for ca, cb in zip(*comp):
+                x4 = max(ca["x4_rep8"], cb["x4_rep8"])
+                e1 = min(ca["e7_neon_1core"], cb["e7_neon_1core"])
+                e2 = (min(ca["e7_neon_2core"], cb["e7_neon_2core"])
+                      if isinstance(ca["e7_neon_2core"], float) else None)
+                w.writerow([ca["M"], f"{x4:.6f}", f"{e1:.6f}", "" if e2 is None else f"{e2:.6f}",
+                            f"{e1 / x4:.4f}", "" if e2 is None else f"{e2 / x4:.4f}"])
     return ok and not diff, rows, diff
 
 
@@ -346,18 +370,20 @@ def main():
         if os.path.exists(os.path.join(RES, f"x4_reps_{tag}.csv")):
             run, checks, summary, compare = analyze(tag)
             write(tag, checks, summary, compare)
-            out[tag] = (run, checks)
+            out[tag] = (run, checks, compare)
             print(f"== {tag}")
             for c in checks:
                 print(f"  {c[2]:<5} {c[1]:<6} {c[0]}: {c[3]}")
             for r in compare:
                 print("  " + ", ".join(f"{k} {v:.4f}" if isinstance(v, float) else f"{k} {v}" for k, v in r.items()))
     if "r1" in out:
-        ok, rows, diff = r1_compare(out["record"][0], out["r1"][0], out["record"][1], out["r1"][1])
+        ok, rows, diff = r1_compare(out["record"][0], out["r1"][0], out["record"][1], out["r1"][1],
+                                    (out["record"][2], out["r1"][2]))
         print(f"== R1: {'PASS' if ok else 'FAIL'}; verdict changes: {diff or 'none'}")
         for r in rows:
-            if r[5] != "PASS":
-                print(f"  outside: M={r[0]} {r[1]} {r[2]:.4f} -> {r[3]:.4f} ({r[4]:+.1f} %)")
+            if r[8] != "PASS":
+                print(f"  outside: M={r[0]} {r[1]} {r[2]:.4f} -> {r[3]:.4f} ({r[4]:+.1f} %; "
+                      f"wider IQR range {r[6]})")
     return 0
 
 
