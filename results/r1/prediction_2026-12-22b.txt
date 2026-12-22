@@ -1,0 +1,21 @@
+R1 follow-up F1 -- prediction, written 2026-12-22 before any script change or regeneration.
+
+Change: the 4 figure scripts that write the 5 committed PDFs
+(python/e7_analyze.py -> results/e7/fig_e7_compare.pdf,
+ python/e8_plot.py    -> results/e8/fig_utilization.pdf, results/e8/fig_waits.pdf,
+ python/x1a_analyze.py -> results/x1a/fig_before_after.pdf,
+ python/x1b_analyze.py -> results/x1b/fig_before_after.pdf)
+get savefig(..., metadata={'CreationDate': None, 'ModDate': None}) for the PDF.
+
+Prediction:
+1. After the fix, two consecutive regenerations of the 5 PDFs are byte-identical.
+2. The new PDFs differ from the committed ones only in the removed date lines
+   (the CreationDate line; ModDate is not written by matplotlib's default).
+   Possible side effect: PDF cross-reference byte offsets (xref table, startxref)
+   shift by the length of the removed line. If that happens it is a consequence
+   of the removal, not a plotted-data change; it will be shown and named.
+3. The PNGs are unchanged byte-for-byte (the PNG path is not touched).
+4. scripts/reproduce_all.sh then reports R1 overall: PASS and exits 0.
+
+Checks: correctness = PNGs and CSVs byte-identical, PDF content streams
+identical; expectation = items 1, 2 and 4 above.
