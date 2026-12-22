@@ -31,8 +31,12 @@ CORRECTNESS (C1-C3 from the call log): 14688/14688 calls bit-exact, no poison le
   H2: SUPPORTED
 
 == H3 (page migration)
-  switches with pgmigrate_success delta 0 over both visits: 262 of 262; fraction with migration: switch pairs 0.00, same-state pairs 0.00; rounds with idle cells in different states and no migration: 133; pgmigrate_success summed over all visits: 0 (the gaps between visits, ~1 s each, are not covered)
-  H3: CONTRADICTED
+  switches with pgmigrate_success delta 0 over both visits: 262 of 262; fraction with migration: switch pairs 0.00, same-state pairs 0.00; rounds with idle cells in different states and no migration: 133; pgmigrate_success summed over all visits: 0 (the gaps between visits are not covered)
+  unlogged gap between visits, before idle cell: n=416, median 0.16 s, min 0.15 s, max 0.24 s
+  unlogged gap between visits, before load cell: n=560, median 0.76 s, min 0.67 s, max 0.87 s
+  unlogged gap between visits, all: n=976, median 0.67 s, min 0.15 s, max 0.87 s
+  within-visit reading of the rule (chosen after the data): CONTRADICTED
+  H3: NOT EVALUABLE as written (between-visit deltas not logged); contradicted by the pinning contrast
 
 == H4 (the idle core's sleep state)
   other core RAM_SR share of idle time: SLOW median 0.560, FAST median 0.594 (ratio 1.06, need >= 2); spin cells one state: 51 % (need >= 90 %)
@@ -55,4 +59,32 @@ CORRECTNESS (C1-C3 from the call log): 14688/14688 calls bit-exact, no poison le
   P0-idle  FAST n=133  M=100: X4 0.0470 E7 0.0803 2c nan R 1.707 | M=1000: X4 0.0466 E7 0.0795 2c nan R 1.706 | like-for-like 6.06x
   P1-idle  SLOW n=140  M=100: X4 0.0498 E7 0.0871 2c nan R 1.747 | M=1000: X4 0.0497 E7 0.0861 2c nan R 1.735 | like-for-like 6.61x
 
-SUMMARY: H1 CONTRADICTED; H2 SUPPORTED; H3 CONTRADICTED; H4 CONTRADICTED; PRIMARY ACCEPTED; correctness PASS
+== Core effect, P1-idle / P0-idle medians (not pre-registered; R-2026-12-22-32)
+  x4_rep8 total M=100 (ms/image)                          core0 0.0470006  core1 0.0498292  ratio 1.0602 (+6.0 %)
+  x4_rep8 total M=1000 (ms/image)                         core0 0.0466146  core1 0.0496682  ratio 1.0655 (+6.6 %)
+  e7_neon 1-core total M=100 (ms/image)                   core0 0.0803227  core1 0.0870563  ratio 1.0838 (+8.4 %)
+  e7_neon 1-core total M=1000 (ms/image)                  core0 0.0794834  core1 0.086122  ratio 1.0835 (+8.4 %)
+  e7_neon M=1 probe at visit start (ms/image)             core0 0.0952394  core1 0.107012  ratio 1.1236 (+12.4 %)
+  x4 l1_fill M=1 probe at visit start (ns per 100 images) core0 3.41848e+06  core1 3.93376e+06  ratio 1.1507 (+15.1 %)
+  x4 stage quantize M=1000 (ms/image)                     core0 0.0257153  core1 0.0284839  ratio 1.1077 (+10.8 %)
+  x4 stage l1_fill M=1000 (ms/image)                      core0 0.00572419  core1 0.00590508  ratio 1.0316 (+3.2 %)
+  x4 stage l1_jobs M=1000 (ms/image)                      core0 0.00828671  core1 0.00828688  ratio 1.0000 (+0.0 %)
+  x4 stage l1_read M=1000 (ms/image)                      core0 0.00171767  core1 0.00172414  ratio 1.0038 (+0.4 %)
+  x4 stage l1_post M=1000 (ms/image)                      core0 0.00390401  core1 0.00397835  ratio 1.0190 (+1.9 %)
+  x4 stage l2_fill M=1000 (ms/image)                      core0 0.000287493  core1 0.000304189  ratio 1.0581 (+5.8 %)
+  x4 stage l2_jobs M=1000 (ms/image)                      core0 0.000232563  core1 0.000232629  ratio 1.0003 (+0.0 %)
+  x4 stage l2_read M=1000 (ms/image)                      core0 0.00041951  core1 0.00042596  ratio 1.0154 (+1.5 %)
+  x4 stage l2_post M=1000 (ms/image)                      core0 0.000308167  core1 0.000313495  ratio 1.0173 (+1.7 %)
+  e7 stage quantize M=1000 (ms/image)                     core0 0.0227499  core1 0.0246052  ratio 1.0816 (+8.2 %)
+  e7 stage l1 M=1000 (ms/image)                           core0 0.0506818  core1 0.0553924  ratio 1.0929 (+9.3 %)
+  e7 stage l1_post M=1000 (ms/image)                      core0 0.00480388  core1 0.00490698  ratio 1.0215 (+2.1 %)
+  e7 stage l2 M=1000 (ms/image)                           core0 0.000918832  core1 0.000940643  ratio 1.0237 (+2.4 %)
+  e7 stage l2_post M=1000 (ms/image)                      core0 0.000289063  core1 0.00029239  ratio 1.0115 (+1.2 %)
+
+== R2 = X4 / E7 2-core by CPU at probe start, U-idle (paired per visit; not pre-registered)
+  cpu 0 M=100 : n= 19 median 1.0542 range 1.0122-1.0822
+  cpu 0 M=1000: n= 19 median 1.1400 range 1.1313-1.1462
+  cpu 1 M=100 : n=121 median 1.1285 range 1.0770-1.1774
+  cpu 1 M=1000: n=121 median 1.2229 range 1.2111-1.2322
+
+SUMMARY: H1 CONTRADICTED; H2 SUPPORTED; H3 NOT EVALUABLE as written (between-visit deltas not logged); contradicted by the pinning contrast; H4 CONTRADICTED; PRIMARY ACCEPTED; correctness PASS

@@ -10,6 +10,8 @@ board), drops the warm-up round, and writes into the same folder:
   x4v_primary.csv       per session: R_s (U-idle) at M = 100 / 1000, R2_s, and per cell
   x4v_states.csv        state counts per session and cell
   x4v_two_state.csv     absolute medians per state (U, P0, P1 idle) and like-for-like ratio
+  x4v_core_effect.csv   P1-idle / P0-idle medians per code and stage (added after the data)
+  x4v_r2_by_core.csv    paired X4 / E7-2-core in U-idle, split by CPU (added after the data)
 and prints every rule of sections 5 and 6 with its inputs and verdict.
 """
 import csv
@@ -267,12 +269,29 @@ def main(argv):
     print(f"  switches with pgmigrate_success delta 0 over both visits: {sw0} of {len(sw)}; fraction with "
           f"migration: switch pairs {fr_sw:.2f}, same-state pairs {fr_nsw:.2f}; rounds with idle cells "
           f"in different states and no migration: {same_round_diff}; pgmigrate_success summed over all "
-          f"visits: {tot_mig} (the gaps between visits, ~1 s each, are not covered)")
+          f"visits: {tot_mig} (the gaps between visits are not covered)")
+    # Gaps between consecutive visits of one session (t1 of one visit -> t0 of the next).
+    # pgmigrate_success was read only at visit start/end, so nothing in these gaps was logged.
+    gaps = defaultdict(list)
+    for t in tags:
+        seq = sorted([r for r in V if r["session"] == t], key=lambda r: r["visit"])
+        for a, b in zip(seq, seq[1:]):
+            kind = "before idle cell" if b["cell"] in IDLE else "before load cell"
+            gaps[kind].append((b["t0"] - a["t1"]) / 1e9)
+            gaps["all"].append((b["t0"] - a["t1"]) / 1e9)
+    for kind in ("before idle cell", "before load cell", "all"):
+        g = gaps[kind]
+        print(f"  unlogged gap between visits, {kind}: n={len(g)}, median {med(g):.2f} s, "
+              f"min {min(g):.2f} s, max {max(g):.2f} s")
     h3_ok = sw and sw0 == 0 and fr_nsw <= fr_sw / 3
     h3_contra = sw0 >= 2 or same_round_diff >= 3
-    h3 = "SUPPORTED" if h3_ok else ("CONTRADICTED" if h3_contra else "NOT SUPPORTED")
-    if not testable and h3 != "CONTRADICTED":
-        h3 = "NOT TESTABLE"
+    h3w = "SUPPORTED" if h3_ok else ("CONTRADICTED" if h3_contra else "NOT SUPPORTED")
+    if not testable and h3w != "CONTRADICTED":
+        h3w = "NOT TESTABLE"
+    # The prediction's H3 rule asks for the delta "between the two visits"; only within-visit
+    # deltas exist (above), so the rule as written cannot be evaluated (Reviewer R-2026-12-22-27).
+    h3 = "NOT EVALUABLE as written (between-visit deltas not logged); contradicted by the pinning contrast"
+    print(f"  within-visit reading of the rule (chosen after the data): {h3w}")
     print(f"  H3: {h3}")
 
     # ---- H4
@@ -341,6 +360,43 @@ def main(argv):
                 print(f"  {c:8s} {s:4s} n={len(vs):3d}  M=100: X4 {vals[0]:.4f} E7 {vals[1]:.4f} 2c {vals[2]:.4f} "
                       f"R {vals[3]:.3f} | M=1000: X4 {vals[4]:.4f} E7 {vals[5]:.4f} 2c {vals[6]:.4f} "
                       f"R {vals[7]:.3f} | like-for-like {lfl:.2f}x")
+    # ---- core effect (added 2026-12-22 for R-2026-12-22-32; not pre-registered):
+    # P1-idle / P0-idle medians over all visits of each pinned cell (the pin is the core).
+    print("\n== Core effect, P1-idle / P0-idle medians (not pre-registered; R-2026-12-22-32)")
+    p0 = [r for r in V if r["cell"] == "P0-idle"]
+    p1 = [r for r in V if r["cell"] == "P1-idle"]
+    items = [("x4_rep8 total M=100 (ms/image)", "x4_100"), ("x4_rep8 total M=1000 (ms/image)", "x4_1000"),
+             ("e7_neon 1-core total M=100 (ms/image)", "e7_100"),
+             ("e7_neon 1-core total M=1000 (ms/image)", "e7_1000"),
+             ("e7_neon M=1 probe at visit start (ms/image)", "e7m1_start"),
+             ("x4 l1_fill M=1 probe at visit start (ns per 100 images)", "fill_start")]
+    items += [(f"x4 stage {s} M=1000 (ms/image)", f"x4st_{s}") for s in X4_ST]
+    items += [(f"e7 stage {s} M=1000 (ms/image)", f"e7st_{s}") for s in E7_ST]
+    with open(os.path.join(folder, "x4v_core_effect.csv"), "w", newline="") as fh:
+        fh.write("quantity,key,n_core0,n_core1,median_core0,median_core1,core1_over_core0,core1_slower_pct\n")
+        for name, k in items:
+            m0, m1 = med([r[k] for r in p0]), med([r[k] for r in p1])
+            fh.write(f"{name},{k},{len(p0)},{len(p1)},{m0:.6g},{m1:.6g},{m1 / m0:.4f},{100 * (m1 / m0 - 1):.1f}\n")
+            print(f"  {name:55s} core0 {m0:.6g}  core1 {m1:.6g}  ratio {m1 / m0:.4f} ({100 * (m1 / m0 - 1):+.1f} %)")
+
+    # ---- R2 by core (added 2026-12-22 for R-2026-12-22-25; not pre-registered):
+    # paired X4 / E7-2-core per U-idle visit, split by the CPU at probe start.
+    # Caveat: every core-0 U-idle visit is a round start (R-2026-12-22-29).
+    print("\n== R2 = X4 / E7 2-core by CPU at probe start, U-idle (paired per visit; not pre-registered)")
+    with open(os.path.join(folder, "x4v_r2_by_core.csv"), "w", newline="") as fh:
+        fh.write("cpu,M,n,median,min,max,round_start_visits\n")
+        for cpu in (0, 1):
+            vs = [r for r in u if r["cpu"] == cpu]
+            first = {}
+            for r in V:
+                k = (r["session"], r["round"])
+                first[k] = min(first.get(k, r["visit"]), r["visit"])
+            rs = len([r for r in vs if first[(r["session"], r["round"])] == r["visit"]])
+            for M in ("100", "1000"):
+                v = [r[f"R2_{M}"] for r in vs]
+                fh.write(f"{cpu},{M},{len(v)},{med(v):.4f},{min(v):.4f},{max(v):.4f},{rs}\n")
+                print(f"  cpu {cpu} M={M:4s}: n={len(v):3d} median {med(v):.4f} range {min(v):.4f}-{max(v):.4f}")
+
     print(f"\nSUMMARY: H1 {h1}; H2 {h2}; H3 {h3}; H4 {h4}; PRIMARY "
           f"{'ACCEPTED' if acc_p else 'NOT ACCEPTED'}; correctness {'PASS' if n_bad == 0 else 'FAIL'}")
     return 0 if n_bad == 0 else 1

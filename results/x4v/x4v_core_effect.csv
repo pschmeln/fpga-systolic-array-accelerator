@@ -1,0 +1,21 @@
+quantity,key,n_core0,n_core1,median_core0,median_core1,core1_over_core0,core1_slower_pct
+x4_rep8 total M=100 (ms/image),x4_100,140,140,0.0470006,0.0498292,1.0602,6.0
+x4_rep8 total M=1000 (ms/image),x4_1000,140,140,0.0466146,0.0496682,1.0655,6.6
+e7_neon 1-core total M=100 (ms/image),e7_100,140,140,0.0803227,0.0870563,1.0838,8.4
+e7_neon 1-core total M=1000 (ms/image),e7_1000,140,140,0.0794834,0.086122,1.0835,8.4
+e7_neon M=1 probe at visit start (ms/image),e7m1_start,140,140,0.0952394,0.107012,1.1236,12.4
+x4 l1_fill M=1 probe at visit start (ns per 100 images),fill_start,140,140,3.41848e+06,3.93376e+06,1.1507,15.1
+x4 stage quantize M=1000 (ms/image),x4st_quantize,140,140,0.0257153,0.0284839,1.1077,10.8
+x4 stage l1_fill M=1000 (ms/image),x4st_l1_fill,140,140,0.00572419,0.00590508,1.0316,3.2
+x4 stage l1_jobs M=1000 (ms/image),x4st_l1_jobs,140,140,0.00828671,0.00828688,1.0000,0.0
+x4 stage l1_read M=1000 (ms/image),x4st_l1_read,140,140,0.00171767,0.00172414,1.0038,0.4
+x4 stage l1_post M=1000 (ms/image),x4st_l1_post,140,140,0.00390401,0.00397835,1.0190,1.9
+x4 stage l2_fill M=1000 (ms/image),x4st_l2_fill,140,140,0.000287493,0.000304189,1.0581,5.8
+x4 stage l2_jobs M=1000 (ms/image),x4st_l2_jobs,140,140,0.000232563,0.000232629,1.0003,0.0
+x4 stage l2_read M=1000 (ms/image),x4st_l2_read,140,140,0.00041951,0.00042596,1.0154,1.5
+x4 stage l2_post M=1000 (ms/image),x4st_l2_post,140,140,0.000308167,0.000313495,1.0173,1.7
+e7 stage quantize M=1000 (ms/image),e7st_quantize,140,140,0.0227499,0.0246052,1.0816,8.2
+e7 stage l1 M=1000 (ms/image),e7st_l1,140,140,0.0506818,0.0553924,1.0929,9.3
+e7 stage l1_post M=1000 (ms/image),e7st_l1_post,140,140,0.00480388,0.00490698,1.0215,2.1
+e7 stage l2 M=1000 (ms/image),e7st_l2,140,140,0.000918832,0.000940643,1.0237,2.4
+e7 stage l2_post M=1000 (ms/image),e7st_l2_post,140,140,0.000289063,0.00029239,1.0115,1.2

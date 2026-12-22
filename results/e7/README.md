@@ -207,3 +207,20 @@ system) is wrong at M = 1000: 0.3097 / 0.04156 = 7.45 (`e7_compare.csv`
 row "X1b system", M = 1000; `e7_summary.csv` neon2t, M = 1000), which rounds
 to **7.5x**. M = 100 (0.3171 / 0.04480 = 7.08, 7.1x) is right. The line is
 left as written; this note corrects it. No measurement changes.
+
+## Erratum (2026-12-22, X4v)
+
+The "superlinear" 2-thread speed-up of 2.13x at M = 1000 (expectation X4
+above) reflects the single-thread run on **core 1**, not a property of the
+2-thread code. The same-boot study X4v (`results/x4v/README.md`) found that a
+single-thread run on core 1 is 6-9 % slower than on core 0 (NEON C +8.4 % at
+M = 1000, `results/x4v/x4v_core_effect.csv`), while the 2-core time does not
+depend on where the thread starts. From `results/x4v/x4v_two_state.csv`
+(M = 1000, ms per image): NEON C 1 core 0.079484 on core 0 and 0.086122 on
+core 1, 2 cores 0.040584-0.040844. So the speed-up is **1.95-1.96x with the single
+thread on core 0** (0.079484 / 0.040844 = 1.946 to 0.079484 / 0.040584 = 1.958)
+and 2.11-2.12x on core 1, which matches the E7 run of record. The E7 single-
+thread times (0.0883-0.0886) are slow-core values. The L1-doubling hypothesis
+in the table above is **superseded**: superlinear only against the slow core.
+The numbers above are left as measured; this note adds the explanation. E7 was
+timed unpinned; nothing in E7 was re-measured.
