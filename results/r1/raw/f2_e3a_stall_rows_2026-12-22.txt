@@ -1,0 +1,75 @@
+R1 F2: why the E3a stall rows (in-gaps / out-stalls / both) differ between results/e3a/ and today's tb.
+Date: 2026-12-22. WSL2 Ubuntu, Verilator 5.032 2025-01-01 rev (Debian 5.032-1). Temporary git worktrees outside the repo, removed afterwards.
+
+Hypothesis given: 'the X1b test cases added in 0801532 shift the random stall sequence'.
+Background: tb/tb_systolic_axi.cpp draws every random stall, gap and AXI-Lite delay from ONE
+LCG (Rng rng{12345}) for the whole run, so any extra draw shifts every later draw.
+
+## 1. The committed CSVs come from the tb at 352fcf5
+git worktree add --detach <tmp>/wt352 352fcf5; make -C tb axi (in the worktree)
+PASS: tb_systolic_axi OUT_W=64 -- 107 jobs, 94456 checks, 0 failures
+PASS: tb_systolic_axi OUT_W=256 -- 107 jobs, 57634 checks, 0 failures
+axi_cycles_w64.csv at 352fcf5 vs results/e3a: byte-identical
+axi_cycles_w256.csv at 352fcf5 vs results/e3a: byte-identical
+
+## 2. The first stalled job already differs, before any added case has run
+Row 3 of each file = case 'zeros' (the first case), its stalled job (the 2nd job of the run).
+committed (352fcf5): zeros,in-gaps,8,4,66,22,11,0,55,22
+today      (HEAD):    zeros,in-gaps,8,4,64,22,9,0,55,22,1
+The added kacc_* cases run after all 51 E3a-era cases (order: ... long_M100_min_neg, kacc_mnist_l1_n0_KT98, ...).
+So the added CASES cannot be the cause. What 0801532 also added, before and inside every job:
+  - main(): two AXI-Lite reads at reset (R_KT, R_MMAX), each draws from rng;
+  - run_job(): lite_write(R_KT, KT) in every job (KT = 1 for E3a cases), each draws from rng.
+(The 0x1F -> 0x3F address-mask change keeps the number of draws the same.)
+
+## 3. Controlled experiment: today's tb minus only those draws
+git worktree add --detach <tmp>/wthead HEAD (ae53cfd), then this patch (experiment only, never committed):
+diff --git a/tb/tb_systolic_axi.cpp b/tb/tb_systolic_axi.cpp
+index cb71d0e..268b19e 100644
+--- a/tb/tb_systolic_axi.cpp
++++ b/tb/tb_systolic_axi.cpp
+@@ -372,7 +372,7 @@ static int run_job(Bench& h, const TestCase& c, const JobOpts& o) {
+     h.sink.clear(); h.sink_last.clear();
+ 
+     const uint32_t KT = uint32_t(kt_of(c));
+-    h.lite_write(R_KT, KT);
++    { static uint32_t cur_kt = 1; if (KT != cur_kt) { h.lite_write(R_KT, KT); cur_kt = KT; } }  // F2 EXPERIMENT: skip redundant KT write
+     h.lite_write(R_M, uint32_t(c.M));
+     h.lite_write(R_CTRL, 1);
+ 
+@@ -486,8 +486,8 @@ int main(int argc, char** argv) {
+     const uint32_t info = h.lite_read(R_INFO);
+     check(info == ((uint32_t(OUT_W / 8) << 24) | (ACC_W << 16) | (DATA_W << 8) | N),
+           "INFO register wrong");
+-    check(h.lite_read(R_KT) == 1u, "KT register does not reset to 1");
+-    check(h.lite_read(R_MMAX) == uint32_t(M_MAX), "MMAX register wrong");
++//F2     check(h.lite_read(R_KT) == 1u, "KT register does not reset to 1");
++//F2     check(h.lite_read(R_MMAX) == uint32_t(M_MAX), "MMAX register wrong");
+ 
+     // ---- every case: clean, then with stalls; back to back, no reset ----
+     std::vector<const TestCase*> usable;
+
+make -C tb axi, then ./obj_axi256/Vsystolic_axi. Main loop: every job 'ok' at both widths.
+The corner-case section fails afterwards, as expected: the patch's cur_kt does not follow
+the corner tests' direct KT writes. Those rows are not compared.
+w64: rows 2-103 (all 102 main-loop rows of the 51 E3a cases, clean + stalled), first 10 columns, patched HEAD tb vs results/e3a: IDENTICAL
+w256: rows 2-103 (all 102 main-loop rows of the 51 E3a cases, clean + stalled), first 10 columns, patched HEAD tb vs results/e3a: IDENTICAL
+Rows 104-108 of results/e3a are the E3a corner-case jobs; in today's tb the kacc cases come first, so they are not comparable.
+
+## Answer
+Hypothesis REFUTED as worded, mechanism CONFIRMED: the shift is not caused by the added test
+cases (they run later). It is caused by the extra random draws of the new KT/MMAX register
+accesses that 0801532 added at reset and in every job. Removing only those draws restores every
+E3a main-loop row byte for byte. The RTL change in 0801532 does not alter any E3a-era cycle count
+(same stalls in, same counts out).
+
+## 4. P1: the regression at 352fcf5 (same worktree), make -C tb test
+EXIT 0. Every PASS / 'killed' / summary line, compared with results/p1/make_test_output.txt:
+IDENTICAL (47 lines), ending: killed: 42/42 real mutants   survived: 0   did-not-build: 0   equivalent (expected to survive): 1
+Whole log, with build/compile command lines, Verilator report lines and make enter/leave lines removed and the worktree path mapped back: one line differs, the interpreter of mutation_test.py (PYTHON= was given explicitly here). No result line differs.
+
+## How to reproduce results/e3a and results/p1 (they are tied to the tb at 352fcf5)
+  git worktree add --detach ../wt352 352fcf5
+  cd ../wt352 && make -C tb test PYTHON=<repo>/.venv/bin/python    # or: make -C tb axi
+  cmp tb/axi_cycles_w64.csv <repo>/results/e3a/axi_cycles_w64.csv   # and w256
+  cd <repo> && git worktree remove ../wt352

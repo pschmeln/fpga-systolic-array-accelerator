@@ -1,5 +1,0 @@
- M results/e7/fig_e7_compare.pdf
- M results/e8/fig_utilization.pdf
- M results/e8/fig_waits.pdf
- M results/x1a/fig_before_after.pdf
- M results/x1b/fig_before_after.pdf

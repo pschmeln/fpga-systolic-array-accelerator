@@ -7,7 +7,24 @@ added in the next commit; see `git log -- results/r1`). Script:
 matplotlib 3.10.3 for the scripts that draw figures (called from WSL as
 `python.exe`). No board and no Vivado were used.
 
-## Verdict
+## Verdict (current, after F1 and F2: Dec 22, commit `ae53cfd`)
+
+**`R1 overall: PASS`, exit 0.** Every checked file under `results/`,
+`tb/vectors` and `python/artifacts` re-runs byte-for-byte, including the 5
+PDF figures. Both regressions exit 0 (60/60 real mutants killed;
+run_phase1's own gate PASS). The Presenter's `paper/figures/build_all.py`
+gives 14/14 byte-identical files. Raw log:
+`raw/reproduce_all_2026-12-22b.txt` (ends in `EXIT 0`). The per-step logs
+in `raw/` are from this run. The only remaining difference is the E3a
+testbench CSVs (step D, informational, not part of the pass criterion),
+explained in F2 below: the committed E3a and P1 records are tied to the tb
+at 352fcf5 and reproduce byte-for-byte there.
+
+Prediction for F1, committed alone before the change:
+`prediction_2026-12-22b.txt` (41ddc9a). All four points held, including
+the predicted `startxref` shift.
+
+## First verdict (run of record before F1, commit `325e7f9`, kept as history)
 
 **Not byte-identical, for one reason only: 5 committed PDF figures differ in
 their embedded `CreationDate` line.** With that line removed they are
@@ -39,7 +56,7 @@ about 21 minutes (run of record: 09:18 to 09:39 UTC).
 file. They look the same, and `grep -a CreationDate` on each shows the only
 difference.
 
-## Every results/ item
+## Every results/ item (as of the first run; since F1 the e7/e8/x1a/x1b PDFs reproduce too, and F2 below explains e3a/p1)
 
 | Item | What was re-run on the PC | Result |
 | --- | --- | --- |
@@ -61,7 +78,48 @@ difference.
 | x4v | `python/x4v_analyze.py` | **Reproduced:** 6 CSVs byte-identical. The console differs only in the folder path on line 1 (the committed log ran under Windows) |
 | paper (not results/) | `paper/figures/build_all.py` (Windows Python). Reads only `results/` (enforced in `_common.py`). Its `out/` was snapshotted and restored, and nothing in `paper/` was committed | 11 of 14 files byte-identical. `fig_arch.pdf`, `fig_breakdown.pdf`, `fig_utilization.pdf` differ only in CreationDate/ModDate |
 
-## Finding to decide (not fixed)
+## F1 and F2: closed Dec 22 (Manager decision)
+
+**F1 closed, fixed.** `python/e7_analyze.py`, `e8_plot.py`,
+`x1a_analyze.py` and `x1b_analyze.py` save their PDFs with
+`metadata={"CreationDate": None, "ModDate": None}` (PNG call unchanged).
+The 5 PDFs were regenerated once and recommitted (ae53cfd). Evidence:
+`raw/f1_pdf_dates_2026-12-22.txt`. Two consecutive regenerations are
+byte-identical. Compared with the old PDFs, only the `/CreationDate` line
+is gone, and the `startxref` offset drops by that line's 40 bytes. No
+content stream, font or xref entry changed, so no plotted data changed.
+No CSV or PNG changed. (The paper figures in `paper/` are the Presenter's;
+this run found them byte-identical already.)
+
+**F2 closed, explained.** Hypothesis: "the added X1b test cases shift the
+random stall sequence". **Refuted as worded; the mechanism is confirmed.**
+Evidence: `raw/f2_e3a_stall_rows_2026-12-22.txt`.
+1. The tb at 352fcf5, run in a temporary git worktree, reproduces
+   `results/e3a/axi_cycles_w64.csv` and `_w256.csv` byte-for-byte. Its
+   `make -C tb test` gives the same PASS lines and the same 42/42 mutants
+   as `results/p1/make_test_output.txt`.
+2. The tb draws every stall, gap and AXI-Lite delay from one shared LCG.
+   The first stalled job of the run (`zeros,in-gaps`, the 2nd job) already
+   differs (66 / 11 IN_WAIT then, 64 / 9 now). The new `kacc_*` cases only
+   run after all 51 E3a-era cases, so they cannot be the cause.
+3. 0801532 also added two AXI-Lite reads at reset (`R_KT`, `R_MMAX`) and a
+   `KT` write in every job, and each of these draws random delays. A
+   throw-away patch removed only those draws for KT = 1 jobs (it was never
+   committed; it is printed in the evidence file). With it, today's tb
+   gives all 102 E3a main-loop rows, at both widths, byte-identical to
+   `results/e3a/` on the original 10 columns. So today's RTL produces the
+   same cycle counts for the same stall pattern.
+
+`results/e3a/` and `results/p1/` are therefore records of the tb at
+352fcf5, and they are reproducible there:
+```
+git worktree add --detach ../wt352 352fcf5
+cd ../wt352 && make -C tb test PYTHON=<repo>/.venv/bin/python
+cmp tb/axi_cycles_w64.csv <repo>/results/e3a/axi_cycles_w64.csv   # and w256
+cd <repo> && git worktree remove ../wt352
+```
+
+## Finding to decide (first run; now closed, see above)
 
 **F1 (minor): PDF figures cannot be byte-identical as written.** matplotlib
 stamps the current time into each PDF. Fix for later, if Peter and the
@@ -79,6 +137,10 @@ changes recorded evidence, so it was not done.
 
 | File | What it holds |
 | --- | --- |
+| `prediction_2026-12-22b.txt` | F1 prediction, committed alone (41ddc9a) before the script change |
+| `raw/reproduce_all_2026-12-22b.txt` | Current run of record (after F1, commit ae53cfd): `R1 overall: PASS`, `EXIT 0`. The per-step logs, regressions and `status_*.txt` below are from this run. `final.diff` is written only on a mismatch, so it is gone (the first run's copy is in git at 5eea7a8) |
+| `raw/f1_pdf_dates_2026-12-22.txt` | F1 evidence: two regenerations compared, `diff -a` of each old vs new PDF |
+| `raw/f2_e3a_stall_rows_2026-12-22.txt` | F2 evidence: 352fcf5 worktree runs, first differing row, the experiment patch and its result, P1 comparison |
 | `raw/reproduce_all_2026-12-22.txt` | The full console of the run of record, ending in its real `EXIT` status. Run with `--restore`, after one earlier identical run that was used to look at the diffs |
 | `raw/<step>.txt` | Console of each re-run step (analysis scripts, PC checks, exporters, `paper_build_all.txt`) |
 | `raw/regression_make_test.txt`, `raw/regression_run_phase1.txt` | Both regressions, each ending in `EXIT` |
