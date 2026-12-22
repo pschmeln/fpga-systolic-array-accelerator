@@ -1,0 +1,149 @@
+X5 prediction: per-core range for the older unpinned single-thread timings
+Written 2026-12-22 by the Worker BEFORE any X5 code or timing run. Committed alone.
+Do not edit after the commit; later notes go in results/x5/README.md.
+
+Why: X4v (results/x4v/README.md) found that a single thread on A9 core 1 runs
+6-9 % slower than on core 0 at M >= 100 (same boot), and that an unpinned
+thread lands on either core. E5, E7, X1a and X1b timed their single-thread
+code unpinned, so each of their absolute times is from an unknown core. The
+decision (Dec 22): show those older numbers with a per-core range that is
+MEASURED (pinned to core 0 and to core 1), never derived by scaling the old
+number with the X4v effect.
+
+What was done before writing this file (no timing): one SSH look at the
+board: up 6 h 28 min, the same boot as X4v (no reboot since); load 0.00;
+/usr/bin/taskset present; the original item folders ~/jupyter_notebooks/{e5,
+x1a,x1b,e7} still hold the exact input files of each run of record (md5sum of
+every script, overlay, data file and the E7 binary = the md5s printed in the
+committed run logs).
+
+=========================================================================
+1. WHICH NUMBERS
+=========================================================================
+Reused from X4v, NOT re-run (pinned per core already, x4v_two_state.csv,
+x4v_core_effect.csv):
+  E7 C NEON 1 core, M = 100 and 1000 (record 0.0886 / 0.0883 ms/image)
+  E7 C NEON 2 cores, M = 100 / 1000 (U-idle, core-independent in X4v)
+  X4 C host rep8, M = 100 / 1000
+Re-run here, pinned to core 0 and to core 1 (the old scripts, unchanged):
+  E5  sw/e5_timing.py      plain (C33) and timed end to end, M = 1/100/1000;
+                           array time from the counters (C35)
+  X1a sw/x1a_lean.py       lean (C55) and e5plain-this-session (C54), M =
+                           1/100/1000; all10k_M1000 ms/image
+  X1b sw/x1b_kacc.py       x1b (C64) and x1a KT=1 (C64), M = 1/100/1000;
+                           array time from the counters (C69)
+  E7  sw/e7_cpu.py         C scalar, C autovec (C88), NumPy float32 (C92),
+                           C NEON 1 core at M = 1 (C81). (Added by the
+                           Worker: these E7 rows are cited in the paper and
+                           X4v did not measure them per core. e7_cpu.py
+                           cannot run scalar without also running NEON, so
+                           its NEON M = 100/1000 values are a cross-check of
+                           the X4v harness only; X4v stays the cited source
+                           for those. neon2t is ignored: pinned to one core,
+                           both of its threads share that core.)
+
+=========================================================================
+2. DESIGN (fixed now)
+=========================================================================
+Board: the same boot, no reboot, no installs, no /proc or /sys writes. No
+data-path code changes: every script, overlay, data file and the E7 binary
+is copied byte for byte from its original board folder into a new folder per
+run, ~/jupyter_notebooks/x5/<item>_r<round>_c<core>/ (old outputs are not
+touched). New code: only a runner shell script (sw/x5_run.sh) and a PC
+analysis script (python/x5_analyze.py).
+Pinning: `taskset -c <core> python3 <script>.py` (as root, PYNQ venv sourced
+as in every run). Child processes (E7's C program) inherit the mask.
+Order, one detached session (nohup), 30 s idle between runs:
+  round 1: E5 c0, E5 c1, X1a c0, X1a c1, X1b c0, X1b c1, E7 c0, E7 c1
+  round 2: E5 c1, E5 c0, X1a c1, X1a c0, X1b c1, X1b c0, E7 c1, E7 c0
+So every item has 2 runs per core in ABBA core order. Each run is the
+script's own full protocol (1 warm-up + 7 timed repeats per M and mode,
+interleaved modes), as in its run of record.
+Placement evidence: while a run is going, every 2 s the runner logs the CPU
+(psr) of every thread of the python process and its children, and the
+affinity mask (taskset -p).
+Metric per run: the median of the 7 timed repeats (warm-up excluded) of
+ms_per_image per (M, mode), from the run's *_reps.csv, exactly as the
+records were computed. The analysis script first recomputes the committed
+record values from the committed reps files (self-test; must match to the
+printed digits).
+Expected duration ~80 min (E5 ~6.5, X1a ~7, X1b ~3.5, E7 ~2.5 min per run).
+Stop rule: hard limit 120 min; a correctness failure stops the session; a
+crash (non-zero exit without a correctness FAIL) may be re-run once at the
+end; a second crash stops.
+
+=========================================================================
+3. CHECKS, split as worker.md v3 asks
+=========================================================================
+CORRECTNESS (any failure = X5 not built):
+ C1 bit-exact: every image of every repeat of every mode in every run
+    matches the golden model (python/golden_model.py, run on the board) and
+    the PC golden tensors (the scripts' own checks: bit_exact_images =
+    images in E5/X1a/X1b reps, mismatched_images = 0 in E7 reps).
+ C2 the 10,000-image runs: 10,000/10,000 bit-exact, 9,801 correct (98.01 %);
+    scores SHA-256(16) 14c48cfdac2a5d3f for X1a and X1b; E7 0 mismatched
+    images for every variant (neon2t included: correctness does not depend
+    on placement).
+ C3 provenance: md5 of every input file in every run folder = the run of
+    record's md5 (checked by the runner before the run and printed again by
+    each script).
+ C4 placement: every psr sample of every run is the pinned core, and the
+    affinity mask is the single pinned core.
+ C5 each run's log ends with its real exit status.
+ A script's own "RESULT: FAIL" counts as a correctness failure UNLESS every
+ failed check is a wait-counter / cycle-count check (IN_WAIT, OUT_WAIT,
+ CYC_TOTAL = 23 + 4M) while every image is bit-exact; then it is an
+ expectation finding, as in the X1a record (4 IN_WAIT jobs) and E5 run 2.
+
+EXPECTATIONS (recorded, never loosened):
+ X1 core effect: for every CPU-timed end-to-end metric, the core-1 / core-0
+    ratio of the medians (mean of the 2 runs per core) is in [1.00, 1.12].
+    Point predictions (core 1 slower by roughly X4v's per-stage effect, which
+    is largest for memory-streaming CPU stages, +3 to +11 %, and 0 for the
+    fabric):
+      E5 plain and timed, M = 1/100/1000      +4 %  (range +1 .. +8)
+        (per-job ioctl syncs, uncached MMIO and buffer writes, Python glue;
+        less streaming through the caches than X4)
+      X1a lean M = 1                          +4 %  (+1 .. +8; Python job loop)
+      X1a lean M = 100 / 1000                 +6 %  (+3 .. +10; fill, quantize, ksum)
+      X1a e5plain                             as E5
+      X1b x1b M = 1                           +4 %  (+1 .. +8)
+      X1b x1b M = 100 / 1000                  +6 %  (+3 .. +11; quantize 42 %, fill 38 %)
+      X1b x1a (KT = 1)                        as X1a lean
+      E7 scalar / autovec, M = 1/100/1000     +6 %  (+2 .. +12; weight stream from L2)
+      E7 NEON 1 core M = 1                    +10 % (+5 .. +15; X4v probe +12.4 %)
+      E7 NumPy float32                        +5 %  (+2 .. +12)
+ X2 fabric: the array time per image from the counters is IDENTICAL on both
+    cores whenever the waits are 0 (it is a cycle count; the clock is the PL's
+    100 MHz, not the A9's): E5 0.216 / 0.0338 / 0.0322, X1b 0.1923 / 0.0101 /
+    0.0085 ms/image.
+ X3 within-core reproducibility: the 2 runs on the same core differ by
+    <= 3 % on every metric (their medians).
+ X4 old value inside the per-core range, where range = [min, max] of the 4
+    run medians (2 per core) of that metric:
+      X1a, X1b and E7 scalar / autovec / NEON M = 1: inside, or outside by
+      <= 2 % (these records reproduced within 0.3 % across sessions, so the
+      old runs most likely sat on one core and match its value);
+      E5: at least one of the 6 old values (plain and timed) outside by more
+      than 2 % (E5 run 2 differed from run 1 by up to 5.8 %, more than the
+      core effect);
+      NumPy M = 1: may be outside (0.548 vs 0.660 between sessions in E7).
+    Context, not a rule: X4v's own per-core NEON values (0.0803 / 0.0871 at
+    M = 100) already put the E7 record (0.0886) 1.7 % ABOVE the core-1 value.
+ X5 harness cross-check: E7 NEON 1 core at M = 100 / 1000 from e7_cpu.py
+    pinned agrees with X4v's per-core value on the same core within 3 %.
+
+My overall expectation: core 1 is slower on every CPU-timed metric; the
+fabric times are identical; most old values sit at or just above the core-1
+end of their range; the per-core range is 3-10 % wide, wider for the
+streaming-heavy M >= 100 rows than for M = 1.
+
+=========================================================================
+4. WHAT GOES IN THE README
+=========================================================================
+A table: item / metric / old unpinned value / core 0 (2 runs) / core 1
+(2 runs) / ratio / old value inside the range (yes, or how far outside).
+The X4v rows (E7 NEON 1 and 2 cores, X4) are copied from x4v_two_state.csv
+with their source named. Regression: none of rtl/, tb/, python/golden_model.py
+or the board scripts change, so make -C tb test and run_phase1.sh are run
+only if that turns out not to hold; the README says which.
