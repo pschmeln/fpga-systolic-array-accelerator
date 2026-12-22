@@ -1,0 +1,39 @@
+X4v session DEV start 2026-12-22 07:31:54 UTC pid 2083 minutes 0.2
+GATE C4 sources: PASS; libx4.so md5 eddd32fd24a1b5daf4fc7efd78a78448 (want eddd32fd24a1b5daf4fc7efd78a78448)
+GATE C4 overlay: INFO 0x08200808 MMAX 1024 FCLK0 100.0
+ENV date_utc 2026-12-22 07:31:59
+ENV pynq 3.1.1  numpy 1.21.5  python 3.10.4
+ENV kernel 6.6.10-xilinx-v2024.1-g3c0eca68c652  machine armv7l
+ENV cpu_mhz (pynq Clocks.cpu_mhz) 650.0
+ENV fclk0_mhz 100.0
+ENV nproc 2  affinity [0, 1]
+ENV loadavg 0.62 0.19 0.08 2/96 2090
+ENV cpufreq dir cpu0 exists False
+ENV cpu0 online 1 (boot cpu)  governor <No such file or directory>  cur_freq_khz <No such file or directory>
+ENV cpu1 online 1  governor <No such file or directory>  cur_freq_khz <No such file or directory>
+ENV cpuinfo processor	: 0
+ENV cpuinfo model name	: ARMv7 Processor rev 0 (v7l)
+ENV cpuinfo BogoMIPS	: 325.00
+ENV cpuinfo CPU part	: 0xc09
+ENV cpuinfo processor	: 1
+ENV cpuinfo model name	: ARMv7 Processor rev 0 (v7l)
+ENV cpuinfo BogoMIPS	: 325.00
+ENV cpuinfo CPU part	: 0xc09
+ENV timer perf_counter_ns: implementation clock_gettime(CLOCK_MONOTONIC), monotonic True, resolution 1e-09 s
+GATE C4 golden(board) = golden(PC) on images 0..999: True
+DEV r00 v000 U-idle   SLOW         fill 3.943/3.935 M  e7m1 0.1099/0.1071
+DEV r00 v001 P0-idle  FAST         fill 3.475/3.417 M  e7m1 0.0953/0.0953
+DEV r00 v002 P1-idle  SLOW         fill 3.936/4.004 M  e7m1 0.1067/0.1067
+DEV r00 v003 P0-hog   UNCLASSIFIED fill 3.444/3.448 M  e7m1 0.1280/0.1285  hog cpu 1: 102 copies of 8 MB in 3.68 s = 222 MB/s copied
+DEV r00 v004 P1-hog   SLOW         fill 4.189/3.956 M  e7m1 0.1445/0.1427  hog cpu 0: 110 copies of 8 MB in 3.88 s = 227 MB/s copied
+DEV r00 v005 P0-spin  FAST         fill 3.584/3.544 M  e7m1 0.0949/0.0950  spin cpu 1: 454 M iterations in 2.82 s (x 1399257473)
+DEV r00 v006 P1-spin  SLOW         fill 4.054/4.253 M  e7m1 0.1078/0.1068  spin cpu 0: 470 M iterations in 2.91 s (x 660716929)
+DEV r01 v007 P0-idle  FAST         fill 3.418/3.417 M  e7m1 0.0951/0.0952
+DEV r01 v008 P1-idle  SLOW         fill 4.151/3.937 M  e7m1 0.1071/0.1069
+DEV r01 v009 P0-hog   UNCLASSIFIED fill 3.456/3.552 M  e7m1 0.1296/0.1299  hog cpu 1: 102 copies of 8 MB in 3.72 s = 219 MB/s copied
+DEV r01 v010 P1-hog   SLOW         fill 3.964/3.961 M  e7m1 0.1458/0.1430  hog cpu 0: 108 copies of 8 MB in 3.87 s = 223 MB/s copied
+DEV r01 v011 P0-spin  FAST         fill 3.420/3.416 M  e7m1 0.0949/0.0951  spin cpu 1: 455 M iterations in 2.82 s (x 1172948417)
+DEV r01 v012 P1-spin  SLOW         fill 3.933/3.936 M  e7m1 0.1069/0.1064  spin cpu 0: 470 M iterations in 2.91 s (x 660716929)
+DEV r01 v013 U-idle   SLOW         fill 4.115/3.935 M  e7m1 0.1068/0.1066
+calls 204 visits 14  end 2026-12-22 07:32:50 UTC
+RESULT: PASS
