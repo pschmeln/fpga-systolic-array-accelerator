@@ -1,0 +1,239 @@
+X4v prediction: same-boot variance study of the X4 / E7 single-core timing
+Written 2026-12-22 by the Worker BEFORE any X4v code or timing run. Committed alone.
+Do not edit after the commit; later notes go in results/x4v/README.md.
+
+Why: R1 of X4 FAILED its 5 % reproducibility criterion. The Reviewer
+(review/X4_R1_CHECK_2026-12-22.md, objections R-2026-12-22-16..23) found two
+discrete speed states of the single-core runs that switch INSIDE one process:
+  fast: e7_neon M=1 ~0.095 ms/image, x4_rep8_timed l1_fill ~3.45 M ns / 100 images
+  slow: e7_neon M=1 ~0.107 ms/image, x4_rep8_timed l1_fill ~3.93 M ns / 100 images
+and 2-core E7 is immune. This study asks (1) which hypothesis explains the
+states and (2) whether the paired within-repeat ratio E7/X4 (the number the
+paper should quote) is stable across sessions.
+
+What was done before writing this file (no timing): an SSH look at the board
+(same boot as R1, up 44 min): 2 cores, HZ = 100 (getconf CLK_TCK), taskset,
+ps and gcc present; /proc/vmstat has pgmigrate_success/fail and thp_migration_*
+but NO compact_* counters on this kernel (6.6.10-xilinx-v2024.1); /proc/self/sched
+exists (se.nr_migrations); every device IRQ (eth0, mmc0, uart) is on CPU0, only
+twd/IPIs on both; cpuidle driver zynq_idle, governor menu, two states per core:
+state0 "WFI", state1 "RAM_SR" (desc "WFI and RAM Self Refresh", residency
+10,000 us), usage/time counters readable in sysfs. Existing per-call data
+re-read to fix the thresholds below (x4_reps_record.csv, x4_reps_r1.csv,
+raw/notebook/x4_reps_record_quick.csv).
+
+=========================================================================
+1. HYPOTHESES
+=========================================================================
+H1 (Reviewer, most likely) Something intermittent runs on the idle second core
+   and competes for the shared L2 / DDR while a single-thread run is on the
+   other core; when both cores are busy it is starved (that is why 2-core is
+   immune).
+H2 (Reviewer) Placement: the unpinned 1-core thread runs faster on one core
+   than on the other.
+H3 (Reviewer) Physical page migration of the process's buffers changes the L2
+   set mapping; the state belongs to the process's memory.
+H4 (added by the Worker from the cpuidle look above) The idle second core's
+   sleep state: when it sits in state1 "RAM_SR" (entered via cpu_pm_enter /
+   exit, menu governor) versus state0 WFI, the busy core's memory accesses are
+   slower (or faster). 2-core immunity fits: a busy core never idles.
+   Not tested by switching states off (a sysfs write = board config change,
+   outside the B2 limits); tested by the per-visit idle counters only.
+The hypotheses are not exclusive. "None supported" is an allowed outcome.
+
+=========================================================================
+2. DESIGN (fixed now)
+=========================================================================
+Board: the same boot (no reboot, no installs, no sysfs/proc writes). New folder
+~/jupyter_notebooks/x4v, filled by copying the R1 folder's committed sources;
+libx4.so rebuilt with the unchanged sw/x4_chost/build.sh. NO change to
+x4_host.c or any data-path code. New code: a board script sw/x4v_variance.py
+(calls libx4.so through x4_chost.py's classes, unchanged) and a load program
+sw/x4_chost/x4v_load.c with two modes and a CPU argument:
+  hog   = hog.c's loop exactly (memcpy 8 MB back and forth), pinned to <cpu>
+  spin  = an integer LCG in registers, no memory traffic, pinned to <cpu>
+(hog.c itself is hard-wired to core 1, so it cannot load core 0.)
+
+Cells (thread placement of the Python main thread, which makes the ctypes call;
+"other core" = the core the 1-core arm is not on):
+  U-idle   unpinned (affinity {0,1}, the method of every run so far), no load
+  P0-idle  pinned to core 0 (os.sched_setaffinity), no load
+  P1-idle  pinned to core 1, no load
+  P0-hog   pinned to core 0, hog on core 1
+  P1-hog   pinned to core 1, hog on core 0
+  P0-spin  pinned to core 0, spin on core 1
+  P1-spin  pinned to core 1, spin on core 0
+= the requested 2x2 (core 0 / core 1 x idle / busy-hog) plus the spin control
+on both cores, plus the unpinned method of record.
+
+One VISIT of a cell (load started 0.5 s before, stopped after):
+  probe-start: x4_rep8_timed M=1 n=100, then e7_neon M=1 n=100
+  M=100 (n=100):  A B [C C] B A
+  M=1000 (n=1000): A B [C C] B A
+    A = x4_rep8, B = e7_neon, C = e7_neon2t (U-idle only, affinity {0,1});
+    odd visits use B A [C C] A B instead (order balanced)
+  stage profile: x4_rep8_timed M=1000 n=1000, e7_neon_timed M=1000 n=1000
+  probe-end: x4_rep8_timed M=1 n=100, then e7_neon M=1 n=100
+ROUND = one visit of each of the 7 cells, order rotated by one place per round
+(Latin rotation of a fixed list). SESSION = one new Python process (new
+library load, new buffers): setup + gates, 1 warm-up round (discarded), then
+rounds until 12.0 minutes of rounds have elapsed (the current round finishes).
+STUDY = 4 sessions S1..S4 back to back in the same boot, 60 s idle between,
+started detached (nohup); NO SSH connection to the board while it runs (first
+reconnect at start + 60 min; if not finished, every 10 min after, each
+reconnect time logged on the PC). Estimated ~50 visits per cell per session.
+
+Per CALL logged (outside the timed region, written to a local file):
+  CLOCK_MONOTONIC (time.monotonic_ns) before/after; sched_getcpu() (libc via
+  ctypes) just before and just after the C call; the C total (ns) and the
+  Python wall; /proc/thread-self/sched se.nr_migrations and nr_switches deltas;
+  /proc/stat per-CPU deltas (user nice system idle iowait irq softirq);
+  /proc/interrupts per-CPU deltas (total, and twd, eth0, mmc0, IPI lines);
+  /proc/vmstat deltas of pgmigrate_success, pgmigrate_fail, thp_migration_*;
+  cpuidle usage and time deltas for both states of both cores.
+Per VISIT additionally: per-thread CPU-time deltas of every thread on the
+board (/proc/*/task/*/stat utime+stime, last CPU), top 8 by CPU time kept.
+Per ROUND: one `ps -eLo tid,psr,ni,pcpu,stat,comm` snapshot.
+
+=========================================================================
+3. STATE CLASSIFICATION (fixed now from the existing data)
+=========================================================================
+Existing values: x4_rep8_timed l1_fill at M=1 per 100 images: fast 3.416-3.559 M
+ns, slow 3.932-4.047 M ns. e7_neon M=1: fast 0.0950-0.1003 ms/image, slow
+0.1059-0.1079.
+A probe is FAST if l1_fill < 3.60 M ns per 100 images AND e7_neon M=1 < 0.1015
+ms/image; SLOW if l1_fill > 3.70 M AND e7_neon M=1 > 0.1030; otherwise MIXED.
+(The l1_fill cut-offs are the Reviewer's; the e7 band is the Reviewer's 0.103
+for slow plus a fast cut-off placed above the largest fast value, 0.1003.)
+A visit's state = FAST or SLOW only if probe-start and probe-end both say so;
+otherwise the visit is UNCLASSIFIED. Applied in every cell; in hog cells the
+values are expected to exceed the slow cut-offs (memory load), which counts
+as SLOW by this rule but is analysed separately (section 5, H1 b).
+A SWITCH = two consecutive classified idle-cell visits (U, P0, P1 idle; same
+session, any of these three cells) with different states.
+
+=========================================================================
+4. CHECKS: CORRECTNESS vs EXPECTATIONS (worker.md v3)
+=========================================================================
+CORRECTNESS (any FAIL stops the study at once; X4v is then not built and the
+item is reported, not worked around):
+  C1 every call of every mode (probes included, hog/spin cells included):
+     xq, acc1, a1q, acc2, scores, pred equal to the golden recomputed on the
+     board AND to the PC golden (ref_test_* in e4_data.npz), every image.
+  C2 every call: no poison value left in the six result arrays (x4_chost.py's
+     P1 poison), and for X4 calls no 0x7FFFFFFF left in the DMA output buffers.
+  C3 every C call returns >= 0 (no driver error code).
+  C4 provenance per session: libx4.so md5 = eddd32fd24a1b5daf4fc7efd78a78448
+     (the X4 record's library); every source md5 (CR stripped) = the PC
+     manifest of the committed files; accel.bit 20d93ac98d352da65bd3ee6f1414b4ca,
+     accel.hwh ff77ea8c1c62defb075803fea6b5e993, e4_data.npz
+     a257f2262d5fa19b6528a272e272e4b5; FCLK0 100 MHz; board golden of images
+     0..999 = PC golden.
+  C5 after every visit the load process (if any) is gone (poll of its pid);
+     its exit is recorded.
+EXPECTATIONS (recorded either way; a FAIL here is a finding, never loosened):
+  everything in sections 5 and 6.
+
+=========================================================================
+5. PREDICTIONS PER HYPOTHESIS (decision rules fixed now)
+=========================================================================
+Terms: o_busy = the other core's busy fraction during the visit from
+/proc/stat (user+nice+system+irq+softirq over all jiffies of that core);
+RAMSR_share = the other core's state1 idle time / (state0 + state1 idle time)
+during the visit. Only idle cells (U, P0, P1 idle) are used for the state
+tests; U-idle visits where sched_getcpu changed within any call are counted
+under the CPU at probe-start and also reported separately.
+Insufficient data rule: if fewer than 3 switches occur AND the minority state
+has fewer than 10 classified idle-cell visits over all 4 sessions, the
+switch-based parts of H1, H3, H4 are "not testable"; the pinning/load parts
+are still decided.
+
+H1 SUPPORTED if all of:
+  a) median o_busy of SLOW idle visits >= 2 percentage points AND >= 3x the
+     median o_busy of FAST idle visits; and one thread outside this study (not
+     the study process or its load) accounts for >= 50 % of the other core's
+     busy jiffies summed over SLOW idle visits (it is then named);
+  b) hog cells: x4_rep8_timed M=1000 stages quantize, l1_fill and e7 NEON l1
+     each >= 5 % slower than the same pinning's idle FAST visits of the same
+     session, l1_jobs within 3 %;
+  c) spin cells: >= 90 % of classified visits FAST (the spin loop starves the
+     intruder as 2-core does) and no x4_rep8_timed stage > 2 % slower than the
+     same pinning's idle FAST visits.
+H1 CONTRADICTED if median o_busy of SLOW idle visits < 1 % (the other core was
+idle while slow), or if (c) fails with spin cells mostly SLOW.
+
+H2 SUPPORTED if P0-idle and P1-idle are each >= 90 % one state, with
+different states, AND in U-idle the CPU at probe-start predicts the state in
+>= 90 % of classified visits.
+H2 CONTRADICTED if both P0-idle and P1-idle show both states with the
+minority >= 10 % of their classified visits, or if they are mostly the same
+state while U-idle switches.
+
+H3 SUPPORTED if every switch has pgmigrate_success delta > 0 between the two
+visits AND the fraction of non-switch consecutive pairs with delta > 0 is at
+most 1/3 of the fraction for switch pairs.
+H3 CONTRADICTED if >= 2 switches have pgmigrate_success delta = 0 between the
+two visits, or if in >= 3 rounds two idle cells of the SAME round (same
+process, same memory) are classified in different states while no migration
+happened between them.
+
+H4 SUPPORTED if the median RAMSR_share of the other core differs between SLOW
+and FAST idle visits by >= 2x (either direction) AND the spin cells (other
+core never idle) are >= 90 % one state.
+H4 CONTRADICTED if the medians of RAMSR_share of SLOW and FAST idle visits are
+within 20 % of each other.
+
+My expectation (not a rule): H1 or H4; H2 and H3 contradicted. Confidence low:
+the state may never switch during the study (then section 5 is mostly "not
+testable" and only the pinning and load contrasts decide). Spin cells: FAST
+(both H1 and H4 predict it). Hog cells: x4_rep8 M=1000 +10 to +60 %, e7_neon
+M=1000 +10 to +60 % vs idle FAST (wide: O3 ran the hog but did not time it).
+
+=========================================================================
+6. PRIMARY ENDPOINT (for the paper) and secondary numbers
+=========================================================================
+Per visit and M in {100, 1000}: paired ratio R = (B1 + B2) / (A1 + A2)
+= E7 NEON 1-core time / X4 rep8 time (ms per image; > 1 means X4 faster).
+Per session: R_s = median of R over the session's U-idle visits (warm-up
+round excluded).
+PRIMARY: spread = (max_s R_s - min_s R_s) / median_s R_s over S1..S4,
+separately for M = 100 and M = 1000. ACCEPTED if spread <= 5 % at both M.
+Prediction: R_s in 1.68-1.76 at both M (existing same-session paired medians
+1.69-1.74: record 1.742 / 1.740, R1 1.706 / 1.715 at M = 100 / 1000), spread
+<= 3 %: ACCEPTED. Reasoning: both sides slow down in the slow state (X4's
+quantize is the same kind of memory-bound code as E7), so the ratio moves
+~2 % between states (slow 0.0860/0.0496 = 1.73, fast 0.0795/0.0464 = 1.71 at
+M = 1000) while the medians move 7 %.
+If NOT accepted: the paper quotes the full range of R over all U-idle visits
+of all sessions, with the state of each, never a single point.
+SECONDARY (reported, not acceptance rules):
+  - R_s for P0-idle and P1-idle; R_s by state (FAST / SLOW) per session
+  - 2-core: R2 = (A1 + A2) / (C1 + C2) = X4 / E7 2-core, U-idle, per session,
+    spread. Prediction: 1.13-1.23 (fast 0.0464/0.0407 = 1.14, slow
+    0.0496/0.0406 = 1.22); spread 0-8 %, may exceed 5 % because 2-core does
+    not drift while X4 does.
+  - absolute times as two-state ranges: medians of x4_rep8, e7_neon,
+    e7_neon2t per state (U-idle), M = 100 / 1000.
+  - like-for-like (X4 T2 b): e7 NEON L1+L2 stages / X4 l1_jobs+l2_jobs from
+    the timed calls, per state.
+  - the record and R1 paired ratios listed next to S1..S4 for context (not in
+    the spread).
+If a cause is confirmed and it implies a protocol change (e.g. pin threads),
+it is written down and reported to the Manager; E5/E7/X1/X4 are NOT
+re-measured in this item.
+
+=========================================================================
+7. STOP RULE
+=========================================================================
+- Exactly 4 sessions as in section 2; none added or dropped because of the
+  results. The analysis rules above are not changed after the data is seen.
+- Any CORRECTNESS FAIL: stop immediately, no further session.
+- A session that dies for a non-correctness reason (exception, lost board,
+  out of memory) may be re-run once, as S5, appended and recorded; never
+  more than one re-run in total. If two sessions die, stop and report.
+- A load process that does not exit within 10 s of SIGTERM gets SIGKILL;
+  recorded; the visit is excluded from the state tests.
+- Hard limit: 75 minutes of study wall time; the session running at that
+  point finishes its round and the study stops (recorded).
+- No reboot, no package install, no write to /proc or /sys, no file deleted
+  on the board outside ~/jupyter_notebooks/x4v.
