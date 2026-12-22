@@ -199,3 +199,11 @@ an int8 NEON library (that is item X2).
 | `raw/notebook_repeat/` | the nbconvert repeat: executed notebook, its summary and 10k CSVs |
 | `raw/dev_*` | development runs and sources (table above) |
 | `raw/regression_*_2026-12-19.txt` | `make -C tb test` (EXIT 0; 60/60 real mutants killed) and `./scripts/run_phase1.sh` (EXIT 0; reproducibility gate PASS) logs. E7 changes no RTL or Python data path; an earlier `make` run was cut off by a session pause (`Hangup` in mutation) and was re-run in full; the file holds the complete re-run |
+
+## Erratum (2026-12-22)
+
+Line 108 ("7.4x at M = 100 / 1000", the 2-core C NEON speed-up over the X1b
+system) is wrong at M = 1000: 0.3097 / 0.04156 = 7.45 (`e7_compare.csv`
+row "X1b system", M = 1000; `e7_summary.csv` neon2t, M = 1000), which rounds
+to **7.5x**. M = 100 (0.3171 / 0.04480 = 7.08, 7.1x) is right. The line is
+left as written; this note corrects it. No measurement changes.
