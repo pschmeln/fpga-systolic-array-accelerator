@@ -1,0 +1,435 @@
+X4 prediction addendum: extra checks adopted from the Reviewer's attack
+Written 2026-12-22 BEFORE any X4 measurement (Worker). Committed alone.
+Source of the checks: the Reviewer's attack on prediction_2026-12-19.txt
+(holes R-2026-12-22-1..15). The Manager adopted ALL of them with their
+pass/fail criteria as written. This file does not change
+prediction_2026-12-19.txt: its predictions, ranges and checks C1-C5 / X1-X7
+stay in force unchanged. Everything below is IN ADDITION.
+
+State when written: no X4 code has run on the board or the PC. Uncommitted
+draft code exists (sw/x4_chost/{x4_host.c,build.sh,run_x4.sh},
+sw/pc_sim/x4_fabric_sim.c, written Dec 22 before the pause); the Python
+harness does not exist yet. Where a criterion below names a code detail
+(a register, an error code, a constant), it was read from that draft and
+from rtl/systolic_axi.v; if the code changes, the criterion does not.
+
+Rules for this file
+- A criterion may be made stricter than the Reviewer's, never looser. Every
+  change is marked "CHANGED:" with the reason and why it is at least as strict.
+- WHEN each check applies (the Reviewer's split):
+    GATE    must PASS before the timing run of record; a FAIL stops the run
+            (reported, not worked around, not re-run until the cause is known)
+    RECORD  run before timing; the result is recorded either way
+    AFTER   criterion fixed now, evaluated on the run of record's data;
+            a FAIL is recorded and handled as its own line says
+- "plain" = the end-to-end mode of record (no timestamps, no counters);
+  "timed" = per-stage timestamps; "counted" = every job's counters read.
+- Terms: rep8 / share = the two activation layouts of the prediction.
+  L1 = layer 1 (KT = 98, Ct = 8), L2 = layer 2 (KT = 8, Ct = 2).
+  Formula F(KT,M) = (KT-1)(M+23) + 23 + 4M cycles (no-wait job, X1b).
+  ADV(KT,M) = KT(M+14). Identity I: CYC_TOTAL = 8KT + CYC_ADV + IN_WAIT +
+  OUT_WAIT + 3M + KT (X1b, rtl/systolic_axi.v).
+
+=========================================================================
+A. STALE OUTPUTS (R-2026-12-22-1, fatal)
+=========================================================================
+P1  GATE (and kept on in every run, including the run of record)
+    Hole: a mode whose fabric result never lands reads the previous mode's
+    correct sums for the same images and passes C1.
+    Criterion: before EVERY call of x4_run (and of every control call:
+    E7 in-library, X1b Python), outside the timed region:
+      - both DMA output buffers of the layer pair used (L1.out, L2.out) are
+        filled with 0x7FFFFFFF in every int32, then a DSB (uncached memory);
+      - all six result arrays are filled with poison.
+    PASS: every C1/C2 comparison still bit-exact with poisoning on, AND
+    after every call a count of poison values in every result array = 0,
+    AND (added) no 0x7FFFFFFF left anywhere in L1.out / L2.out after the
+    call (the DMA wrote the whole output buffer).
+    FAIL: any poison value present, or any mismatch.
+    CHANGED (stricter): the Reviewer's int8 poison 0x55 (= 85) is a LEGAL
+    value of xq and a1q, so "count = 0" could fail on a correct result or,
+    worse, be dropped as noise. Poison used instead, each OUTSIDE the legal
+    range so that any surviving poison value is proof of a stale/unwritten
+    result:  xq, a1q = -128 (0x80; legal xq is [-127, 127], a1q [0, 127]);
+    acc1, acc2, scores = -0x12345678 (|acc1| <= 784*127*127 + |b1| and the
+    L2/score bounds of check B1 are far below 3.05e8); pred = -1.
+    The extra "no 0x7FFFFFFF left in the DMA output" clause is new.
+
+P2  GATE
+    Hole: modes sharing one output allocation hide each other's failures.
+    Criterion: each C-host mode (rep8, share) and each M gets its OWN
+    L1.out and L2.out allocation; every physical address is printed in the
+    log. PASS: all out_pa distinct across modes and M (checked by the
+    harness, not by eye), and shown in the log.
+
+P3  GATE (negative control)
+    Hole: a check that cannot fail proves nothing.
+    Criterion: one deliberate run with S2MM_DA programmed to a SCRATCH
+    buffer (Layer struct with out_pa of a scratch allocation, out of the
+    real buffer), P1 poisoning on, plain mode, rep8 and share, M = 100.
+    PASS: that run reports mismatches on EVERY image (and the poison count
+    is > 0). FAIL: any image passes; then C1 cannot see stale data.
+
+=========================================================================
+B. DID THE FABRIC DO THE WORK (R-2026-12-22-2, major)
+=========================================================================
+F1  GATE (fault injection)
+    Criterion: after the warm-up, corrupt ONE weight byte in the DMA buffer
+    only (XOR 0x01; the copy in the C library's Model is untouched), run
+    the PLAIN mode once on 100 images, then restore. Done four times:
+    rep8 L1, share L1, rep8 L2, share L2.
+      L1: column block c = 3 (columns 24-31); rep8: inside the L1 input
+          buffer, share: the same tile in the L1 weight buffer.
+      L2: one W2 tile of column block 0 (columns 0-7).
+    PASS: mismatches appear in >= 1 image; for L1, in acc1 columns 24-31
+    only (and downstream a1q/acc2/scores/class), nowhere else in acc1 and
+    not in xq; for L2, in acc2 columns 0-7 only (and downstream), nowhere in
+    xq/acc1/a1q; after restoring, 100/100 bit-exact again.
+    FAIL: no mismatch (the plain path does not read the DMA buffer), or
+    mismatches outside the expected 8 columns (a layout bug masked so far).
+    CHANGED (needed to keep the check able to fail): the Reviewer named
+    "k-tile 0, weight row 0". Inputs k = 0..7 are the first 8 pixels of the
+    top row of every MNIST image, which are 0 in essentially all images, so
+    xq[k] = 0 and a corrupted weight there changes nothing: the check would
+    FAIL for a reason that has nothing to do with the driver. Replacement:
+    the k-tile and weight row are chosen as the input index k with the MOST
+    non-zero xq (L1) / a1q (L2) over those 100 images, computed from the
+    golden before the injection and printed. The pass criterion is the
+    Reviewer's, unchanged (same column restriction, same >= 1 image, same
+    restore check), so it is not looser. Added: the number of images
+    expected to change (images with xq[k] != 0, resp. a1q[k] != 0) is
+    printed, and acc1/acc2 must differ in EXACTLY those images, in exactly
+    one column (the column of the corrupted byte), by exactly +-xq[k]
+    (resp. +-a1q[k]) before downstream effects. Stricter.
+
+F2  GATE
+    Criterion: nm -D libx4.so and objdump -d of the X4 functions (x4_run and
+    every static function it reaches that is not inlined: batch, run_layer,
+    fill, read_out, quantize, ...) are saved in the build log.
+    PASS: the X4 functions contain 0 "bl forward_neon" (and 0 calls/branches
+    to e7_run, e7_batch, e7_worker) and 0 "vmull.s8" (and, added, 0
+    "vmlal.s8"). Logged with the counts.
+
+F3  AFTER (every plain call of the run of record)
+    Criterion: x4_polls() >= 10 x batches, and after every plain call the
+    wrapper's CYC_TOTAL, CYC_ADV, IN_WAIT, OUT_WAIT, M and KT registers are
+    read once (outside the timed region).
+    PASS (rep8): CYC_TOTAL = F(8, M) on every plain call (the Reviewer's
+    criterion as written; any wait makes this FAIL, it is not excused).
+    PASS (share): CYC_ADV = ADV(8, M) AND identity I holds AND M, KT
+    registers = M, 8.
+    CHANGED for share only (could not be done as written): share feeds each
+    pass with two MM2S transfers with a CPU-programmed gap between them, so
+    IN_WAIT > 0 is certain and CYC_TOTAL = F can never hold; the check
+    would FAIL by design and say nothing. CYC_ADV counts array-advance
+    cycles only and is set by KT and M alone (sim and RTL: KT(M+14)), and
+    identity I ties CYC_TOTAL to it exactly, so "ADV = KT(M+14) and I holds"
+    proves the same thing the Reviewer wanted ("a layer-2 job with that M
+    and KT ran last") with no slack. The IN_WAIT value is recorded.
+    FAIL: recorded; the run's correctness stands only if C1-C5 and all
+    GATES passed, and the README opens with the F3 failure.
+
+=========================================================================
+C. THE E7 CONTROL IS THE E7 OF RECORD (R-2026-12-22-3, major)
+=========================================================================
+E1  GATE (pre-run half) + AFTER (post-run half)
+    Criterion: the standalone E7 binary e7_mlp (the record's binary, MD5
+    4cbd9e9fdd66614abd5ca8504c9917e0, or rebuilt from the committed sources
+    with sw/e7_cpu/build.sh, its MD5 logged) runs immediately BEFORE and
+    immediately AFTER the X4 run of record, in the same boot, neon (1 core)
+    and neon2t (2 cores), M = 1/100/1000 (2 cores: M = 100/1000, as in E7).
+    Pre-run half GATE: the binary's MD5 is logged and it reports
+    bit-exact on its own check (else STOP).
+    PASS: the in-library control's median is within 2 % of the standalone
+    binary's median at every M and both thread counts (standalone = mean of
+    its pre- and post-run medians; both halves also listed).
+    FAIL: recorded; every X4-vs-E7 ratio is computed against the FASTER of
+    the two E7 builds.
+    CHANGED (stricter): every X4-vs-E7 ratio reported in the README and
+    given to the Presenter uses the FASTER of {in-library, standalone} E7
+    median even when E1 PASSES.
+
+E2  AFTER
+    Criterion: X4 quantize stage (rep8, timed mode) vs E7 neon_timed
+    quantize stage (in-library control, timed), same session, same M.
+    PASS: within 5 % at every M. FAIL: the sentence "E7's NEON code,
+    unchanged" (prediction lines 16-17) may not be used; both numbers are
+    reported.
+
+=========================================================================
+D. AN INDEPENDENT REPEAT (R-2026-12-22-4, major)
+=========================================================================
+R1  AFTER the run of record, before "built"
+    Criterion: a second full run: same configs, 7 timed repeats, all
+    10,000 images for C2, in a FRESH SESSION: libx4.so rebuilt in a new
+    board folder from a fresh copy of the sources (their MD5s logged and
+    equal, after tr -d '\r', to the blobs in the X4 commit; checked before
+    that commit, any difference = FAIL), new Python process, new buffers,
+    and the mode order REVERSED.
+    Boot: Peter's standing limits say no reboot without his OK. So R1 runs
+    on a FRESH BOOT only if Peter approves the reboot. If he does not, R1
+    runs in the same boot and is recorded as "R1 same boot". What a
+    same-boot R1 leaves untested: a boot-level session effect (CMA buffer
+    placement fixed at boot and reused, kernel/page-cache/thermal state,
+    a stale module or process that survived since boot, DDR refresh
+    phase). A same-boot R1 still tests the rebuild, new process, new
+    buffers and the reversed order. The README and the STATUS row then say
+    "R1 same boot" in so many words.
+    PASS: every correctness check passes again; every X4 and control median
+    within 5 % of the run of record (or within the larger of the two runs'
+    IQR-based ranges, [Q1 - 1.5 IQR, Q3 + 1.5 IQR]); every expectation
+    verdict X1-X7 the same.
+    FAIL: both runs recorded; the paper gets the SLOWER X4 number and the
+    FASTER E7 number of the two runs.
+
+=========================================================================
+E. CLOSE CALLS AND ORDER EFFECTS (R-2026-12-22-5, major)
+=========================================================================
+S1  defined now, evaluated AFTER
+    Criterion: the order of modes is rotated per repeat (repeat r starts at
+    mode r mod k), and the order is logged per repeat.
+    PASS: order logged; no mode's median differs by > 3 % between its
+    first-in-repeat and last-in-repeat occurrences.
+    CHANGED (stricter, because "as written" is not computable for every
+    mode): with k modes > 7 repeats, rotation puts some modes first or last
+    in at most one repeat, or never. So two tests, both must PASS:
+      (a) as written, for every mode that has >= 1 first-in-repeat AND
+          >= 1 last-in-repeat occurrence: their medians within 3 %;
+      (b) for EVERY mode: median over repeats where it ran in the first
+          half of the order vs median where it ran in the second half,
+          within 3 %.
+
+S2  AFTER
+    Criterion: every "A faster than B" verdict (X2, X5, the M = 1
+    crossover, the 1-core vs 2-core statement, X6 if stated as faster or
+    slower, the R1 comparison) is decided PAIRWISE per repeat.
+    PASS only if A < B in >= 6 of 7 paired repeats AND the medians agree.
+    Otherwise the verdict is "not distinguishable", recorded as such, never
+    as PASS.
+
+S3  AFTER
+    Criterion: every reported median carries min, max, IQR and all 7 values
+    in the CSV; any repeat > Q3 + 1.5 IQR is listed by name in the README
+    (never dropped).
+
+S4  GATE (decided now)
+    Criterion: M = 1 uses >= 100 images per repeat for X4 and all its
+    controls. Decided: M = 1 uses n = 100 images (100 batches) per repeat.
+    M = 100 and M = 1000 keep n = M (E5 method). The 10,000-image runs
+    (C2) are unchanged.
+
+=========================================================================
+F. LIKE FOR LIKE (R-2026-12-22-6, major)
+=========================================================================
+T1  GATE (calibration step)
+    Criterion: one L1 job at KT = 98, M = 1000, rep8, timed START-write ->
+    S2MM IOC observed with clock_gettime and no other work, 20 times; then
+    CYC_TOTAL read.
+    PASS: median wall >= CYC_TOTAL / 100 MHz, AND median wall <=
+    CYC_TOTAL / 100 MHz + 2 x measured poll period + S2MM drain estimate,
+    AND the gap (wall - counter time) <= 10 % of the counter time. The gap
+    is reported as "job overhead outside the counter".
+    S2MM drain estimate fixed now: 2 us (posted START write + the DMA
+    data mover's last beats to DDR + the DMASR update). Poll period =
+    the calibrated DMA status read time (x4_calib res[1]).
+    FAIL: wall < counter time (clock not 100 MHz or counter wrong), or the
+    gap > the allowance or > 10 % (the counter misses real work).
+
+T2  AFTER
+    Criterion: X7 is reported TWICE: (a) array counters vs NEON matmul
+    stages (as predicted), and (b) X4 l1_jobs + l2_jobs wall stages (timed
+    mode, rep8) vs NEON matmul stages (E7 neon_timed layer-1 + layer-2).
+    PASS: both numbers in the README with their boundaries stated; the
+    paper uses (b) for any "like for like" claim (hand-off to the
+    Presenter says so).
+
+=========================================================================
+G. MEMORY ORDERING (R-2026-12-22-7, major)
+=========================================================================
+O1  GATE
+    Criterion: the build log greps "dsb" in the disassembly of run_layer (or
+    of the function it is inlined into).
+    PASS: exactly the expected count, in the code path, not optimized out:
+    one "dsb st" before the first wrapper write of each layer and one
+    "dsb sy" after the last poll and before read_out, i.e. per copy of
+    run_layer in the binary: dsb st = 1 and dsb sy = 1, positioned
+    (address order) before the first store to the wrapper/DMA registers
+    and after the last DMASR poll loop respectively. The counts per
+    function are printed.
+
+O2  RECORD (negative control, not a gate)
+    Criterion: a -DX4_NO_BARRIER build runs the 10,000 images at M = 1 (the
+    most jobs, the shortest gaps) with core 1 running a memory-bandwidth
+    hog (a memcpy loop over 8 MB buffers, compiled on the board, pinned to
+    core 1). Result recorded either way.
+    If it still passes: the README must say "bit-exactness does not test
+    the barriers; their correctness rests on the ARMv7 ordering rules (ARM
+    Architecture Reference Manual ARMv7-A/R, section A3.8.3 'Memory
+    barriers', DSB) and on O1", and the PC mutation summary lists the
+    barrier mutants as "not detectable".
+
+O3  GATE
+    Criterion: the real build (with barriers) runs the 10,000 images at
+    M = 1, rep8 and share, with the same core-1 memory hog running.
+    PASS: 10,000/10,000 bit-exact (time not recorded). (CHANGED, stricter:
+    both layouts, not only the default one.)
+
+=========================================================================
+H. INPUT SPACE (R-2026-12-22-8, major)
+=========================================================================
+G1  GATE
+    Criterion: 1,000 synthetic float inputs uniform in [-1.5, 1.5] x 127 x
+    s_x (so both clips fire), plus 64 inputs with pixels placed exactly on
+    half-way points (k + 0.5) x s_x, positive and negative. Run through
+    rep8 and share at M = 100 (the 1,064 inputs padded to 1,100 with the
+    first 36 repeated so n is a multiple of M).
+    PASS: bit-exact vs the board golden (forward_int on the same floats) on
+    all six tensors, and the log shows >= 1 xq = -127, >= 1 xq = +127
+    (QMAX = 127, quantize.py and mlp.h clip to [-127, 127]) and >= 1
+    negative xq per image on average. Note: layer-2 inputs stay >= 0 by
+    construction (ReLU); that is expected and is said in the README.
+    Added: the golden's xq for the half-way inputs is checked against
+    round-half-to-even by hand-computed expectation (np.rint), printed.
+
+G2  GATE
+    Criterion: MNIST images at M = 7, 333 and 1024 (n = a multiple of M, at
+    least 2 batches each: n = 14, 666, 2048), rep8 and share.
+    PASS: bit-exact on all six tensors; AND M = 1025 returns rc = -5 (the
+    driver's shape error) with NO register write: the harness reads
+    CYC_TOTAL, the wrapper M and KT registers and MM2S_SA / S2MM_DA before
+    and after, all unchanged. (CHANGED, stricter: the Reviewer named
+    CYC_TOTAL only.)
+
+=========================================================================
+I. OUTER CLOCK (R-2026-12-22-9, minor)
+=========================================================================
+W1  AFTER (every call)
+    Criterion: Python perf_counter_ns around the ctypes call (poisoning
+    excluded: it happens before the outer clock starts).
+    PASS: C total <= Python wall, and (Python wall - C total) < 2 % of the
+    Python wall at M >= 100 (< 10 % at M = 1).
+W2  AFTER
+    Criterion: stage accumulators are zeroed by the harness before every
+    timed call (and the harness asserts they are zero on entry).
+    PASS: timed-mode residual = C total - sum of stages >= 0 and < 3 % of
+    C total; instrumentation cost (timed vs plain, and counted vs plain)
+    reported.
+W3  AFTER
+    Criterion: one-time setup costs of X4 (overlay load, allocate, weight
+    write, x4_init) and of the E7 control (x4_init packing) reported in ms
+    in the README.
+
+=========================================================================
+J. THE PC CHECK (R-2026-12-22-10, minor)
+=========================================================================
+V1  GATE
+    Criterion: the PC check exists (sw/pc_sim/x4_pc_check.py), builds
+    x4_host.c with -DX4_SIM against sw/pc_sim/x4_fabric_sim.c, runs it
+    against python/golden_model.py, and its fabric model is cross-checked
+    against tb/vectors/axi_tests.txt (the RTL testbench vectors).
+    PASS: the model reproduces every KT > 1 vector's expected output bit
+    for bit (and, added, every KT = 1 vector with M <= 1024), and the
+    driver build is bit-exact vs the golden on the PC.
+V2  GATE
+    Criterion: a driver mutant list that includes at least: no clear_ioc,
+    poll IDLE instead of IOC, read-out before the S2MM wait, wrong ilen
+    stride, wrong c*olen offset, share without the weight transfer, bias
+    added twice.
+    PASS: all killed by the PC check; the barrier mutants (DSB removed)
+    are listed as "not detectable on the PC" (see O2), never counted as
+    killed or as equivalent.
+    C5 wording: C5 (make -C tb test, run_phase1.sh) is a regression gate on
+    the RTL and Python only; it does not test X4, and the README says so.
+
+=========================================================================
+K. SHARE FRAMING (R-2026-12-22-11, minor)
+=========================================================================
+K1  AFTER (every counted share job)
+    Criterion: per job, CYC_ADV = ADV(KT, M), S2MM length = 32M,
+    J_XFERS = 2 KT, and after the batch: MM2S IDLE and no bytes left: a
+    follow-up KT = 1, M = 1 probe job with known data returns its known
+    answer.
+    PASS: all, on every counted share job.
+
+=========================================================================
+L. PROVENANCE (R-2026-12-22-12, minor)
+=========================================================================
+D1  GATE
+    Criterion: source MD5s on the board equal the PC sources after
+    tr -d '\r' (E7 sources mlp_neon.c, mlp.h, e7_main.c: equal to their git
+    blobs at HEAD; X4 sources: equal to the PC working tree, and the X4
+    commit must contain those exact bytes, checked before committing); the
+    run log prints the MD5 of the libx4.so that ctypes actually loaded (by
+    path), equal to the build log's.
+D2  GATE
+    Criterion, read BEFORE the first job: accel.bit MD5 =
+    20d93ac98d352da65bd3ee6f1414b4ca, accel.hwh MD5 =
+    ff77ea8c1c62defb075803fea6b5e993, INFO register = 0x08200808
+    (rtl/systolic_axi.v: {OUT_W/8 = 8, ACC_W = 32, DATA_W = 8, N = 8}),
+    register 0x24 (MMAX) = 1024, FCLK0 = 100.000 MHz.
+D3  GATE
+    Criterion: e4_data.npz MD5 = a257f2262d5fa19b6528a272e272e4b5 on the
+    board; golden recomputed in-run from it (no cached golden .npy from
+    earlier runs); the SHA-256 (first 16 hex) of the GOLDEN scores (not only
+    the driver's) printed and equal to 14c48cfdac2a5d3f.
+    PASS (D1-D3): all equal; any mismatch stops the run.
+
+=========================================================================
+M. WORDING AND BOOKKEEPING (R-2026-12-22-13, -14, -15)
+=========================================================================
+N13 AFTER (R-13 wording; "every job" in C3)
+    Criterion: the README states exactly which runs were counted and how
+    many jobs each. PASS: counted jobs = 10 x batches for each counted run,
+    listed per run. The 10,000-image runs are not counted at M = 1
+    (100,000 jobs > MAXJOBS 4096); the README says so.
+N14 AFTER (R-14 wording)
+    Criterion: the README and the hand-off to the Presenter call the X4/X1b
+    ratio "C host system vs Python host system" and list the three
+    differences: C vs Python/NumPy; non-cacheable buffers with no cache
+    syncs vs cacheable buffers with 4 syncs per batch; IOC polling vs IDLE
+    polling. PASS = the wording, checked by the Presenter.
+N15 AFTER (R-15, every counted job)
+    Criterion: in counted mode, MM2S_SR is read before EVERY MM2S program
+    (rep8: once per job; share: before each of the 2 KT transfers), and
+    MM2S_SA / S2MM_DA are read back after programming.
+    PASS: IDLE set every time, and both addresses equal the expected
+    per-job (per-transfer) values on every counted job.
+
+=========================================================================
+N. PRESENTER RV2 ASKS THAT TOUCH X4'S METHOD
+=========================================================================
+PR1 (R-11, "write activations once") AFTER
+    The share layout's fill time is reported as its own stage (l1_fill,
+    l2_fill, timed mode) next to rep8's, at every M. The README states that
+    share removes only the CPU's 8x copy: the DMA still reads the
+    activations 8 times (no on-chip activation reuse in the RTL).
+PR2 (R-23, NEON C in the same session) GATE
+    E7 NEON C on 1 core AND 2 cores runs in the same session as X4 and the
+    X1b Python driver, interleaved in the rotated order (S1), both as the
+    in-library control and as the standalone binary (E1). A run of record
+    without both thread counts in-session is not the run of record.
+PR3 (R-17, no per-inference overflow check) GATE (PC) + wording
+    The C host does no per-image int32 overflow check (the fabric's acc_mem
+    wraps; so would the CPU). B1 replaces it with a static proof:
+B1  GATE (PC, from the model of record)
+    Criterion: compute, from python/ golden weights and biases,
+      L1: max over n of (sum_k |W1q[k,n]|) x 127 + |b1q[n]|
+      L2: max over n of (sum_k |W2q[k,n]|) x 127 + |b2q[n]|
+    PASS: both < 2^31 - 1 (so no input in [-127, 127] can overflow int32
+    in the fabric or the C host), printed with the margin. The README says
+    "no per-inference overflow check; overflow is impossible by this
+    bound" and cites the numbers.
+
+=========================================================================
+SUMMARY: WHEN EACH CHECK MUST HOLD
+=========================================================================
+GATE before the timing run of record (a FAIL stops it):
+  P1 P2 P3  F1 F2  E1(pre-run half)  S4  T1  O1 O3  G1 G2  V1 V2
+  D1 D2 D3  PR2  B1
+RECORD before timing (either result kept):
+  O2
+AFTER / during the run of record (criteria fixed now):
+  P1 (kept on)  F3  E1(post-run half and the 2 % comparison)  E2
+  S1 S2 S3  T2  W1 W2 W3  K1  N13 N14 N15  PR1
+AFTER the run of record, before "built":
+  R1 (fresh boot only with Peter's OK; otherwise "R1 same boot")
