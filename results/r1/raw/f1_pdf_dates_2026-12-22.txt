@@ -1,0 +1,82 @@
+R1 F1: PDF regeneration after savefig(metadata={'CreationDate': None, 'ModDate': None}) for the PDF only.
+Date: 2026-12-22. Interpreter: Windows Python 3.13.3 matplotlib 3.10.3
+Scripts run twice in a row from the repo root: python/e7_analyze.py e8_analyze.py e8_plot.py x1a_analyze.py x1b_analyze.py
+
+## 1. Two consecutive regenerations (cmp run1 vs run2)
+byte-identical  results/e7/fig_e7_compare.pdf
+byte-identical  results/e8/fig_utilization.pdf
+byte-identical  results/e8/fig_waits.pdf
+byte-identical  results/x1a/fig_before_after.pdf
+byte-identical  results/x1b/fig_before_after.pdf
+
+## 2. Files changed by the regeneration (git status --porcelain -- results, after both runs)
+ M results/e7/fig_e7_compare.pdf
+ M results/e8/fig_utilization.pdf
+ M results/e8/fig_waits.pdf
+ M results/x1a/fig_before_after.pdf
+ M results/x1b/fig_before_after.pdf
+(no CSV and no PNG changed)
+
+## 3. diff -a <committed PDF> <new PDF>
+Only the /CreationDate line goes; the startxref offset (last number) drops by the same 40 bytes.
+No content stream, font or xref entry changes, so no plotted data changed.
+
+=== results/e7/fig_e7_compare.pdf  (20298 -> 20258 bytes)
+476,477c476
+< /Producer (Matplotlib pdf backend v3.10.3)
+< /CreationDate (D:20261219105604-04'00') >>
+---
+> /Producer (Matplotlib pdf backend v3.10.3) >>
+557c556
+< 18758
+---
+> 18718
+diff exit 1
+
+=== results/e8/fig_utilization.pdf  (22930 -> 22890 bytes)
+513,514c513
+< /Producer (Matplotlib pdf backend v3.10.3)
+< /CreationDate (D:20261219002602-04'00') >>
+---
+> /Producer (Matplotlib pdf backend v3.10.3) >>
+597c596
+< 21330
+---
+> 21290
+diff exit 1
+
+=== results/e8/fig_waits.pdf  (18369 -> 18329 bytes)
+452,453c452
+< /Producer (Matplotlib pdf backend v3.10.3)
+< /CreationDate (D:20261219002602-04'00') >>
+---
+> /Producer (Matplotlib pdf backend v3.10.3) >>
+529c528
+< 16909
+---
+> 16869
+diff exit 1
+
+=== results/x1a/fig_before_after.pdf  (19400 -> 19360 bytes)
+429,430c429
+< /Producer (Matplotlib pdf backend v3.10.3)
+< /CreationDate (D:20261219005219-04'00') >>
+---
+> /Producer (Matplotlib pdf backend v3.10.3) >>
+503c502
+< 18000
+---
+> 17960
+diff exit 1
+
+=== results/x1b/fig_before_after.pdf  (18796 -> 18756 bytes)
+420,421c420
+< /Producer (Matplotlib pdf backend v3.10.3)
+< /CreationDate (D:20261219012937-04'00') >>
+---
+> /Producer (Matplotlib pdf backend v3.10.3) >>
+492c491
+< 17436
+---
+> 17396
+diff exit 1

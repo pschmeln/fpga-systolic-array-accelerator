@@ -53,6 +53,10 @@ PRED_E2E = {1: (3.9, 3.0, 6.0), 100: (0.31, 0.25, 0.40), 1000: (0.31, 0.26, 0.38
 PRED_FABRIC = {1: 0.1923, 100: 0.01014, 1000: 0.008484}   # ms/image, no waits
 
 
+# PDF without CreationDate/ModDate, so reruns are byte-identical (R1 F1).
+NO_DATE = {"CreationDate": None, "ModDate": None}
+
+
 def rows(path):
     with open(path) as f:
         return list(csv.DictReader(f))
@@ -176,7 +180,8 @@ def main():
                  fontsize=10)
     fig.tight_layout()
     for ext in ("png", "pdf"):
-        fig.savefig(os.path.join(X1B, f"fig_before_after.{ext}"), dpi=150)
+        fig.savefig(os.path.join(X1B, f"fig_before_after.{ext}"), dpi=150,
+                    metadata=NO_DATE if ext == "pdf" else None)
     print("wrote fig_before_after.png/.pdf")
 
 

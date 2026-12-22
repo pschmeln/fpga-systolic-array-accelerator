@@ -25,6 +25,10 @@ LABEL = {"dma_in_sw": "DMA in (software)", "dma_out_sw": "DMA out (software)",
          "a9_network": "A9 network math", "python_glue": "Python glue"}
 
 
+# PDF without CreationDate/ModDate, so reruns are byte-identical (R1 F1).
+NO_DATE = {"CreationDate": None, "ModDate": None}
+
+
 def rows(path):
     with open(path) as f:
         return list(csv.DictReader(f))
@@ -121,7 +125,8 @@ def main():
                  fontsize=10)
     fig.tight_layout()
     for ext in ("png", "pdf"):
-        fig.savefig(os.path.join(X1A, f"fig_before_after.{ext}"), dpi=150)
+        fig.savefig(os.path.join(X1A, f"fig_before_after.{ext}"), dpi=150,
+                    metadata=NO_DATE if ext == "pdf" else None)
     print("wrote x1a_breakdown.csv, x1a_before_after.csv, fig_before_after.png/.pdf")
 
 

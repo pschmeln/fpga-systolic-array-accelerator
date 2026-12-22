@@ -191,7 +191,7 @@ an int8 NEON library (that is item X2).
 | `e7_reps.csv` | every repeat of every C mode (warm-up flagged), with mismatch count and stage ns |
 | `e7_numpy_reps.csv` | every NumPy float32 repeat |
 | `e7_10k.csv` | all-10,000-image runs: mismatches, accuracy per variant and M |
-| `e7_compare.csv`, `fig_e7_compare.png/.pdf` | the comparison table and figure (`python/e7_analyze.py`; a rerun reproduces the CSV and PNG byte for byte; the PDF differs only in its embedded CreationDate) |
+| `e7_compare.csv`, `fig_e7_compare.png/.pdf` | the comparison table and figure (`python/e7_analyze.py`; a rerun reproduces the CSV and PNG byte for byte; since R1 F1 (Dec 22) the PDF carries no creation date and a rerun reproduces it byte for byte too) |
 | `e7_env.txt` | board environment (clock, cores, kernel, NumPy BLAS, gcc) |
 | `raw/e7_run_2026-12-19.txt` | run of record log (MD5s, checks, summary, EXPECT lines, `RESULT: PASS`, `EXIT 0`) |
 | `raw/e7_c_stdout_2026-12-19.txt` | the C program's own output (timer cost, CHECK10K, every REP line) |

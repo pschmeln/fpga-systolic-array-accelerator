@@ -28,6 +28,10 @@ ROWS = [  # (key in e7_summary, label)
 ]
 
 
+# PDF without CreationDate/ModDate, so reruns are byte-identical (R1 F1).
+NO_DATE = {"CreationDate": None, "ModDate": None}
+
+
 def read(path):
     with open(path, newline="") as f:
         return list(csv.DictReader(f))
@@ -90,7 +94,8 @@ def main():
     ax.legend(fontsize=7, loc="upper right")
     fig.tight_layout()
     for ext in ("png", "pdf"):
-        fig.savefig(os.path.join(E7, f"fig_e7_compare.{ext}"), dpi=150)
+        fig.savefig(os.path.join(E7, f"fig_e7_compare.{ext}"), dpi=150,
+                    metadata=NO_DATE if ext == "pdf" else None)
     print("wrote fig_e7_compare.png/.pdf")
 
 

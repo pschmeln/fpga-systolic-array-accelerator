@@ -22,6 +22,10 @@ BLUE, ORANGE, AQUA = "#257de0", "#f47230", "#00b894"   # validated default slots
 INK, INK2, GRID = "#191919", "#666666", "#e6e6e6"
 
 
+# PDF without CreationDate/ModDate, so reruns are byte-identical (R1 F1).
+NO_DATE = {"CreationDate": None, "ModDate": None}
+
+
 def rows(name):
     with open(os.path.join(RES, name)) as f:
         return list(csv.DictReader(f))
@@ -71,7 +75,8 @@ def fig_utilization():
                 color=INK2, arrowprops=dict(arrowstyle="-", color=INK2, lw=0.8))
     fig.tight_layout()
     for ext in ("png", "pdf"):
-        fig.savefig(os.path.join(RES, f"fig_utilization.{ext}"))
+        fig.savefig(os.path.join(RES, f"fig_utilization.{ext}"),
+                    metadata=NO_DATE if ext == "pdf" else None)
     plt.close(fig)
 
 
@@ -95,7 +100,8 @@ def fig_waits():
     ax.set_ylabel("jobs with OUT_WAIT > 0 (%)", color=INK)
     fig.tight_layout()
     for ext in ("png", "pdf"):
-        fig.savefig(os.path.join(RES, f"fig_waits.{ext}"))
+        fig.savefig(os.path.join(RES, f"fig_waits.{ext}"),
+                    metadata=NO_DATE if ext == "pdf" else None)
     plt.close(fig)
 
 
