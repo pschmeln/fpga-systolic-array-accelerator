@@ -1,0 +1,3 @@
+golden on PC: 9801/10000 correct = 98.01% (stored in mlp_int8.npz: 98.01%)
+images (10000, 784), dtype float32; acc1 range [-889097, 418301], acc2 range [-41231, 55354]
+wrote /mnt/c/fpga/ai-accelerator/sw/e4_data.npz

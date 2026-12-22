@@ -1,0 +1,45 @@
+diff --git a/results/e7/fig_e7_compare.pdf b/results/e7/fig_e7_compare.pdf
+index feda6543386bb0b3b0329ddc105e304617759d07..57a1d2e2818c0ba9aca96786bc2a4fed87b4fcb4 100644
+GIT binary patch
+delta 23
+ecmX>#kMYzz#tqt@97aY4CWaP9hMSE&#n}L2;s)OU
+
+delta 23
+ecmX>#kMYzz#tqt@9EO&L2Bu~PCYy~t#n}L3BnIUG
+
+diff --git a/results/e8/fig_utilization.pdf b/results/e8/fig_utilization.pdf
+index b7fc959d606f1fd4025e5a9c4abbdfc72efe3066..252b6f443ba7dcf3b807f35ee3ed6d366d267289 100644
+GIT binary patch
+delta 23
+ecmbQVnQ_u)#tr7d97aY4CWaP9#+&VfgV_LH{|5sA
+
+delta 23
+ecmbQVnQ_u)#tr7d9EO$#21aHEMw{(}gV_LI0|x;B
+
+diff --git a/results/e8/fig_waits.pdf b/results/e8/fig_waits.pdf
+index 663afaea8a1f57f364c1c75673e5fcb9083790a3..dbfb4fd33b37b14fb75de7a2f4d6b46f162f901b 100644
+GIT binary patch
+delta 23
+fcmX@u&v>w(al<D^4kIH26GICl<ITSukFx>*Z(j)B
+
+delta 23
+fcmX@u&v>w(al<D^4ns==10yp7qs_k@kFx>*Z(|7D
+
+diff --git a/results/x1a/fig_before_after.pdf b/results/x1a/fig_before_after.pdf
+index 2a49c5e46da882b8d7d5500f589be0568e8cedab..6a6022d367d6d851a454d78202128f3989a65f39 100644
+GIT binary patch
+delta 21
+ccmX>xo$<tU#to)!Y(_=~CWaQ9t=)QA0ag44=>Px#
+
+delta 21
+ccmX>xo$<tU#to)!Y=)Kw2Bt=vt=)QA0agzN=>Px#
+
+diff --git a/results/x1b/fig_before_after.pdf b/results/x1b/fig_before_after.pdf
+index 75fea792221806a12a23d04bc64fb3bead6580e5..67b32046e61311927311500bdb8a7c9f8fcc3229 100644
+GIT binary patch
+delta 23
+ecmaDeiSf-O#tn=v97aY4CWaP92Aerul34*`n+Ep)
+
+delta 23
+ecmaDeiSf-O#tn=v9EO$#hDMgg=9@WPl34*{1_uNH
+

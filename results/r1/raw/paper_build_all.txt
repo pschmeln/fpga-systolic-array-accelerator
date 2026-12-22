@@ -1,0 +1,190 @@
+fig_arch: wrote out/fig_arch.pdf, .png
+fig_arch: wrote out/fig_arch.tex
+tab_resources: wrote out/tab_resources.tex
+fig_breakdown: wrote out/fig_breakdown.pdf, .png
+fig_breakdown: wrote out/fig_breakdown.tex
+fig_utilization: wrote out/fig_utilization.pdf, .png
+fig_utilization: wrote out/fig_utilization.tex
+tab_baselines: wrote out/tab_baselines.tex
+1 batch_busy_cycles 19230.0
+1 array_ms_per_image 0.1923
+1 util_busy_batch_pct 4.128965158606344
+1 util_layer1_job_pct 4.16135881104034
+100 batch_busy_cycles 101400.0
+100 array_ms_per_image 0.01014
+100 util_busy_batch_pct 78.30374753451676
+100 util_layer1_job_pct 79.32653391614052
+1000 batch_busy_cycles 848400.0
+1000 array_ms_per_image 0.008484
+1000 util_busy_batch_pct 93.58793022159358
+1000 util_layer1_job_pct 94.91157727545664
+1 x1b_system_gmacs 0.012781327028522563
+1 x1b_system_pct_of_peak 0.19970823482066502
+100 x1b_system_gmacs 0.16025228634500158
+100 x1b_system_pct_of_peak 2.5039419741406497
+1000 x1b_system_gmacs 0.1640813690668389
+1000 x1b_system_pct_of_peak 2.5637713916693574
+1 neon1_gmacs 0.4481128747795414
+100 neon1_gmacs 0.5735440180586908
+1000 neon1_gmacs 0.5754926387315968
+100 neon_2core_speedup 1.9779017857142855
+1000 neon_2core_speedup 2.1248796920115494
+1 neon1_matmul_ms_per_image 0.08356194
+1 neon1_matmul_over_array_busy 0.43453946957878314
+100 neon1_matmul_ms_per_image 0.05953782999999999
+100 neon1_matmul_over_array_busy 5.871580867850098
+1000 neon1_matmul_ms_per_image 0.05893611999999998
+1000 neon1_matmul_over_array_busy 6.9467373880245145
+1 x4_rep8_ms_slower_of_two 0.296317
+1 neon1_ms_faster_of_two 0.096375
+1 bound_neon1_over_x4 0.32524289865245665
+1 bound_x4_over_neon1 3.0746251621271075
+1 medratio_neon1_over_x4_record 0.35984098111144486
+1 medratio_neon1_over_x4_r1 0.33261317476039776
+1 x1b_ms_faster_of_two 4.10012
+1 bound_x1b_over_x4 13.836938143947194
+1 bound_x4_over_x1b 0.0722703237954011
+1 medratio_x1b_over_x4_record 13.836938143947194
+1 medratio_x1b_over_x4_r1 14.264264834288754
+1 paired_neon1_over_x4_record 0.35975113954202387
+1 paired_neon1_over_x4_r1 0.33305554210784755
+1 paired_x1b_over_x4_record 13.833483472844993
+1 paired_x1b_over_x4_r1 13.933704171934261
+100 x4_rep8_ms_slower_of_two 0.049665
+100 neon1_ms_faster_of_two 0.080477
+100 bound_neon1_over_x4 1.62039665760596
+100 bound_x4_over_neon1 0.6171328454092473
+100 medratio_neon1_over_x4_record 1.7446088794926005
+100 medratio_neon1_over_x4_r1 1.685664613966738
+100 neon2_ms_faster_of_two 0.044293
+100 bound_neon2_over_x4 0.8918352964864592
+100 bound_x4_over_neon2 1.1212832727519022
+100 medratio_neon2_over_x4_record 0.8929829860062418
+100 medratio_neon2_over_x4_r1 0.9277575300573918
+100 x1b_ms_faster_of_two 0.316434
+100 bound_x1b_over_x4 6.371368166717004
+100 bound_x4_over_x1b 0.15695216064013348
+100 medratio_x1b_over_x4_record 6.607671398369073
+100 medratio_x1b_over_x4_r1 6.628000502702023
+100 paired_neon1_over_x4_record 1.7416091311809074
+100 paired_neon1_over_x4_r1 1.705570569626883
+100 paired_neon2_over_x4_record 0.8892971052525335
+100 paired_x4_over_neon2_record 1.1244835883234212
+100 paired_neon2_over_x4_r1 0.9274810756555559
+100 paired_x4_over_neon2_r1 1.0781891148487173
+100 paired_x1b_over_x4_record 6.60217456961643
+100 paired_x1b_over_x4_r1 6.627787666212963
+1000 x4_rep8_ms_slower_of_two 0.049584
+1000 neon1_ms_faster_of_two 0.079552
+1000 bound_neon1_over_x4 1.6043885124233623
+1000 bound_x4_over_neon1 0.6232904263877715
+1000 medratio_neon1_over_x4_record 1.7363867376573088
+1000 medratio_neon1_over_x4_r1 1.7154070080862533
+1000 neon2_ms_faster_of_two 0.040561
+1000 bound_neon2_over_x4 0.8180259761213294
+1000 bound_x4_over_neon2 1.2224550676758463
+1000 medratio_neon2_over_x4_record 0.8180259761213294
+1000 medratio_neon2_over_x4_r1 0.8786199460916442
+1000 x1b_ms_faster_of_two 0.316371
+1000 bound_x1b_over_x4 6.380505808325266
+1000 bound_x4_over_x1b 0.1567273865177276
+1000 medratio_x1b_over_x4_record 6.677032913843174
+1000 medratio_x1b_over_x4_r1 6.822016172506739
+1000 paired_neon1_over_x4_record 1.7395818604181397
+1000 paired_neon1_over_x4_r1 1.7154070080862533
+1000 paired_neon2_over_x4_record 0.8179434955332836
+1000 paired_x4_over_neon2_record 1.222578338798353
+1000 paired_neon2_over_x4_r1 0.8758598382749326
+1000 paired_x4_over_neon2_r1 1.1417351912945
+1000 paired_x1b_over_x4_record 6.687145995847695
+1000 paired_x1b_over_x4_r1 6.8106738544474394
+1000 t2b_neon_matmul_ms_record 0.056313226
+1000 t2b_fabric_jobs_ms_record 0.008518843000000002
+1000 t2b_ratio_record 6.610431252225213
+1000 t2b_neon_matmul_ms_r1 0.051628844
+1000 t2b_fabric_jobs_ms_r1 0.008518689999999999
+1000 t2b_ratio_r1 6.060655335503465
+1000 t2b_bound 6.060546485009759
+1000 x4_array_ms_record 0.008486
+1000 x4_array_share_pct_record 17.114391739270733
+1000 x4_quantize_share_pct_record 57.445064230544304
+1000 x4_array_ms_r1 0.008486
+1000 x4_array_share_pct_r1 18.29865229110512
+1000 x4_quantize_share_pct_r1 55.07919272680378
+1 medratio_x1b_over_neon1_record 38.452924681365886
+1 medratio_x1b_over_neon1_r1 42.88544747081712
+1 paired_x1b_over_neon1_record 38.452924681365886
+1 paired_x1b_over_neon1_r1 40.906535845922235
+100 medratio_x1b_over_neon1_record 3.7874800914064126
+100 medratio_x1b_over_neon1_r1 3.931980565875964
+100 medratio_x1b_over_neon2_record 7.399549041713642
+100 medratio_x1b_over_neon2_r1 7.144108549883729
+100 paired_x1b_over_neon1_record 3.7873926691902873
+100 paired_x1b_over_neon1_r1 3.92020833592303
+100 paired_x1b_over_neon2_record 7.4181707564388555
+100 paired_x1b_over_neon2_r1 7.128752964338449
+1000 medratio_x1b_over_neon1_record 3.845360465521446
+1000 medratio_x1b_over_neon1_r1 3.976908185840708
+1000 medratio_x1b_over_neon2_record 8.162372722566012
+1000 medratio_x1b_over_neon2_r1 7.764467677808866
+1000 paired_x1b_over_neon1_record 3.8489815848214284
+1000 paired_x1b_over_neon1_r1 3.973511680482291
+1000 paired_x1b_over_neon2_record 8.168749845308517
+1000 paired_x1b_over_neon2_r1 7.779755338187345
+U-idle_R_100_min 1.7346
+U-idle_R_100_max 1.7477
+U-idle_R_100_spread_pct 0.7552173411737642
+U-idle_R_1000_min 1.7312
+U-idle_R_1000_max 1.7367
+U-idle_R_1000_spread_pct 0.3176987060998058
+P0-idle_R_100_min 1.7046
+P0-idle_R_100_max 1.7113
+P0-idle_R_100_spread_pct 0.39305408893582955
+P0-idle_R_1000_min 1.7039
+P0-idle_R_1000_max 1.709
+P0-idle_R_1000_spread_pct 0.299313339984747
+P1-idle_R_100_min 1.7447
+P1-idle_R_100_max 1.7501
+P1-idle_R_100_spread_pct 0.3095087980741716
+P1-idle_R_1000_min 1.7331
+P1-idle_R_1000_max 1.7371
+P1-idle_R_1000_spread_pct 0.23080030004039023
+U-idle_R2_100_min 1.1222
+U-idle_R2_100_max 1.1291
+U-idle_R2_100_spread_pct 0.6148636606665394
+U-idle_R2_1000_min 1.2211
+U-idle_R2_1000_max 1.2244
+U-idle_R2_1000_spread_pct 0.2702481369257111
+U-idle_Rmin_100_all 1.6923
+U-idle_Rmax_100_all 1.7734
+U-idle_Rmin_1000_all 1.7005
+U-idle_Rmax_1000_all 1.7456
+core1_slowdown_pct_x4_100 6.032685023620021
+core1_slowdown_pct_e7_100 8.40669945831516
+core1_slowdown_pct_x4_1000 6.576829817822882
+core1_slowdown_pct_e7_1000 8.351366312717023
+two_core_speedup_1000_FAST 1.9452061502301443
+two_core_speedup_1000_SLOW 2.1215996451803667
+pinned_spread_pct_max 0.39305408893582955
+R2_core0_100_median 1.0542014515582039
+R2_core0_100_min 1.0121534110645545
+R2_core0_100_max 1.0822332408925743
+R2_core0_100_n 19
+R2_core0_1000_median 1.1400191712122079
+R2_core0_1000_min 1.131318556943996
+R2_core0_1000_max 1.1461578941136128
+R2_core0_1000_n 19
+R2_core0_round_starts 19
+R2_core1_100_median 1.1284775711542707
+R2_core1_100_min 1.0770391052278598
+R2_core1_100_max 1.177420770581967
+R2_core1_100_n 121
+R2_core1_1000_median 1.2229240727270863
+R2_core1_1000_min 1.2111014403773117
+R2_core1_1000_max 1.2322289216405427
+R2_core1_1000_n 121
+R2_core1_round_starts 1
+record_vs_core1_x4_100_pct -0.32912560958477943
+record_vs_core1_e7_100_pct -0.47096122036389687
+record_vs_core1_x4_1000_pct -0.16912297656437314
+record_vs_core1_e7_1000_pct -0.029028587352819546

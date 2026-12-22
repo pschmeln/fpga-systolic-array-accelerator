@@ -1,0 +1,20 @@
+model from mlp_int8.npz: integer accuracy on 10000 test images 98.01% (stored 98.01%)
+first 1000: golden accuracy 98.10%, first 100: 99.00%
+edge cases:
+  min_margin_2     test index  8094  label  2  golden pred 8
+  min_margin_15    test index  1790  label  2  golden pred 7
+  min_margin_17    test index  4359  label  5  golden pred 3
+  quant_flip       test index   274  label  9  golden pred 9
+  quant_flip       test index  1671  label  7  golden pred 3
+  quant_flip       test index  1748  label  0  golden pred 7
+  misclassified    test index     8  label  5  golden pred 6
+  misclassified    test index   247  label  4  golden pred 2
+  max_acc1         test index  7848  label  2  golden pred 2
+  min_acc2         test index  5879  label  2  golden pred 2
+  max_scores       test index   923  label  3  golden pred 3
+  blank            test index    -1  label -1  golden pred 5
+  saturated        test index    -1  label -1  golden pred 9
+  checkerboard     test index    -1  label -1  golden pred 8
+  noise            test index    -1  label -1  golden pred 8
+acc1 range [-965229, 418301], acc2 range [-41231, 54740] (edge set)
+wrote /mnt/c/fpga/ai-accelerator/sw/e3d_data.npz

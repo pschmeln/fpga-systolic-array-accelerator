@@ -1,0 +1,30 @@
+M = 1: lean_timed 11.6406 ms/image
+   dma_in_sw        0.8077 ms    6.94 %   (l1_fill+l1_flush+l2_fill+l2_flush)
+   dma_out_sw       0.4409 ms    3.79 %   (l1_invalidate+l2_invalidate)
+   control_sw       7.1531 ms   61.45 %   (jobs_minus_fabric)
+   array_hw         0.2160 ms    1.86 %   (fabric)
+   a9_network       2.7457 ms   23.59 %   (quantize+l1_ksum+l1_post+l2_ksum+l2_post)
+   python_glue      0.2672 ms    2.30 %   (residual)
+   largest single item: jobs_minus_fabric 7.1531 ms (61.4 %)
+M = 100: lean_timed 0.5651 ms/image
+   dma_in_sw        0.1404 ms   24.85 %   (l1_fill+l1_flush+l2_fill+l2_flush)
+   dma_out_sw       0.0525 ms    9.29 %   (l1_invalidate+l2_invalidate)
+   control_sw       0.0813 ms   14.38 %   (jobs_minus_fabric)
+   array_hw         0.0338 ms    5.99 %   (fabric)
+   a9_network       0.2488 ms   44.03 %   (quantize+l1_ksum+l1_post+l2_ksum+l2_post)
+   python_glue      0.0066 ms    1.18 %   (residual)
+   largest single item: l1_fill 0.1139 ms (20.2 %)
+M = 1000: lean_timed 0.4899 ms/image
+   dma_in_sw        0.1326 ms   27.06 %   (l1_fill+l1_flush+l2_fill+l2_flush)
+   dma_out_sw       0.0488 ms    9.97 %   (l1_invalidate+l2_invalidate)
+   control_sw       0.0073 ms    1.49 %   (jobs_minus_fabric)
+   array_hw         0.0322 ms    6.57 %   (fabric)
+   a9_network       0.2649 ms   54.07 %   (quantize+l1_ksum+l1_post+l2_ksum+l2_post)
+   python_glue      0.0040 ms    0.82 %   (residual)
+   largest single item: quantize 0.1312 ms (26.8 %)
+
+before vs after, ms per image (median of 7 timed repeats)
+   M=1     E5 record   1334.041 | E3d same session   1301.691 | lean  11.4494  -> 116.5x vs E5, 113.7x same session
+   M=100   E5 record     15.617 | E3d same session     14.789 | lean   0.5626  ->  27.8x vs E5,  26.3x same session
+   M=1000  E5 record      3.048 | E3d same session      2.890 | lean   0.4896  ->   6.2x vs E5,   5.9x same session
+wrote x1a_breakdown.csv, x1a_before_after.csv, fig_before_after.png/.pdf
