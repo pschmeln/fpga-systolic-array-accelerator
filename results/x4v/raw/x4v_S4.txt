@@ -1,0 +1,277 @@
+X4v session S4 start 2026-12-22 08:16:25 UTC pid 3456 minutes 12.0
+GATE C4 sources: PASS; libx4.so md5 eddd32fd24a1b5daf4fc7efd78a78448 (want eddd32fd24a1b5daf4fc7efd78a78448)
+GATE C4 overlay: INFO 0x08200808 MMAX 1024 FCLK0 100.0
+ENV date_utc 2026-12-22 08:16:29
+ENV pynq 3.1.1  numpy 1.21.5  python 3.10.4
+ENV kernel 6.6.10-xilinx-v2024.1-g3c0eca68c652  machine armv7l
+ENV cpu_mhz (pynq Clocks.cpu_mhz) 650.0
+ENV fclk0_mhz 100.0
+ENV nproc 2  affinity [0, 1]
+ENV loadavg 0.62 1.21 1.28 1/87 3461
+ENV cpufreq dir cpu0 exists False
+ENV cpu0 online 1 (boot cpu)  governor <No such file or directory>  cur_freq_khz <No such file or directory>
+ENV cpu1 online 1  governor <No such file or directory>  cur_freq_khz <No such file or directory>
+ENV cpuinfo processor	: 0
+ENV cpuinfo model name	: ARMv7 Processor rev 0 (v7l)
+ENV cpuinfo BogoMIPS	: 325.00
+ENV cpuinfo CPU part	: 0xc09
+ENV cpuinfo processor	: 1
+ENV cpuinfo model name	: ARMv7 Processor rev 0 (v7l)
+ENV cpuinfo BogoMIPS	: 325.00
+ENV cpuinfo CPU part	: 0xc09
+ENV timer perf_counter_ns: implementation clock_gettime(CLOCK_MONOTONIC), monotonic True, resolution 1e-09 s
+GATE C4 golden(board) = golden(PC) on images 0..999: True
+S4 r00 v000 U-idle   SLOW         fill 3.991/4.020 M  e7m1 0.1072/0.1075
+S4 r00 v001 P0-idle  FAST         fill 3.419/3.417 M  e7m1 0.0953/0.0955
+S4 r00 v002 P1-idle  SLOW         fill 4.111/4.012 M  e7m1 0.1082/0.1072
+S4 r00 v003 P0-hog   UNCLASSIFIED fill 3.439/3.539 M  e7m1 0.1343/0.1332  hog cpu 1: 102 copies of 8 MB in 3.65 s = 224 MB/s copied
+S4 r00 v004 P1-hog   SLOW         fill 3.953/4.171 M  e7m1 0.1469/0.1492  hog cpu 0: 108 copies of 8 MB in 3.79 s = 228 MB/s copied
+S4 r00 v005 P0-spin  FAST         fill 3.416/3.416 M  e7m1 0.0954/0.0954  spin cpu 1: 446 M iterations in 2.76 s (x 289511297)
+S4 r00 v006 P1-spin  SLOW         fill 3.933/3.930 M  e7m1 0.1070/0.1078  spin cpu 0: 461 M iterations in 2.85 s (x 3786526529)
+S4 r01 v007 P0-idle  FAST         fill 3.496/3.486 M  e7m1 0.0954/0.0945
+S4 r01 v008 P1-idle  SLOW         fill 3.932/3.931 M  e7m1 0.1073/0.1075
+S4 r01 v009 P0-hog   UNCLASSIFIED fill 3.436/3.435 M  e7m1 0.1341/0.1321  hog cpu 1: 102 copies of 8 MB in 3.64 s = 224 MB/s copied
+S4 r01 v010 P1-hog   SLOW         fill 3.947/3.948 M  e7m1 0.1471/0.1455  hog cpu 0: 106 copies of 8 MB in 3.74 s = 227 MB/s copied
+S4 r01 v011 P0-spin  FAST         fill 3.419/3.413 M  e7m1 0.0950/0.0951  spin cpu 1: 445 M iterations in 2.76 s (x 3883600705)
+S4 r01 v012 P1-spin  SLOW         fill 3.932/3.929 M  e7m1 0.1070/0.1072  spin cpu 0: 461 M iterations in 2.85 s (x 3786526529)
+S4 r01 v013 U-idle   SLOW         fill 3.981/3.931 M  e7m1 0.1078/0.1069
+S4 r02 v014 P1-idle  SLOW         fill 3.932/4.015 M  e7m1 0.1072/0.1072
+S4 r02 v015 P0-hog   UNCLASSIFIED fill 3.611/3.579 M  e7m1 0.1339/0.1353  hog cpu 1: 102 copies of 8 MB in 3.65 s = 223 MB/s copied
+S4 r02 v016 P1-hog   SLOW         fill 3.949/3.949 M  e7m1 0.1455/0.1453  hog cpu 0: 108 copies of 8 MB in 3.80 s = 227 MB/s copied
+S4 r02 v017 P0-spin  FAST         fill 3.418/3.501 M  e7m1 0.0953/0.0952  spin cpu 1: 447 M iterations in 2.77 s (x 3077727169)
+S4 r02 v018 P1-spin  SLOW         fill 3.930/3.931 M  e7m1 0.1070/0.1071  spin cpu 0: 461 M iterations in 2.86 s (x 3786526529)
+S4 r02 v019 U-idle   SLOW         fill 3.930/3.931 M  e7m1 0.1071/0.1074
+S4 r02 v020 P0-idle  FAST         fill 3.485/3.516 M  e7m1 0.0955/0.0950
+S4 r03 v021 P0-hog   UNCLASSIFIED fill 3.550/3.438 M  e7m1 0.1330/0.1335  hog cpu 1: 104 copies of 8 MB in 3.71 s = 224 MB/s copied
+S4 r03 v022 P1-hog   SLOW         fill 4.104/3.948 M  e7m1 0.1457/0.1440  hog cpu 0: 108 copies of 8 MB in 3.81 s = 227 MB/s copied
+S4 r03 v023 P0-spin  FAST         fill 3.417/3.416 M  e7m1 0.0952/0.0950  spin cpu 1: 451 M iterations in 2.79 s (x 3512472769)
+S4 r03 v024 P1-spin  SLOW         fill 3.930/3.929 M  e7m1 0.1068/0.1076  spin cpu 0: 467 M iterations in 2.90 s (x 1667946689)
+S4 r03 v025 U-idle   SLOW         fill 4.099/3.928 M  e7m1 0.1070/0.1072
+S4 r03 v026 P0-idle  FAST         fill 3.482/3.419 M  e7m1 0.0954/0.0954
+S4 r03 v027 P1-idle  SLOW         fill 3.932/4.037 M  e7m1 0.1068/0.1071
+S4 r04 v028 P1-hog   SLOW         fill 3.957/3.949 M  e7m1 0.1470/0.1456  hog cpu 0: 108 copies of 8 MB in 3.81 s = 227 MB/s copied
+S4 r04 v029 P0-spin  FAST         fill 3.418/3.475 M  e7m1 0.0970/0.0943  spin cpu 1: 453 M iterations in 2.81 s (x 2672717121)
+S4 r04 v030 P1-spin  SLOW         fill 3.932/3.933 M  e7m1 0.1065/0.1070  spin cpu 0: 469 M iterations in 2.91 s (x 782577985)
+S4 r04 v031 U-idle   SLOW         fill 4.115/3.933 M  e7m1 0.1073/0.1069
+S4 r04 v032 P0-idle  FAST         fill 3.415/3.416 M  e7m1 0.0960/0.0953
+S4 r04 v033 P1-idle  SLOW         fill 4.122/3.931 M  e7m1 0.1080/0.1069
+S4 r04 v034 P0-hog   UNCLASSIFIED fill 3.432/3.433 M  e7m1 0.1318/0.1329  hog cpu 1: 104 copies of 8 MB in 3.72 s = 224 MB/s copied
+S4 r05 v035 P0-spin  FAST         fill 3.576/3.467 M  e7m1 0.0952/0.0951  spin cpu 1: 453 M iterations in 2.81 s (x 2672717121)
+S4 r05 v036 P1-spin  SLOW         fill 3.931/3.930 M  e7m1 0.1070/0.1086  spin cpu 0: 469 M iterations in 2.90 s (x 782577985)
+S4 r05 v037 U-idle   SLOW         fill 3.964/3.930 M  e7m1 0.1069/0.1071
+S4 r05 v038 P0-idle  FAST         fill 3.589/3.414 M  e7m1 0.0954/0.0954
+S4 r05 v039 P1-idle  SLOW         fill 3.930/4.029 M  e7m1 0.1070/0.1071
+S4 r05 v040 P0-hog   UNCLASSIFIED fill 3.713/3.440 M  e7m1 0.1316/0.1305  hog cpu 1: 104 copies of 8 MB in 3.72 s = 224 MB/s copied
+S4 r05 v041 P1-hog   SLOW         fill 3.954/4.146 M  e7m1 0.1430/0.1472  hog cpu 0: 108 copies of 8 MB in 3.81 s = 227 MB/s copied
+S4 r06 v042 P1-spin  SLOW         fill 3.930/4.122 M  e7m1 0.1070/0.1068  spin cpu 0: 468 M iterations in 2.90 s (x 3759334657)
+S4 r06 v043 U-idle   SLOW         fill 3.931/3.929 M  e7m1 0.1070/0.1071
+S4 r06 v044 P0-idle  FAST         fill 3.458/3.417 M  e7m1 0.0951/0.0952
+S4 r06 v045 P1-idle  SLOW         fill 4.111/4.018 M  e7m1 0.1068/0.1081
+S4 r06 v046 P0-hog   UNCLASSIFIED fill 3.436/3.531 M  e7m1 0.1331/0.1306  hog cpu 1: 104 copies of 8 MB in 3.72 s = 224 MB/s copied
+S4 r06 v047 P1-hog   SLOW         fill 4.058/3.947 M  e7m1 0.1437/0.1474  hog cpu 0: 108 copies of 8 MB in 3.81 s = 227 MB/s copied
+S4 r06 v048 P0-spin  FAST         fill 3.559/3.483 M  e7m1 0.0948/0.0948  spin cpu 1: 454 M iterations in 2.81 s (x 1399257473)
+S4 r07 v049 U-idle   UNCLASSIFIED fill 3.618/3.477 M  e7m1 0.0945/0.0952
+S4 r07 v050 P0-idle  FAST         fill 3.452/3.416 M  e7m1 0.0967/0.0956
+S4 r07 v051 P1-idle  SLOW         fill 3.929/3.930 M  e7m1 0.1072/0.1074
+S4 r07 v052 P0-hog   UNCLASSIFIED fill 3.436/3.442 M  e7m1 0.1321/0.1347  hog cpu 1: 104 copies of 8 MB in 3.71 s = 224 MB/s copied
+S4 r07 v053 P1-hog   SLOW         fill 4.115/4.188 M  e7m1 0.1441/0.1450  hog cpu 0: 108 copies of 8 MB in 3.83 s = 226 MB/s copied
+S4 r07 v054 P0-spin  FAST         fill 3.417/3.418 M  e7m1 0.0953/0.0954  spin cpu 1: 455 M iterations in 2.82 s (x 1172948417)
+S4 r07 v055 P1-spin  SLOW         fill 3.931/3.934 M  e7m1 0.1071/0.1086  spin cpu 0: 470 M iterations in 2.91 s (x 660716929)
+S4 r08 v056 P0-idle  FAST         fill 3.417/3.416 M  e7m1 0.0959/0.0968
+S4 r08 v057 P1-idle  SLOW         fill 3.929/3.929 M  e7m1 0.1072/0.1074
+S4 r08 v058 P0-hog   UNCLASSIFIED fill 3.441/3.578 M  e7m1 0.1303/0.1325  hog cpu 1: 104 copies of 8 MB in 3.74 s = 223 MB/s copied
+S4 r08 v059 P1-hog   SLOW         fill 3.947/4.229 M  e7m1 0.1436/0.1447  hog cpu 0: 108 copies of 8 MB in 3.81 s = 227 MB/s copied
+S4 r08 v060 P0-spin  FAST         fill 3.518/3.417 M  e7m1 0.0956/0.0953  spin cpu 1: 455 M iterations in 2.82 s (x 1172948417)
+S4 r08 v061 P1-spin  SLOW         fill 3.930/3.931 M  e7m1 0.1075/0.1071  spin cpu 0: 470 M iterations in 2.91 s (x 660716929)
+S4 r08 v062 U-idle   SLOW         fill 4.106/3.933 M  e7m1 0.1074/0.1074
+S4 r09 v063 P1-idle  SLOW         fill 3.930/3.931 M  e7m1 0.1073/0.1075
+S4 r09 v064 P0-hog   UNCLASSIFIED fill 3.440/3.435 M  e7m1 0.1315/0.1336  hog cpu 1: 104 copies of 8 MB in 3.73 s = 223 MB/s copied
+S4 r09 v065 P1-hog   SLOW         fill 3.953/4.123 M  e7m1 0.1470/0.1459  hog cpu 0: 108 copies of 8 MB in 3.81 s = 227 MB/s copied
+S4 r09 v066 P0-spin  FAST         fill 3.417/3.552 M  e7m1 0.0957/0.0956  spin cpu 1: 455 M iterations in 2.82 s (x 1172948417)
+S4 r09 v067 P1-spin  SLOW         fill 3.931/3.930 M  e7m1 0.1076/0.1088  spin cpu 0: 469 M iterations in 2.91 s (x 782577985)
+S4 r09 v068 U-idle   SLOW         fill 3.971/3.931 M  e7m1 0.1071/0.1070
+S4 r09 v069 P0-idle  FAST         fill 3.557/3.416 M  e7m1 0.0955/0.0963
+S4 r10 v070 P0-hog   UNCLASSIFIED fill 3.441/3.437 M  e7m1 0.1316/0.1294  hog cpu 1: 104 copies of 8 MB in 3.73 s = 223 MB/s copied
+S4 r10 v071 P1-hog   SLOW         fill 3.955/3.949 M  e7m1 0.1446/0.1463  hog cpu 0: 108 copies of 8 MB in 3.80 s = 227 MB/s copied
+S4 r10 v072 P0-spin  FAST         fill 3.417/3.417 M  e7m1 0.0962/0.0964  spin cpu 1: 455 M iterations in 2.82 s (x 1172948417)
+S4 r10 v073 P1-spin  SLOW         fill 4.058/3.930 M  e7m1 0.1068/0.1081  spin cpu 0: 470 M iterations in 2.91 s (x 660716929)
+S4 r10 v074 U-idle   SLOW         fill 3.931/3.932 M  e7m1 0.1069/0.1071
+S4 r10 v075 P0-idle  FAST         fill 3.415/3.416 M  e7m1 0.0953/0.0952
+S4 r10 v076 P1-idle  SLOW         fill 4.101/3.928 M  e7m1 0.1068/0.1079
+S4 r11 v077 P1-hog   SLOW         fill 4.138/3.954 M  e7m1 0.1474/0.1444  hog cpu 0: 108 copies of 8 MB in 3.82 s = 226 MB/s copied
+S4 r11 v078 P0-spin  FAST         fill 3.538/3.416 M  e7m1 0.0954/0.0965  spin cpu 1: 455 M iterations in 2.82 s (x 1172948417)
+S4 r11 v079 P1-spin  SLOW         fill 3.930/3.930 M  e7m1 0.1068/0.1069  spin cpu 0: 469 M iterations in 2.91 s (x 782577985)
+S4 r11 v080 U-idle   SLOW         fill 3.930/3.931 M  e7m1 0.1070/0.1072
+S4 r11 v081 P0-idle  FAST         fill 3.557/3.417 M  e7m1 0.0955/0.0956
+S4 r11 v082 P1-idle  SLOW         fill 3.931/3.933 M  e7m1 0.1071/0.1072
+S4 r11 v083 P0-hog   UNCLASSIFIED fill 3.438/3.433 M  e7m1 0.1312/0.1336  hog cpu 1: 104 copies of 8 MB in 3.74 s = 223 MB/s copied
+S4 r12 v084 P0-spin  FAST         fill 3.555/3.416 M  e7m1 0.0963/0.0953  spin cpu 1: 455 M iterations in 2.82 s (x 1172948417)
+S4 r12 v085 P1-spin  SLOW         fill 4.072/3.929 M  e7m1 0.1069/0.1070  spin cpu 0: 470 M iterations in 2.91 s (x 660716929)
+S4 r12 v086 U-idle   SLOW         fill 3.931/4.093 M  e7m1 0.1072/0.1072
+S4 r12 v087 P0-idle  FAST         fill 3.463/3.496 M  e7m1 0.0954/0.0956
+S4 r12 v088 P1-idle  SLOW         fill 3.932/3.932 M  e7m1 0.1075/0.1074
+S4 r12 v089 P0-hog   UNCLASSIFIED fill 3.433/3.435 M  e7m1 0.1320/0.1324  hog cpu 1: 104 copies of 8 MB in 3.73 s = 223 MB/s copied
+S4 r12 v090 P1-hog   SLOW         fill 3.948/3.954 M  e7m1 0.1449/0.1455  hog cpu 0: 108 copies of 8 MB in 3.81 s = 227 MB/s copied
+S4 r13 v091 P1-spin  SLOW         fill 4.076/3.932 M  e7m1 0.1069/0.1069  spin cpu 0: 469 M iterations in 2.91 s (x 782577985)
+S4 r13 v092 U-idle   SLOW         fill 3.983/3.930 M  e7m1 0.1068/0.1069
+S4 r13 v093 P0-idle  FAST         fill 3.581/3.479 M  e7m1 0.0954/0.0953
+S4 r13 v094 P1-idle  SLOW         fill 4.101/4.109 M  e7m1 0.1080/0.1073
+S4 r13 v095 P0-hog   UNCLASSIFIED fill 3.443/3.439 M  e7m1 0.1318/0.1319  hog cpu 1: 104 copies of 8 MB in 3.73 s = 223 MB/s copied
+S4 r13 v096 P1-hog   SLOW         fill 3.951/3.948 M  e7m1 0.1484/0.1454  hog cpu 0: 108 copies of 8 MB in 3.82 s = 226 MB/s copied
+S4 r13 v097 P0-spin  FAST         fill 3.522/3.417 M  e7m1 0.0965/0.0956  spin cpu 1: 455 M iterations in 2.82 s (x 1172948417)
+S4 r14 v098 U-idle   FAST         fill 3.461/3.501 M  e7m1 0.0957/0.0959
+S4 r14 v099 P0-idle  FAST         fill 3.416/3.415 M  e7m1 0.0954/0.0954
+S4 r14 v100 P1-idle  SLOW         fill 3.930/3.931 M  e7m1 0.1075/0.1070
+S4 r14 v101 P0-hog   UNCLASSIFIED fill 3.436/3.430 M  e7m1 0.1331/0.1310  hog cpu 1: 104 copies of 8 MB in 3.71 s = 224 MB/s copied
+S4 r14 v102 P1-hog   SLOW         fill 3.944/4.062 M  e7m1 0.1463/0.1465  hog cpu 0: 108 copies of 8 MB in 3.80 s = 227 MB/s copied
+S4 r14 v103 P0-spin  FAST         fill 3.546/3.490 M  e7m1 0.0955/0.0957  spin cpu 1: 454 M iterations in 2.81 s (x 1399257473)
+S4 r14 v104 P1-spin  SLOW         fill 4.074/3.933 M  e7m1 0.1076/0.1063  spin cpu 0: 470 M iterations in 2.91 s (x 660716929)
+S4 r15 v105 P0-idle  FAST         fill 3.416/3.490 M  e7m1 0.0953/0.0952
+S4 r15 v106 P1-idle  SLOW         fill 3.933/3.933 M  e7m1 0.1075/0.1070
+S4 r15 v107 P0-hog   UNCLASSIFIED fill 3.435/3.563 M  e7m1 0.1302/0.1364  hog cpu 1: 104 copies of 8 MB in 3.72 s = 224 MB/s copied
+S4 r15 v108 P1-hog   SLOW         fill 3.949/3.945 M  e7m1 0.1450/0.1439  hog cpu 0: 108 copies of 8 MB in 3.81 s = 227 MB/s copied
+S4 r15 v109 P0-spin  FAST         fill 3.494/3.416 M  e7m1 0.0953/0.0955  spin cpu 1: 454 M iterations in 2.81 s (x 1399257473)
+S4 r15 v110 P1-spin  SLOW         fill 3.931/3.928 M  e7m1 0.1066/0.1088  spin cpu 0: 469 M iterations in 2.91 s (x 782577985)
+S4 r15 v111 U-idle   SLOW         fill 3.931/3.928 M  e7m1 0.1072/0.1072
+S4 r16 v112 P1-idle  SLOW         fill 3.976/3.929 M  e7m1 0.1069/0.1072
+S4 r16 v113 P0-hog   UNCLASSIFIED fill 3.668/3.434 M  e7m1 0.1310/0.1311  hog cpu 1: 104 copies of 8 MB in 3.73 s = 223 MB/s copied
+S4 r16 v114 P1-hog   SLOW         fill 4.049/4.155 M  e7m1 0.1435/0.1431  hog cpu 0: 108 copies of 8 MB in 3.80 s = 227 MB/s copied
+S4 r16 v115 P0-spin  FAST         fill 3.417/3.526 M  e7m1 0.0963/0.0952  spin cpu 1: 455 M iterations in 2.82 s (x 1172948417)
+S4 r16 v116 P1-spin  SLOW         fill 4.083/3.931 M  e7m1 0.1073/0.1065  spin cpu 0: 469 M iterations in 2.90 s (x 782577985)
+S4 r16 v117 U-idle   SLOW         fill 3.966/3.933 M  e7m1 0.1082/0.1069
+S4 r16 v118 P0-idle  FAST         fill 3.466/3.417 M  e7m1 0.0953/0.0954
+S4 r17 v119 P0-hog   UNCLASSIFIED fill 3.433/3.443 M  e7m1 0.1319/0.1305  hog cpu 1: 104 copies of 8 MB in 3.71 s = 224 MB/s copied
+S4 r17 v120 P1-hog   SLOW         fill 3.970/4.039 M  e7m1 0.1454/0.1443  hog cpu 0: 108 copies of 8 MB in 3.82 s = 226 MB/s copied
+S4 r17 v121 P0-spin  FAST         fill 3.574/3.417 M  e7m1 0.0953/0.0953  spin cpu 1: 454 M iterations in 2.81 s (x 1399257473)
+S4 r17 v122 P1-spin  SLOW         fill 3.933/3.931 M  e7m1 0.1069/0.1075  spin cpu 0: 469 M iterations in 2.91 s (x 782577985)
+S4 r17 v123 U-idle   SLOW         fill 3.931/3.930 M  e7m1 0.1069/0.1083
+S4 r17 v124 P0-idle  FAST         fill 3.497/3.416 M  e7m1 0.0956/0.0954
+S4 r17 v125 P1-idle  SLOW         fill 3.930/3.930 M  e7m1 0.1074/0.1071
+S4 r18 v126 P1-hog   SLOW         fill 4.194/4.157 M  e7m1 0.1434/0.1466  hog cpu 0: 108 copies of 8 MB in 3.80 s = 227 MB/s copied
+S4 r18 v127 P0-spin  FAST         fill 3.569/3.413 M  e7m1 0.0955/0.0966  spin cpu 1: 455 M iterations in 2.82 s (x 1172948417)
+S4 r18 v128 P1-spin  SLOW         fill 3.930/3.931 M  e7m1 0.1073/0.1070  spin cpu 0: 470 M iterations in 2.91 s (x 660716929)
+S4 r18 v129 U-idle   SLOW         fill 3.929/3.982 M  e7m1 0.1071/0.1073
+S4 r18 v130 P0-idle  FAST         fill 3.416/3.415 M  e7m1 0.0953/0.0953
+S4 r18 v131 P1-idle  SLOW         fill 3.930/3.932 M  e7m1 0.1071/0.1069
+S4 r18 v132 P0-hog   UNCLASSIFIED fill 3.439/3.675 M  e7m1 0.1319/0.1329  hog cpu 1: 104 copies of 8 MB in 3.73 s = 223 MB/s copied
+S4 r19 v133 P0-spin  FAST         fill 3.595/3.416 M  e7m1 0.0951/0.0952  spin cpu 1: 454 M iterations in 2.81 s (x 1399257473)
+S4 r19 v134 P1-spin  SLOW         fill 3.929/3.930 M  e7m1 0.1063/0.1068  spin cpu 0: 469 M iterations in 2.91 s (x 782577985)
+S4 r19 v135 U-idle   SLOW         fill 3.931/3.932 M  e7m1 0.1070/0.1070
+S4 r19 v136 P0-idle  FAST         fill 3.417/3.417 M  e7m1 0.0956/0.0956
+S4 r19 v137 P1-idle  SLOW         fill 3.930/4.038 M  e7m1 0.1084/0.1071
+S4 r19 v138 P0-hog   UNCLASSIFIED fill 3.433/3.525 M  e7m1 0.1287/0.1308  hog cpu 1: 104 copies of 8 MB in 3.72 s = 224 MB/s copied
+S4 r19 v139 P1-hog   SLOW         fill 3.951/3.956 M  e7m1 0.1441/0.1453  hog cpu 0: 108 copies of 8 MB in 3.80 s = 227 MB/s copied
+S4 r20 v140 P1-spin  SLOW         fill 3.931/3.933 M  e7m1 0.1064/0.1067  spin cpu 0: 469 M iterations in 2.91 s (x 782577985)
+S4 r20 v141 U-idle   SLOW         fill 3.930/3.933 M  e7m1 0.1070/0.1073
+S4 r20 v142 P0-idle  FAST         fill 3.417/3.417 M  e7m1 0.0960/0.0953
+S4 r20 v143 P1-idle  SLOW         fill 4.105/3.931 M  e7m1 0.1089/0.1071
+S4 r20 v144 P0-hog   UNCLASSIFIED fill 3.436/3.437 M  e7m1 0.1307/0.1305  hog cpu 1: 104 copies of 8 MB in 3.72 s = 224 MB/s copied
+S4 r20 v145 P1-hog   SLOW         fill 3.946/4.036 M  e7m1 0.1460/0.1461  hog cpu 0: 108 copies of 8 MB in 3.81 s = 227 MB/s copied
+S4 r20 v146 P0-spin  FAST         fill 3.417/3.562 M  e7m1 0.0952/0.0951  spin cpu 1: 455 M iterations in 2.82 s (x 1172948417)
+S4 r21 v147 U-idle   FAST         fill 3.416/3.557 M  e7m1 0.0954/0.0944
+S4 r21 v148 P0-idle  FAST         fill 3.575/3.417 M  e7m1 0.0953/0.0953
+S4 r21 v149 P1-idle  SLOW         fill 3.932/4.013 M  e7m1 0.1071/0.1069
+S4 r21 v150 P0-hog   UNCLASSIFIED fill 3.435/3.569 M  e7m1 0.1308/0.1307  hog cpu 1: 104 copies of 8 MB in 3.72 s = 224 MB/s copied
+S4 r21 v151 P1-hog   SLOW         fill 4.067/3.949 M  e7m1 0.1445/0.1442  hog cpu 0: 108 copies of 8 MB in 3.80 s = 227 MB/s copied
+S4 r21 v152 P0-spin  FAST         fill 3.415/3.414 M  e7m1 0.0950/0.0952  spin cpu 1: 454 M iterations in 2.81 s (x 1399257473)
+S4 r21 v153 P1-spin  SLOW         fill 3.931/3.932 M  e7m1 0.1069/0.1070  spin cpu 0: 469 M iterations in 2.91 s (x 782577985)
+S4 r22 v154 P0-idle  FAST         fill 3.478/3.416 M  e7m1 0.0952/0.0953
+S4 r22 v155 P1-idle  SLOW         fill 3.930/3.930 M  e7m1 0.1073/0.1069
+S4 r22 v156 P0-hog   UNCLASSIFIED fill 3.604/3.439 M  e7m1 0.1305/0.1305  hog cpu 1: 104 copies of 8 MB in 3.71 s = 224 MB/s copied
+S4 r22 v157 P1-hog   SLOW         fill 3.947/3.950 M  e7m1 0.1455/0.1448  hog cpu 0: 108 copies of 8 MB in 3.81 s = 227 MB/s copied
+S4 r22 v158 P0-spin  FAST         fill 3.544/3.413 M  e7m1 0.0955/0.0967  spin cpu 1: 455 M iterations in 2.82 s (x 1172948417)
+S4 r22 v159 P1-spin  SLOW         fill 3.932/3.930 M  e7m1 0.1069/0.1073  spin cpu 0: 469 M iterations in 2.91 s (x 782577985)
+S4 r22 v160 U-idle   SLOW         fill 3.931/3.930 M  e7m1 0.1072/0.1072
+S4 r23 v161 P1-idle  SLOW         fill 3.931/3.933 M  e7m1 0.1066/0.1069
+S4 r23 v162 P0-hog   UNCLASSIFIED fill 3.436/3.440 M  e7m1 0.1339/0.1342  hog cpu 1: 104 copies of 8 MB in 3.73 s = 223 MB/s copied
+S4 r23 v163 P1-hog   SLOW         fill 3.951/3.949 M  e7m1 0.1462/0.1455  hog cpu 0: 108 copies of 8 MB in 3.81 s = 227 MB/s copied
+S4 r23 v164 P0-spin  FAST         fill 3.416/3.415 M  e7m1 0.0958/0.0955  spin cpu 1: 454 M iterations in 2.81 s (x 1399257473)
+S4 r23 v165 P1-spin  SLOW         fill 4.027/3.930 M  e7m1 0.1084/0.1071  spin cpu 0: 469 M iterations in 2.91 s (x 782577985)
+S4 r23 v166 U-idle   SLOW         fill 3.930/4.054 M  e7m1 0.1071/0.1069
+S4 r23 v167 P0-idle  FAST         fill 3.469/3.486 M  e7m1 0.0953/0.0955
+S4 r24 v168 P0-hog   UNCLASSIFIED fill 3.437/3.440 M  e7m1 0.1325/0.1345  hog cpu 1: 104 copies of 8 MB in 3.72 s = 224 MB/s copied
+S4 r24 v169 P1-hog   SLOW         fill 3.956/3.950 M  e7m1 0.1443/0.1445  hog cpu 0: 108 copies of 8 MB in 3.80 s = 227 MB/s copied
+S4 r24 v170 P0-spin  UNCLASSIFIED fill 3.651/3.417 M  e7m1 0.0952/0.0965  spin cpu 1: 454 M iterations in 2.81 s (x 1399257473)
+S4 r24 v171 P1-spin  SLOW         fill 4.015/4.003 M  e7m1 0.1070/0.1077  spin cpu 0: 470 M iterations in 2.91 s (x 660716929)
+S4 r24 v172 U-idle   SLOW         fill 4.083/3.933 M  e7m1 0.1074/0.1071
+S4 r24 v173 P0-idle  FAST         fill 3.416/3.416 M  e7m1 0.0956/0.0969
+S4 r24 v174 P1-idle  SLOW         fill 3.929/3.932 M  e7m1 0.1069/0.1071
+S4 r25 v175 P1-hog   SLOW         fill 3.953/3.953 M  e7m1 0.1446/0.1458  hog cpu 0: 108 copies of 8 MB in 3.80 s = 228 MB/s copied
+S4 r25 v176 P0-spin  FAST         fill 3.569/3.524 M  e7m1 0.0954/0.0953  spin cpu 1: 454 M iterations in 2.81 s (x 1399257473)
+S4 r25 v177 P1-spin  SLOW         fill 3.932/3.930 M  e7m1 0.1077/0.1075  spin cpu 0: 469 M iterations in 2.91 s (x 782577985)
+S4 r25 v178 U-idle   SLOW         fill 3.931/3.929 M  e7m1 0.1073/0.1070
+S4 r25 v179 P0-idle  FAST         fill 3.580/3.418 M  e7m1 0.0954/0.0956
+S4 r25 v180 P1-idle  SLOW         fill 3.935/3.931 M  e7m1 0.1075/0.1071
+S4 r25 v181 P0-hog   UNCLASSIFIED fill 3.621/3.533 M  e7m1 0.1314/0.1343  hog cpu 1: 104 copies of 8 MB in 3.72 s = 224 MB/s copied
+S4 r26 v182 P0-spin  FAST         fill 3.415/3.416 M  e7m1 0.0958/0.0956  spin cpu 1: 454 M iterations in 2.81 s (x 1399257473)
+S4 r26 v183 P1-spin  SLOW         fill 3.929/3.931 M  e7m1 0.1073/0.1073  spin cpu 0: 470 M iterations in 2.92 s (x 660716929)
+S4 r26 v184 U-idle   SLOW         fill 4.089/4.078 M  e7m1 0.1072/0.1073
+S4 r26 v185 P0-idle  UNCLASSIFIED fill 3.620/3.418 M  e7m1 0.0954/0.0956
+S4 r26 v186 P1-idle  SLOW         fill 3.929/3.930 M  e7m1 0.1074/0.1072
+S4 r26 v187 P0-hog   UNCLASSIFIED fill 3.516/3.652 M  e7m1 0.1332/0.1328  hog cpu 1: 104 copies of 8 MB in 3.72 s = 224 MB/s copied
+S4 r26 v188 P1-hog   SLOW         fill 3.955/3.953 M  e7m1 0.1440/0.1479  hog cpu 0: 108 copies of 8 MB in 3.80 s = 228 MB/s copied
+S4 r27 v189 P1-spin  SLOW         fill 3.931/3.932 M  e7m1 0.1085/0.1070  spin cpu 0: 469 M iterations in 2.91 s (x 782577985)
+S4 r27 v190 U-idle   SLOW         fill 3.988/4.083 M  e7m1 0.1073/0.1070
+S4 r27 v191 P0-idle  UNCLASSIFIED fill 3.661/3.478 M  e7m1 0.0956/0.0956
+S4 r27 v192 P1-idle  SLOW         fill 4.121/3.932 M  e7m1 0.1070/0.1072
+S4 r27 v193 P0-hog   UNCLASSIFIED fill 3.437/3.642 M  e7m1 0.1293/0.1319  hog cpu 1: 104 copies of 8 MB in 3.72 s = 224 MB/s copied
+S4 r27 v194 P1-hog   SLOW         fill 3.944/4.230 M  e7m1 0.1434/0.1436  hog cpu 0: 108 copies of 8 MB in 3.79 s = 228 MB/s copied
+S4 r27 v195 P0-spin  FAST         fill 3.417/3.415 M  e7m1 0.0950/0.0962  spin cpu 1: 454 M iterations in 2.81 s (x 1399257473)
+S4 r28 v196 U-idle   FAST         fill 3.582/3.417 M  e7m1 0.0953/0.0957
+S4 r28 v197 P0-idle  FAST         fill 3.416/3.419 M  e7m1 0.0958/0.0953
+S4 r28 v198 P1-idle  SLOW         fill 4.129/3.930 M  e7m1 0.1084/0.1076
+S4 r28 v199 P0-hog   UNCLASSIFIED fill 3.448/3.430 M  e7m1 0.1306/0.1317  hog cpu 1: 104 copies of 8 MB in 3.72 s = 224 MB/s copied
+S4 r28 v200 P1-hog   SLOW         fill 3.954/4.041 M  e7m1 0.1437/0.1437  hog cpu 0: 108 copies of 8 MB in 3.81 s = 227 MB/s copied
+S4 r28 v201 P0-spin  FAST         fill 3.416/3.458 M  e7m1 0.0951/0.0953  spin cpu 1: 455 M iterations in 2.82 s (x 1172948417)
+S4 r28 v202 P1-spin  SLOW         fill 3.930/3.930 M  e7m1 0.1075/0.1079  spin cpu 0: 469 M iterations in 2.90 s (x 782577985)
+S4 r29 v203 P0-idle  FAST         fill 3.415/3.500 M  e7m1 0.0951/0.0954
+S4 r29 v204 P1-idle  SLOW         fill 3.931/3.931 M  e7m1 0.1062/0.1070
+S4 r29 v205 P0-hog   UNCLASSIFIED fill 3.437/3.523 M  e7m1 0.1305/0.1307  hog cpu 1: 104 copies of 8 MB in 3.71 s = 224 MB/s copied
+S4 r29 v206 P1-hog   SLOW         fill 3.949/4.079 M  e7m1 0.1442/0.1424  hog cpu 0: 108 copies of 8 MB in 3.80 s = 227 MB/s copied
+S4 r29 v207 P0-spin  FAST         fill 3.417/3.414 M  e7m1 0.0962/0.0962  spin cpu 1: 454 M iterations in 2.81 s (x 1399257473)
+S4 r29 v208 P1-spin  SLOW         fill 4.080/3.996 M  e7m1 0.1074/0.1071  spin cpu 0: 469 M iterations in 2.91 s (x 782577985)
+S4 r29 v209 U-idle   SLOW         fill 4.101/3.929 M  e7m1 0.1070/0.1069
+S4 r30 v210 P1-idle  SLOW         fill 4.120/3.931 M  e7m1 0.1069/0.1072
+S4 r30 v211 P0-hog   UNCLASSIFIED fill 3.437/3.434 M  e7m1 0.1294/0.1302  hog cpu 1: 104 copies of 8 MB in 3.71 s = 224 MB/s copied
+S4 r30 v212 P1-hog   SLOW         fill 3.946/3.951 M  e7m1 0.1438/0.1464  hog cpu 0: 108 copies of 8 MB in 3.81 s = 227 MB/s copied
+S4 r30 v213 P0-spin  FAST         fill 3.416/3.415 M  e7m1 0.0959/0.0954  spin cpu 1: 455 M iterations in 2.82 s (x 1172948417)
+S4 r30 v214 P1-spin  SLOW         fill 3.934/3.932 M  e7m1 0.1067/0.1087  spin cpu 0: 470 M iterations in 2.91 s (x 660716929)
+S4 r30 v215 U-idle   SLOW         fill 3.931/4.084 M  e7m1 0.1070/0.1080
+S4 r30 v216 P0-idle  FAST         fill 3.418/3.419 M  e7m1 0.0955/0.0955
+S4 r31 v217 P0-hog   UNCLASSIFIED fill 3.439/3.562 M  e7m1 0.1292/0.1320  hog cpu 1: 104 copies of 8 MB in 3.70 s = 225 MB/s copied
+S4 r31 v218 P1-hog   SLOW         fill 3.955/4.076 M  e7m1 0.1421/0.1454  hog cpu 0: 108 copies of 8 MB in 3.80 s = 227 MB/s copied
+S4 r31 v219 P0-spin  FAST         fill 3.416/3.417 M  e7m1 0.0949/0.0955  spin cpu 1: 455 M iterations in 2.82 s (x 1172948417)
+S4 r31 v220 P1-spin  SLOW         fill 3.932/3.979 M  e7m1 0.1068/0.1076  spin cpu 0: 469 M iterations in 2.91 s (x 782577985)
+S4 r31 v221 U-idle   SLOW         fill 3.933/3.933 M  e7m1 0.1078/0.1070
+S4 r31 v222 P0-idle  FAST         fill 3.418/3.415 M  e7m1 0.0955/0.0955
+S4 r31 v223 P1-idle  SLOW         fill 4.083/4.057 M  e7m1 0.1079/0.1082
+S4 r32 v224 P1-hog   SLOW         fill 4.039/3.949 M  e7m1 0.1436/0.1468  hog cpu 0: 108 copies of 8 MB in 3.79 s = 228 MB/s copied
+S4 r32 v225 P0-spin  FAST         fill 3.560/3.415 M  e7m1 0.0965/0.0964  spin cpu 1: 454 M iterations in 2.81 s (x 1399257473)
+S4 r32 v226 P1-spin  SLOW         fill 3.932/4.000 M  e7m1 0.1069/0.1071  spin cpu 0: 470 M iterations in 2.91 s (x 660716929)
+S4 r32 v227 U-idle   SLOW         fill 4.086/3.930 M  e7m1 0.1073/0.1071
+S4 r32 v228 P0-idle  FAST         fill 3.416/3.416 M  e7m1 0.0954/0.0952
+S4 r32 v229 P1-idle  SLOW         fill 3.932/3.932 M  e7m1 0.1072/0.1075
+S4 r32 v230 P0-hog   UNCLASSIFIED fill 3.687/3.433 M  e7m1 0.1294/0.1294  hog cpu 1: 104 copies of 8 MB in 3.71 s = 225 MB/s copied
+S4 r33 v231 P0-spin  FAST         fill 3.415/3.416 M  e7m1 0.0953/0.0945  spin cpu 1: 454 M iterations in 2.81 s (x 1399257473)
+S4 r33 v232 P1-spin  SLOW         fill 3.929/4.016 M  e7m1 0.1069/0.1069  spin cpu 0: 469 M iterations in 2.91 s (x 782577985)
+S4 r33 v233 U-idle   SLOW         fill 4.097/3.930 M  e7m1 0.1070/0.1072
+S4 r33 v234 P0-idle  FAST         fill 3.417/3.419 M  e7m1 0.0954/0.0956
+S4 r33 v235 P1-idle  SLOW         fill 3.931/3.930 M  e7m1 0.1073/0.1073
+S4 r33 v236 P0-hog   UNCLASSIFIED fill 3.434/3.548 M  e7m1 0.1298/0.1308  hog cpu 1: 104 copies of 8 MB in 3.71 s = 224 MB/s copied
+S4 r33 v237 P1-hog   SLOW         fill 4.188/4.168 M  e7m1 0.1444/0.1443  hog cpu 0: 108 copies of 8 MB in 3.81 s = 227 MB/s copied
+S4 r34 v238 P1-spin  SLOW         fill 4.011/3.933 M  e7m1 0.1075/0.1066  spin cpu 0: 469 M iterations in 2.90 s (x 782577985)
+S4 r34 v239 U-idle   SLOW         fill 3.931/3.931 M  e7m1 0.1071/0.1070
+S4 r34 v240 P0-idle  FAST         fill 3.417/3.416 M  e7m1 0.0954/0.0954
+S4 r34 v241 P1-idle  SLOW         fill 4.097/3.931 M  e7m1 0.1072/0.1071
+S4 r34 v242 P0-hog   UNCLASSIFIED fill 3.772/3.681 M  e7m1 0.1286/0.1326  hog cpu 1: 104 copies of 8 MB in 3.72 s = 224 MB/s copied
+S4 r34 v243 P1-hog   SLOW         fill 3.954/3.947 M  e7m1 0.1429/0.1444  hog cpu 0: 108 copies of 8 MB in 3.80 s = 227 MB/s copied
+S4 r34 v244 P0-spin  FAST         fill 3.418/3.417 M  e7m1 0.0950/0.0952  spin cpu 1: 454 M iterations in 2.81 s (x 1399257473)
+S4 r35 v245 U-idle   FAST         fill 3.415/3.417 M  e7m1 0.0954/0.0968
+S4 r35 v246 P0-idle  FAST         fill 3.450/3.472 M  e7m1 0.0955/0.0955
+S4 r35 v247 P1-idle  SLOW         fill 3.983/4.027 M  e7m1 0.1073/0.1072
+S4 r35 v248 P0-hog   UNCLASSIFIED fill 3.558/3.431 M  e7m1 0.1312/0.1283  hog cpu 1: 104 copies of 8 MB in 3.71 s = 224 MB/s copied
+S4 r35 v249 P1-hog   SLOW         fill 3.950/4.085 M  e7m1 0.1452/0.1435  hog cpu 0: 108 copies of 8 MB in 3.80 s = 227 MB/s copied
+S4 r35 v250 P0-spin  UNCLASSIFIED fill 3.691/3.537 M  e7m1 0.0964/0.0953  spin cpu 1: 454 M iterations in 2.81 s (x 1399257473)
+S4 r35 v251 P1-spin  SLOW         fill 3.933/3.931 M  e7m1 0.1071/0.1081  spin cpu 0: 469 M iterations in 2.91 s (x 782577985)
+calls 3672 visits 252  end 2026-12-22 08:29:20 UTC
+RESULT: PASS

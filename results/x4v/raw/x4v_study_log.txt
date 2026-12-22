@@ -1,0 +1,18 @@
+== X4v study start 2026-12-22 07:33:36 UTC, uptime:  07:33:36 up 53 min,  1 user,  load average: 0.54, 0.34, 0.16
+== built libx4.so  md5 eddd32fd24a1b5daf4fc7efd78a78448
+== built libx4_nobar.so  md5 b55eb55a91184e6abf646787bd71420e
+== built hog  md5 c0e098853ac032ac9b59b3067ec7a24d
+F2 PASS
+O1 PASS (counts; placement: see dis_run_layer.txt)
+BUILD OK
+== built x4v_load md5 9d3e669b3c0126f759c774c2886f9ce4
+== session S1 start 07:34:01
+== session S1 EXIT 0 07:47:05
+== session S2 start 07:48:06
+== session S2 EXIT 0 08:01:11
+== session S3 start 08:02:11
+== session S3 EXIT 0 08:15:15
+== session S4 start 08:16:15
+== session S4 EXIT 0 08:29:21
+== X4v study end 2026-12-22 08:29:21 UTC
+EXIT 0

@@ -1,0 +1,34 @@
+# X4v exploratory (NOT pre-registered), read-only, 2026-12-22 ~08:36 UTC, after the study; sw/x4v_l2regs.py as root
+L2 0x000 cache_id                     0x410000C8
+L2 0x004 cache_type                   0x9E300300
+L2 0x100 ctrl                         0x00000001
+L2 0x104 aux_ctrl                     0x76760001
+L2 0x108 tag_ram_lat                  0x00000111
+L2 0x10C data_ram_lat                 0x00000121
+L2 0x900 d_lockdown0 (master 0)       0x00000000
+L2 0x904 i_lockdown0 (master 0)       0x00000000
+L2 0x908 d_lockdown1 (master 1)       0x00000000
+L2 0x90C i_lockdown1 (master 1)       0x00000000
+L2 0x910 d_lockdown2 (master 2)       0x00000000
+L2 0x914 i_lockdown2 (master 2)       0x00000000
+L2 0x918 d_lockdown3 (master 3)       0x00000000
+L2 0x91C i_lockdown3 (master 3)       0x00000000
+L2 0x920 d_lockdown4 (master 4)       0x00000000
+L2 0x924 i_lockdown4 (master 4)       0x00000000
+L2 0x928 d_lockdown5 (master 5)       0x00000000
+L2 0x92C i_lockdown5 (master 5)       0x00000000
+L2 0x930 d_lockdown6 (master 6)       0x00000000
+L2 0x934 i_lockdown6 (master 6)       0x00000000
+L2 0x938 d_lockdown7 (master 7)       0x00000000
+L2 0x93C i_lockdown7 (master 7)       0x00000000
+L2 0x950 lockdown_by_line_en          0x00000000
+L2 0xF40 debug_ctrl                   0x00000004
+L2 0xF60 prefetch_ctrl                0x30000000
+L2 0xF80 power_ctrl                   0x00000003
+SCU 0x00 scu_ctrl             0x00000003
+SCU 0x04 scu_config           0x00000531
+SCU 0x08 cpu_power_status     0x03030000
+SCU 0x40 filter_start         0x00000000
+SCU 0x44 filter_end           0xFFE00000
+SCU 0x50 sac                  0x0000000F
+SCU 0x54 snsac                0x00000000

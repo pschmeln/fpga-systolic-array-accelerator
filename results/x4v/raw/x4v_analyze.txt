@@ -1,0 +1,58 @@
+X4v analysis: folder C:\fpga\ai-accelerator\python\..\results\x4v, sessions ['S1', 'S2', 'S3', 'S4'], 14688 calls, 980 visits after the warm-up round
+CORRECTNESS (C1-C3 from the call log): 14688/14688 calls bit-exact, no poison left: PASS
+
+== States per session and cell (FAST / SLOW / UNCLASSIFIED)
+  all  U-idle   n=140  FAST  18  SLOW 120  UNCL   2
+  all  P0-idle  n=140  FAST 133  SLOW   0  UNCL   7
+  all  P1-idle  n=140  FAST   0  SLOW 140  UNCL   0
+  all  P0-hog   n=140  FAST   0  SLOW   0  UNCL 140
+  all  P1-hog   n=140  FAST   0  SLOW 140  UNCL   0
+  all  P0-spin  n=140  FAST 136  SLOW   0  UNCL   4
+  all  P1-spin  n=140  FAST   0  SLOW 140  UNCL   0
+  U-idle by CPU at probe-start: {(0, 'FAST'): 18, (0, 'UNCLASSIFIED'): 1, (1, 'SLOW'): 120, (1, 'UNCLASSIFIED'): 1}; visits whose thread changed CPU during the visit: 1
+  switches (consecutive classified idle visits, any idle cell): 262; same-state pairs 145; minority state visits 151; switch-based tests testable
+
+== H1 (other-core activity competes for L2/DDR)
+  a) median o_busy SLOW 0.00 %, FAST 0.00 % (need SLOW >= 2 pp and >= 3x FAST); top non-study thread on the other core in SLOW visits: (16, 'rcu_preempt') 141 jiffies of 1093 busy (13 %, need >= 50 %): not met
+  b) S1 P0-hog vs P0-idle FAST: quantize +12.4 %, l1_fill +74.7 %, e7_l1 +27.9 %, l1_jobs +0.2 % -> met
+  b) S2 P0-hog vs P0-idle FAST: quantize +12.8 %, l1_fill +75.5 %, e7_l1 +27.2 %, l1_jobs +0.2 % -> met
+  b) S3 P0-hog vs P0-idle FAST: quantize +12.7 %, l1_fill +73.5 %, e7_l1 +27.4 %, l1_jobs +0.2 % -> met
+  b) S4 P0-hog vs P0-idle FAST: quantize +12.8 %, l1_fill +74.9 %, e7_l1 +27.7 %, l1_jobs +0.2 % -> met
+  b) S1 P1: no idle FAST visit with this pinning in this session: not evaluable
+  b) S2 P1: no idle FAST visit with this pinning in this session: not evaluable
+  b) S3 P1: no idle FAST visit with this pinning in this session: not evaluable
+  b) S4 P1: no idle FAST visit with this pinning in this session: not evaluable
+  c) spin cells classified: FAST 136, SLOW 140 (49 % FAST, need >= 90 %); worst x4 stage vs same-pin idle FAST: S1 P0 +0.3 %, S2 P0 +1.0 %, S3 P0 +1.5 %, S4 P0 +0.5 % -> not met
+  H1: CONTRADICTED
+
+== H2 (placement: one core is slower)
+  P0-idle: {'FAST': 133} -> FAST 100 %;  P1-idle: {'SLOW': 140} -> SLOW 100 %
+  U-idle: CPU at probe-start predicts the state in 138/138 classified visits (100 %, need >= 90 %)
+  H2: SUPPORTED
+
+== H3 (page migration)
+  switches with pgmigrate_success delta 0 over both visits: 262 of 262; fraction with migration: switch pairs 0.00, same-state pairs 0.00; rounds with idle cells in different states and no migration: 133; pgmigrate_success summed over all visits: 0 (the gaps between visits, ~1 s each, are not covered)
+  H3: CONTRADICTED
+
+== H4 (the idle core's sleep state)
+  other core RAM_SR share of idle time: SLOW median 0.560, FAST median 0.594 (ratio 1.06, need >= 2); spin cells one state: 51 % (need >= 90 %)
+  H4: CONTRADICTED
+
+== PRIMARY: paired ratio R = E7 1-core / X4 rep8, U-idle, median per session
+  U-idle   M=100 : R_s 1.748 1.735 1.746 1.739  spread 0.75 %  (PRIMARY)
+  U-idle   M=1000: R_s 1.737 1.735 1.733 1.731  spread 0.32 %  (PRIMARY)
+  P0-idle  M=100 : R_s 1.705 1.711 1.708 1.705  spread 0.39 %
+  P0-idle  M=1000: R_s 1.709 1.708 1.705 1.704  spread 0.30 %
+  P1-idle  M=100 : R_s 1.746 1.750 1.745 1.749  spread 0.31 %
+  P1-idle  M=1000: R_s 1.737 1.737 1.734 1.733  spread 0.23 %
+  2-core R2 = X4 / E7 2-core, U-idle M=100: 1.125 1.129 1.127 1.122  spread 0.62 %
+  2-core R2 = X4 / E7 2-core, U-idle M=1000: 1.221 1.222 1.224 1.224  spread 0.27 %
+  PRIMARY ENDPOINT: ACCEPTED (spread <= 5 % at both M)
+
+== Absolute times by state (median ms/image), idle cells
+  U-idle   FAST n= 18  M=100: X4 0.0470 E7 0.0803 2c 0.0442 R 1.711 | M=1000: X4 0.0466 E7 0.0795 2c 0.0408 R 1.706 | like-for-like 6.05x
+  U-idle   SLOW n=120  M=100: X4 0.0498 E7 0.0871 2c 0.0442 R 1.748 | M=1000: X4 0.0497 E7 0.0861 2c 0.0406 R 1.735 | like-for-like 6.61x
+  P0-idle  FAST n=133  M=100: X4 0.0470 E7 0.0803 2c nan R 1.707 | M=1000: X4 0.0466 E7 0.0795 2c nan R 1.706 | like-for-like 6.06x
+  P1-idle  SLOW n=140  M=100: X4 0.0498 E7 0.0871 2c nan R 1.747 | M=1000: X4 0.0497 E7 0.0861 2c nan R 1.735 | like-for-like 6.61x
+
+SUMMARY: H1 CONTRADICTED; H2 SUPPORTED; H3 CONTRADICTED; H4 CONTRADICTED; PRIMARY ACCEPTED; correctness PASS
