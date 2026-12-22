@@ -305,6 +305,16 @@ def main():
     outs = [f"{r[0]} {r[2]} M={r[3]} {r[13]:+.2f} %" for r in rows if r[12] == "no"]
     out.append(f"X4 old values inside their range: {len(rows) - len(outs)}/{len(rows)}; outside: " +
                ("; ".join(outs) if outs else "none"))
+    # split (R-2026-12-22-34): the fabric cycle-count rows cannot fall outside, so count CPU-timed rows alone
+    cpu = [r for r in rows if not r[2].startswith("array")]
+    fabr = [r for r in rows if r[2].startswith("array")]
+    cpu_in = sum(1 for r in cpu if r[12] == "yes")
+    cpu_2 = sum(1 for r in cpu if abs(r[13]) <= 2)
+    fab_in = sum(1 for r in fabr if r[12] == "yes")
+    out.append(f"   CPU-timed old values inside their per-core range: {cpu_in}/{len(cpu)}; "
+               f"inside or within 2 %: {cpu_2}/{len(cpu)}")
+    out.append(f"   fabric cycle-count rows (identical on both cores by construction, not evidence): "
+               f"{fab_in}/{len(fabr)} inside")
     grp_rule = [r for r in rows if r[0] in ("x1a", "x1b") or (r[0] == "e7" and r[2] in ("scalar", "autovec")) or
                 (r[0] == "e7" and r[2] == "neon" and r[3] == 1)]
     gbad = [f"{r[0]} {r[2]} M={r[3]} {r[13]:+.2f} %" for r in grp_rule if abs(r[13]) > 2]

@@ -51,6 +51,12 @@ prediction says. X1a's all10k_M1000, E5 and X1b runs: 0 waits.
   100, 1000 images per repeat). `sw/e5_timing.py`, `sw/x1a_lean.py` (E3b
   overlay), `sw/x1b_kacc.py` (X1b overlay), `sw/e7_cpu.py` (existing `e7_mlp`
   binary, md5 = record; not rebuilt).
+- **Runner not in the prediction commit** (R-2026-12-22-40): the prediction
+  (19ae4b1) was committed at 13:11:57 UTC, the session started 13:13:04 UTC
+  (board clock), and `sw/x5_run.sh` and `sw/x5_manifest.txt` were first
+  committed afterwards, in 2d5cd00. So git cannot show that the runner was
+  written after the prediction. The prediction fully specifies the design the
+  runner follows. Future items commit the runner and manifest before the session.
 - **No data-path code changed** (no RTL, testbench, golden model, driver or
   board script). New: `sw/x5_run.sh`, `sw/x5_manifest.txt`, `python/x5_analyze.py`.
   So `make -C tb test` and `./scripts/run_phase1.sh` were **not** re-run, as the
@@ -120,28 +126,56 @@ rows P0-idle / P1-idle; medians over 133 / 140 visits):
    (median of all 31 ratios 1.042). The fabric's counter times are identical on
    both cores to the last cycle (X2: 9 / 9), as they must be: the array runs on
    the PL clock.
-2. **37 of the 49 old values lie inside their per-core range; 10 of the other
-   12 are within 2 % of it.** The two exceptions: NumPy M = 1 (old 0.548, now
-   0.614-0.675; the E7 README already calls this number session dependent,
-   0.55-0.66) and E7 autovec M = 1000 (old 0.3807, 3.15 % above core 1's 0.3690).
+2. **19 of the 31 CPU-timed old values lie inside their per-core range; 29 of
+   31 are inside or within 2 % of it** (`x5_checks.txt`, X4 lines). The two
+   exceptions: NumPy M = 1 (old 0.548, now 0.614-0.675; the E7 README already
+   calls this number session dependent, 0.55-0.66) and E7 autovec M = 1000 (old
+   0.3807, 3.15 % above core 1's 0.3690).
    The X1a session's E3d-driver numbers (C54) are 1.1-1.8 % **below** even core 0
    today, so placement does not explain all of the between-session spread; about
-   1-3 % remains on top of it.
+   1-3 % remains on top of it, in both directions.
+   The 18 fabric cycle-count rows are a separate statement: they are identical on
+   both cores by construction (9 of them are "minus waits" duplicates), so they
+   cannot fall outside and are not evidence for the CPU ranges (18 / 18 inside;
+   X2: 9 / 9 identical).
+   Secondary, all 49 rows together: 37 / 49 inside. Do not quote this count
+   alone; it is padded by the fabric rows (Reviewer R-2026-12-22-34).
+   **X5 is one boot** (the same boot as X4v, 6.5 h up). It cannot separate a
+   session effect from a boot effect, so each range is "measured in one later
+   session", not "the true value lies here".
 3. **The paper can print each older number with its measured per-core range**,
    for example "E5 end to end 3.05 ms per image at M = 1,000 (2.94 on core 0 to
    3.09 on core 1, same boot)". The ranges are from one boot.
 
 ## E7 NEON: which range
 
-The same NEON code timed by two harnesses gives different per-core values:
-e7_cpu.py (the E7 record's own harness, C program's own timing loop) 0.0816-0.0820
-(core 0) and 0.0895-0.0918 (core 1) at M = 100; X4v (e7_neon through ctypes in
-an ABBA visit) 0.0803 and 0.0871. The old record 0.0886 is inside the
-e7_cpu.py range and 1.8 % above X4v's core-1 value. So for the E7 record (C81)
-the like-for-like range is this X5 row (same harness, same protocol); the X4v
-values remain the right ones for the paired X4 / E7 ratio (C123), where both
-codes ran in the same visit. Which one the paper prints next to C81 is for the
-Manager and Presenter; both are measured.
+The same NEON code timed by two harnesses gives different per-core values.
+Quoted per M (mean of the 2 X5 runs vs the X4v median, `x5_checks.txt` X5 line;
+do not merge M = 100 and M = 1000 into one range):
+
+| M | Core | e7_cpu.py (X5, 2 runs) | X4v | e7_cpu.py above X4v |
+| --- | --- | --- | --- | --- |
+| 100 | 0 | 0.0820 / 0.0816 | 0.08031 | +1.9 % |
+| 100 | 1 | 0.0918 / 0.0895 | 0.08706 | +4.1 % |
+| 1000 | 0 | 0.0814 / 0.0815 | 0.07948 | +2.5 % |
+| 1000 | 1 | 0.0890 / 0.0890 | 0.08612 | +3.3 % |
+
+So the offset is systematic, on **both** cores (+1.9 to +4.1 %), not a core-1
+effect. e7_cpu.py is the E7 record's own harness (the C program's own timing
+loop); X4v calls e7_neon through ctypes inside an ABBA visit. The old record
+(0.0886 at M = 100, 0.0883 at M = 1000) is inside the e7_cpu.py range at each M
+and above X4v's core-1 value (by 1.8 % and 2.5 %).
+
+For the E7 record (C81) the like-for-like range is this X5 row (same binary,
+harness, image schedule and protocol). The X4v values remain the right ones for
+ratios measured in the same visit (C122, C123, C126). No ratio or range is
+formed across the two harnesses.
+
+Why the harnesses differ: **untested.** The Reviewer's hypothesis (from reading
+the code, `review/X5_CHECK_2026-12-22.md` section 3) is cache state: e7_cpu.py
+times fresh images on every repeat, while X4v times the same first n images on
+every call right after X4 ran on them, so at M = 100 (about 0.31 MB of input)
+the input can stay in the 512 KB L2. No run has tested this; it is not a finding.
 
 ## Predictions vs results
 
