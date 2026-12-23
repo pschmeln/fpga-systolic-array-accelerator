@@ -1,5 +1,5 @@
 # E6 board folder: md5 file (written by sw/e6/make_manifest.sh)
-53456284b53104645fb73164f4cb94c3 e6_power.py
+4682f8aa2421d1d2083a0a6ae0b57c9e e6_power.py
 e1ca1a82da924ce658ea1f7c2300531f e6_pilot.py
 1f2c9adb5da437a33a640dbf14424c33 e6_status.py
 3e7bfaba2dd51c61e7677a05e2c19388 e6_glue.c
@@ -7,6 +7,7 @@ ffa395fc50b385678fb585f950c19227 e6_load.c
 5c66646d8de9ca48cdacde4178c59602 build_e6.sh
 e7018f5a088cb34b21f472db56e4b502 run_e6.sh
 de60b50d184212f427c82399600ebd49 run_pilot.sh
+d40fdc3c0286a0e61e18cac377abd1cf boot_check.sh
 2ef541d84cb560bdf02a1e18c3e49c39 x4_chost.py
 97fd4fa923d73c2b9439f043f3b475a7 x4_layout.py
 c236f5f874c5b2b08a609fd78ae74a8a x1b_kacc.py

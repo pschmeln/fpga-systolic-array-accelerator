@@ -56,7 +56,8 @@ R3 = ["N1000", "X1000", "L1000", "N1", "SHAM", "K1000", "X1", "T1000"]
 ROUNDS = [R1, R1[::-1] + ["X1000c1", "N1000c1"], R3, R3[::-1]]
 DRY = dict(settle_s=1.0, act_win_s=12.0, idle_win_s=2.0, warmup_s=2.0, gap_min_s=0.0)
 BUSY_ONE, BUSY_TWO = 0.95, 0.85                   # C4
-HZ = os.sysconf("SC_CLK_TCK")
+PROMPT_S = 180                                    # wait for the P key before the last step
+SLOW_S = 60.0                                     # idle window with the clock slowed
 
 
 class Stop(Exception):
@@ -476,8 +477,8 @@ class Session:
     def slow_clock(self):
         """Last step. FCLK0 is slowed, never gated, and nothing here touches the fabric
         between the two divider writes: only the clock registers of the processor side."""
-        self.st.emit("PROMPT", "Press P if you are at the board (slow-clock step).", until=mono() + 180)
-        end, yes = mono() + 180, False
+        self.st.emit("PROMPT", "Press P if you are at the board (slow-clock step).", until=mono() + PROMPT_S)
+        end, yes = mono() + PROMPT_S, False
         while mono() < end and not yes:
             time.sleep(0.5)
             yes = any(m.get("cmd") == "PRESENT" for m in self.st.poll())
@@ -493,7 +494,7 @@ class Session:
             clk.set_pl_clk(0, 63, 63)                     # each write only lowers the clock
             print(f"FCLK0 dividers {d0},{d1} -> 63,63: {Clocks.fclk0_mhz} MHz", flush=True)
             p = dict(self.par)
-            self.par = dict(p, idle_win_s=60.0)
+            self.par = dict(p, idle_win_s=SLOW_S)
             self.idle("C-slow", text="idle, array clock slowed")
             self.par = p
         finally:
