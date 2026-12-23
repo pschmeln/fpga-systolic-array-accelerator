@@ -1,0 +1,63 @@
+repo: md5 of sw/e6/e6_manifest.txt 59ce6e2a7aa2f253415c8d657b6e3369
+date 2026-12-23 17:27:24 UTC, up 125210 s, TZ UTC
+(a) manifest on the board: md5 59ce6e2a7aa2f253415c8d657b6e3369
+    ok   e6_power.py
+    ok   e6_pilot.py
+    ok   e6_status.py
+    ok   e6_glue.c
+    ok   e6_load.c
+    ok   build_e6.sh
+    ok   run_e6.sh
+    ok   run_pilot.sh
+    ok   boot_check.sh
+    ok   x4_chost.py
+    ok   x4_layout.py
+    ok   x1b_kacc.py
+    ok   x1a_lean.py
+    ok   e5_timing.py
+    ok   e3d_mlp.py
+    ok   golden_model.py
+    ok   quantize.py
+    ok   data.py
+    ok   x4_chost/libx4.so
+    ok   accel.bit
+    ok   accel.hwh
+    ok   e4_data.npz
+    22 files, 0 differ
+(d) out_pilot: absent
+out_dry
+out_dry_608e870
+out_pilot_launchtest
+out_pilot_short
+out_pilot_short_1
+out_pilot_short_2
+out_pilot_short_3
+out_pilot_short_4
+pilot_log_launchtest.txt
+pilot_log_short_4.txt
+pilot_log_short.txt
+-rwxr-xr-x 1 xilinx xilinx 34756 Dec 19 15:51 ../e7/e7_cpu/e7_mlp
+total 42364
+-rw-r--r-- 1 xilinx xilinx      256 Dec 19 15:53 b1q.i32
+-rw-r--r-- 1 xilinx xilinx       40 Dec 19 15:53 b2q.i32
+-rw-r--r-- 1 xilinx xilinx      256 Dec 19 15:53 m1_mult.i32
+-rw-r--r-- 1 xilinx xilinx      256 Dec 19 15:53 m1_shift.i32
+-rw-r--r-- 1 xilinx xilinx       40 Dec 19 15:53 m2_mult.i32
+-rw-r--r-- 1 xilinx xilinx       40 Dec 19 15:53 m2_shift.i32
+-rw-r--r-- 1 xilinx xilinx   640000 Dec 19 15:53 ref_a1q.i8
+-rw-r--r-- 1 xilinx xilinx  2560000 Dec 19 15:53 ref_acc1.i32
+-rw-r--r-- 1 xilinx xilinx   400000 Dec 19 15:53 ref_acc2.i32
+-rw-r--r-- 1 xilinx xilinx    40000 Dec 19 15:53 ref_pred.i32
+-rw-r--r-- 1 xilinx xilinx   400000 Dec 19 15:53 ref_scores.i32
+-rw-r--r-- 1 xilinx xilinx  7840000 Dec 19 15:53 ref_xq.i8
+-rw-r--r-- 1 xilinx xilinx        8 Dec 19 15:53 s_x.f64
+-rw-r--r-- 1 xilinx xilinx    50176 Dec 19 15:53 W1q.i8
+-rw-r--r-- 1 xilinx xilinx      640 Dec 19 15:53 W2q.i8
+-rw-r--r-- 1 xilinx xilinx 31360000 Dec 19 15:53 x_test.f32
+-rw-r--r-- 1 xilinx xilinx    40000 Dec 19 15:53 y_test.i32
+boot_check.sh syntax ok
+398 /usr/local/share/pynq-venv/bin/python3 /usr/local/share/pynq-venv/bin/jupyter-notebook --no-browser --allow-root
+552 sshd: /usr/sbin/sshd -D [listener] 0 of 10-100 startups
+22313 sshd: xilinx [priv] 
+22330 sshd: xilinx@notty  
+0.52 0.33 0.44 1/96 22412

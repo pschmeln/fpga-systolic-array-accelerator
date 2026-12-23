@@ -1,0 +1,40 @@
+date 2026-12-23 17:27:19 UTC, TZ UTC
+== system_jobs(24*60) of the e6_status.py on the board
+apt-daily          in   6496 s = 2026-12-23 19:15:36
+apt-daily-upgrade  in  47840 s = 2026-12-24 06:44:40
+man-db             in  34121 s = 2026-12-24 02:56:01
+== system_jobs(24*60*8): the same list up to 8 days ahead
+apt-daily          in   6495 s = 2026-12-23 19:15:35
+apt-daily-upgrade  in  47839 s = 2026-12-24 06:44:39
+man-db             in  34120 s = 2026-12-24 02:56:00
+e2scrub_all        in 294193 s = 2026-12-27 03:10:33
+fstrim             in 369311 s = 2026-12-28 00:02:31
+== systemctl list-timers --all
+NEXT                        LEFT          LAST                        PASSED        UNIT                         ACTIVATES
+Wed 2026-12-23 19:15:37 UTC 1h 48min left Wed 2026-12-23 16:45:17 UTC 42min ago     apt-daily.timer              apt-daily.service
+Wed 2026-12-23 20:27:13 UTC 2h 59min left Wed 2026-12-23 11:21:17 UTC 6h ago        motd-news.timer              motd-news.service
+Wed 2026-12-23 21:46:33 UTC 4h 19min left Wed 2026-12-23 15:11:41 UTC 2h 15min ago  ua-timer.timer               ua-timer.service
+Thu 2026-12-24 00:00:00 UTC 6h left       Wed 2026-12-23 00:00:17 UTC 17h ago       dpkg-db-backup.timer         dpkg-db-backup.service
+Thu 2026-12-24 00:00:00 UTC 6h left       Wed 2026-12-23 00:00:17 UTC 17h ago       logrotate.timer              logrotate.service
+Thu 2026-12-24 02:56:02 UTC 9h left       Wed 2026-12-23 02:26:41 UTC 15h ago       man-db.timer                 man-db.service
+Thu 2026-12-24 06:44:41 UTC 13h left      Wed 2026-12-23 06:38:17 UTC 10h ago       apt-daily-upgrade.timer      apt-daily-upgrade.service
+Thu 2026-12-24 06:56:41 UTC 13h left      Wed 2026-12-23 06:56:41 UTC 10h ago       systemd-tmpfiles-clean.timer systemd-tmpfiles-clean.service
+Sun 2026-12-27 03:10:35 UTC 3 days left   Sun 2026-12-20 03:10:37 UTC 3 days ago    e2scrub_all.timer            e2scrub_all.service
+Mon 2026-12-28 00:02:33 UTC 4 days left   Tue 2026-12-22 05:31:00 UTC 1 day 11h ago fstrim.timer                 fstrim.service
+n/a                         n/a           n/a                         n/a           apport-autoreport.timer      apport-autoreport.service
+n/a                         n/a           n/a                         n/a           ua-license-check.timer       ua-license-check.service
+
+12 timers listed.
+== timer settings (read only)
+apt-daily.timer: TimersCalendar={ OnCalendar=*-*-* 06,18:00:00 ; next_elapse=Wed 2026-12-23 18:00:00 UTC } RandomizedDelayUSec=12h FixedRandomDelay=no Persistent=yes 
+motd-news.timer: TimersMonotonic={ OnStartupUSec=1min ; next_elapse=1min 40.930449s } TimersCalendar={ OnCalendar=*-*-* 00,12:00:00 ; next_elapse=Wed 2026-12-23 12:00:00 UTC } RandomizedDelayUSec=12h FixedRandomDelay=no Persistent=yes 
+ua-timer.timer: TimersMonotonic={ OnStartupUSec=1min ; next_elapse=1min 40.930449s } TimersMonotonic={ OnUnitActiveUSec=6h ; next_elapse=1d 14h 31min 7.664800s } RandomizedDelayUSec=1h FixedRandomDelay=no Persistent=no 
+dpkg-db-backup.timer: TimersCalendar={ OnCalendar=*-*-* 00:00:00 ; next_elapse=Thu 2026-12-24 00:00:00 UTC } RandomizedDelayUSec=0 FixedRandomDelay=no Persistent=no 
+logrotate.timer: TimersCalendar={ OnCalendar=*-*-* 00:00:00 ; next_elapse=Thu 2026-12-24 00:00:00 UTC } RandomizedDelayUSec=0 FixedRandomDelay=no Persistent=yes 
+man-db.timer: TimersCalendar={ OnCalendar=*-*-* 00:00:00 ; next_elapse=Thu 2026-12-24 00:00:00 UTC } RandomizedDelayUSec=12h FixedRandomDelay=no Persistent=yes 
+apt-daily-upgrade.timer: TimersCalendar={ OnCalendar=*-*-* 06:00:00 ; next_elapse=Thu 2026-12-24 06:00:00 UTC } RandomizedDelayUSec=1h FixedRandomDelay=no Persistent=yes 
+systemd-tmpfiles-clean.timer: TimersMonotonic={ OnUnitActiveUSec=1d ; next_elapse=2d 16min 7.663035s } TimersMonotonic={ OnBootUSec=15min ; next_elapse=15min } RandomizedDelayUSec=0 FixedRandomDelay=no Persistent=no 
+e2scrub_all.timer: TimersCalendar={ OnCalendar=Sun *-*-* 03:10:00 ; next_elapse=Sun 2026-12-27 03:10:00 UTC } RandomizedDelayUSec=1min FixedRandomDelay=no Persistent=yes 
+fstrim.timer: TimersCalendar={ OnCalendar=Mon *-*-* 00:00:00 ; next_elapse=Mon 2026-12-28 00:00:00 UTC } RandomizedDelayUSec=1h 40min FixedRandomDelay=no Persistent=yes 
+apport-autoreport.timer: TimersMonotonic={ OnUnitActiveUSec=3h ; next_elapse=0 } TimersMonotonic={ OnStartupUSec=1h ; next_elapse=0 } RandomizedDelayUSec=0 FixedRandomDelay=no Persistent=no 
+ua-license-check.timer: TimersMonotonic={ OnStartupUSec=2min ; next_elapse=0 } TimersCalendar={ OnCalendar=*-*-* *:00/5:00 ; next_elapse=n/a } RandomizedDelayUSec=5min FixedRandomDelay=no Persistent=no 

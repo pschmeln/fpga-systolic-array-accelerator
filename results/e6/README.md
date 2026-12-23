@@ -9,6 +9,8 @@ programs, and a dry run without a meter that checks correctness only.
 | Prediction, method, decision rule: `prediction_2026-12-23.txt` | committed alone, 48a38ba |
 | Pilot, session and analysis programs | committed before any reading, 608e870, d14060e, and the job check of this commit |
 | Dry run on the board (no meter) | done 2026-12-23, `dry_run/` |
+| Analysis addendum: `analysis_addendum_2026-12-23.txt` | committed before any reading and before its code |
+| Check of the board before the pilot | done 2026-12-23, `pilot_check/`, all four points pass |
 | Pilot (idle and synthetic loads, filmed meter) | not done |
 | Method addendum (settling, windows, frame filter, reader programs) | after the pilot |
 | Main session | not done |
@@ -36,14 +38,17 @@ Two runs, both `RESULT: PASS`, `EXIT 0`. `dry_run/` holds the second one
 | Slots | 34, none void |
 
 **Finding: the board's own timed jobs can fall into a slot.** In the first run the
-image's `apt-daily` job kept the second core about 80 % busy through two slots
-(16:45:17-16:46:01 UTC in the system journal). All results stayed correct, but such a
+image's `apt-daily` job kept the second core about 80 % busy through three slots in a row, 21-L1000, 22-N1 and
+23-SHAM (16:45:17-16:46:01 UTC in the system journal; the note in `apt_daily_journal.txt` names
+only the first two). All results stayed correct, but such a
 slot would show a false power reading. Rule C4 does not void it, because the pinned
 core was still 100 % busy; only expectation X7 would show it. Since then the
 pilot waits until no such job is due and logs how busy both cores were in
-every segment, and the session logs the jobs that are due. Whether a busy second core should void a slot of the
-main session has to be decided, and written down, before that session. (Other
-short bursts of about 17 % coincide with logins to look at the log; the
+every segment, and the session logs the jobs that are due. Decided since, before any
+reading: a should-be-idle core over 3 % busy voids the slot (addendum A5). Applied to the
+dry runs, for illustration, it would void 1 of the 34 slots of the second run, and 5 of
+the first by their active windows. The rule is in the analysis; the session program gets it
+after the pilot. (Other short bursts of about 17 % coincide with logins to look at the log; the
 session itself has none.)
 
 How the pass check is known to work: at every start the program shows that the
@@ -54,13 +59,38 @@ job's output block of each layer is.
 
 Tests without the board:
 
-- `python python/e6_analyze.py selftest`: 34 of 34. Made-up sessions that must
+- `python python/e6_analyze.py selftest`: 62 of 62. Made-up sessions that must
   come out as WINS, LOSES, UNRESOLVED and no verdict, void and spare slots,
-  misread frames, and pilots that must lead to "stop and redesign".
+  misread frames, pilots that must lead to "stop and redesign", and cases for every
+  point A1-A5 of the addendum.
+- `python python/e6_analyze.py simulate` -> `pilot_rule_simulation.txt`: made-up pilots.
+  With 5 mW of slow drift, the literal P3 rule stops a good meter in 24.7 % of them, the
+  rule with A2 in 1.0 %. Limit of A2: a meter with a small slow tail (10 % of each step
+  over 60 s) is stopped in 80.7 % at that drift, so it can slip through; a 30 % tail was stopped in all 900 pilots.
 - `.venv/bin/python sw/e6/e6_session_test.py` (WSL): 7 of 7. The paths a clean
   run never reaches: V key, spare slot, a wrong checksum that must stop the
   session, and the slow-clock step (stand-in clock register: the fabric is not
   touched while the clock is slow, and the clock comes back after an interrupt).
+
+## Check of the board before the pilot (2026-12-23, over the network)
+
+No board file was changed: the board already held the files of commit 815efd5.
+
+| Point | Result | File in `pilot_check/` |
+| --- | --- | --- |
+| (a) Manifest on the board = `sw/e6/e6_manifest.txt`, every listed file matches | same md5, 22 of 22 files | `a_d_manifest_and_files.txt` |
+| (b) `run_pilot.sh short` with the PC display connected | 15 of 15 segments, `RESULT: PASS`, `EXIT 0`, `busy0`/`busy1` logged; the display got every message | `b_*.txt`, `b_*.csv` |
+| (c) `system_jobs(24*60)` against `systemctl list-timers --all` | same three jobs, same times within 1 s | `c_timers.txt` |
+| (d) `out_pilot` absent; `../e7` program and data present | yes | `a_d_manifest_and_files.txt` |
+
+`short` skips the job check and the wait for the display. Those two steps are in
+`prompt_path_launchtest.txt` (same day, 22 files, real mode, ended on purpose after the start:
+`EXIT 143`). `boot_check_test.txt` is a full run of `boot_check.sh` on the same boot
+(`EXIT 0`); it is not a check on a new boot.
+
+Not covered by the job check: `ua-timer`, `motd-news`, `logrotate`, `dpkg-db-backup` and
+`systemd-tmpfiles-clean`. If one falls into the pilot, the busy columns show it (addendum A3).
+Most jobs get a new random start time at every boot, so times read before a restart do not hold after it.
 
 ## How to see it
 

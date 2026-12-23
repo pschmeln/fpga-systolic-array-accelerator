@@ -1,0 +1,9 @@
+md5 gate PASS (22 files)
+helpers: 44136bf26c4a619379f62dae2aed10e8  libe6.so 566cc46a8888c1694511b49dce5050e6  e6_load 
+[124646.067] WAIT                  loading the overlay
+system jobs due within 24 min: []
+[124658.069] WAIT                  Start the display on the PC now
+[124659.071] WAIT                  Close the browser tab. Start the recording.
+[124719.133] IDLE   i0             idle
+Terminated
+EXIT 143
