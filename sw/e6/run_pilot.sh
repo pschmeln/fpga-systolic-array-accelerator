@@ -19,7 +19,7 @@ if [ "$1" != "--child" ]; then
     fi
     nohup setsid bash "$d/run_pilot.sh" --child "$@" > "$log" 2>&1 < /dev/null &
     for i in $(seq 60); do                # up to 60 s: until it waits for the display
-        sleep 1; grep -qE "Start the display|recording|^EXIT" "$log" && break
+        sleep 1; grep -qE "Start the display|recording|own job|^EXIT" "$log" && break
     done
     cat "$log"
     echo "--- started in the background; the rest goes to $log"

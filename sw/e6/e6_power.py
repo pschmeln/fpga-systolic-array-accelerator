@@ -39,7 +39,7 @@ from x1b_kacc import MMAX_REG, KFabric  # noqa: E402
 from x4_chost import (BIT_MD5, HWH_MD5, NPZ_MD5, POUT, P32, SHA_REF, X4, alloc_uc,  # noqa: E402
                       outs, poison_left, sha16)
 from x4_layout import LayerBufs  # noqa: E402
-from e6_status import Status, mono  # noqa: E402
+from e6_status import Status, mono, system_jobs  # noqa: E402
 from pynq.ps import Clocks  # noqa: E402
 
 LIB_MD5 = "eddd32fd24a1b5daf4fc7efd78a78448"      # libx4.so of X4 R1 and X4v
@@ -328,6 +328,9 @@ class Session:
         w(f"=== {where}  mono {mono():.3f}  {rd('/proc/uptime').split()[0]} s up  "
           f"die {temp_c()} C  MemAvailable {rd('/proc/meminfo').split('MemAvailable:')[1].split()[0]} kB\n")
         w("\n".join(environment()) + "\n")
+        due = system_jobs(130)
+        w(f"timed jobs of the image due within 130 min: {due}\n")
+        print(f"timed jobs of the image due within 130 min: {due}", flush=True)
         w(subprocess.run(["ps", "-eLo", "pid,tid,psr,ni,pcpu,stat,comm", "--sort=-pcpu"],
                          capture_output=True, text=True).stdout + "\n")
 

@@ -10,6 +10,7 @@ which gives the board-PC clock offset.
 """
 import json
 import socket
+import subprocess
 import time
 
 PORT = 5606
@@ -17,6 +18,41 @@ PORT = 5606
 
 def mono():
     return time.clock_gettime(time.CLOCK_MONOTONIC)
+
+
+HEAVY = ("apt-daily", "apt-daily-upgrade", "man-db", "e2scrub_all", "fstrim")
+
+
+def system_jobs(minutes):
+    """Read-only look at the image's own timed jobs. In the dry run of 2026-12-23
+    apt-daily kept the second core busy for 40 s in the middle of a slot.
+    -> [(unit, seconds until it starts; 0 = running now)] within the given time"""
+    out = []
+    for u in HEAVY:
+        def show(unit, prop):
+            return subprocess.run(["systemctl", "show", unit, "-p", prop, "--value"],
+                                  capture_output=True, text=True).stdout.strip()
+        if show(u + ".service", "ActiveState") in ("active", "activating"):
+            out.append((u, 0))
+            continue
+        nxt = show(u + ".timer", "NextElapseUSecRealtime")
+        try:                                  # "Wed 2026-12-23 19:15:37 UTC"
+            t = time.mktime(time.strptime(" ".join(nxt.split()[1:3]), "%Y-%m-%d %H:%M:%S"))
+        except ValueError:
+            continue
+        if t - time.time() < 60 * minutes:
+            out.append((u, max(0, int(t - time.time()))))
+    return out
+
+
+def core_ticks():
+    """per core (total, busy) jiffies from /proc/stat"""
+    r = []
+    with open("/proc/stat") as f:
+        for ln in f.read().splitlines()[1:3]:
+            v = [int(x) for x in ln.split()[1:9]]
+            r.append((sum(v), sum(v) - v[3] - v[4]))
+    return r
 
 
 class Status:

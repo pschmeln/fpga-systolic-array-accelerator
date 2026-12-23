@@ -7,7 +7,7 @@ ratio between the compared paths.
   python3 e6_pilot.py short      every segment 3 s: a test of the program only
 
 Writes out_pilot[_short]/segments.csv (start and end of every segment on the board's
-monotonic clock, and the true duty of every load), events.csv, env.txt.
+monotonic clock, the true duty of every load, how busy both cores were), events.csv, env.txt.
 """
 import os
 import subprocess
@@ -16,7 +16,7 @@ import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from e6_status import Status, mono  # noqa: E402
+from e6_status import Status, core_ticks, mono, system_jobs  # noqa: E402
 
 SEQ = [("idle", 120), ("S", 60), ("idle", 120), ("T", 60), ("idle", 120), ("D47", 60),
        ("idle", 60), ("S", 60), ("idle", 60), ("D80", 60), ("idle", 60), ("S", 60),
@@ -57,6 +57,13 @@ def main(argv):
             f.write("\n".join(environment()) + f"\nINFO {info:#010x}\n")
             f.write(subprocess.run(["ps", "-eLo", "pid,psr,pcpu,comm"], capture_output=True,
                                    text=True).stdout)
+        while not short:                      # not while the image's own timed jobs run
+            due = system_jobs(24)
+            print("system jobs due within 24 min:", due, flush=True)
+            if not due:
+                break
+            st.emit("WAIT", f"The board has its own job to do first: {due[0][0]} in {due[0][1] // 60} min. Wait.")
+            time.sleep(60)
         if not short:
             st.emit("WAIT", "Start the display on the PC now")
             if not st.wait_display(900):
@@ -67,6 +74,7 @@ def main(argv):
         n = 0
         for i, (kind, secs) in enumerate(SEQ):
             secs = 3 if short else secs
+            k0 = core_ticks()
             if kind == "idle":
                 t0 = st.emit("IDLE", "idle", f"i{i}", until=mono() + secs)
                 sleep_until(t0 + secs)
@@ -81,7 +89,8 @@ def main(argv):
                 if p.returncode:
                     raise RuntimeError(f"load {kind} failed: {p.stdout}{p.stderr}")
                 duty = float(p.stdout.split("duty")[1].split()[0])
-            rows.append((i, kind, t0, mono(), duty))
+            t1, k1 = mono(), core_ticks()
+            rows.append([i, kind, t0, t1, duty] + [(b[1] - a[1]) / max(1, b[0] - a[0]) for a, b in zip(k0, k1)])
             st.poll()                         # a V key press is only logged
         rc = 0
         st.emit("END", "Pilot finished. Stop the recording.")
@@ -90,9 +99,9 @@ def main(argv):
         raise
     finally:
         with open(os.path.join(out, "segments.csv"), "w") as f:
-            f.write("seg,kind,t0_mono_s,t1_mono_s,duty\n")
+            f.write("seg,kind,t0_mono_s,t1_mono_s,duty,busy0,busy1\n")
             for r in rows:
-                f.write(f"{r[0]},{r[1]},{r[2]:.6f},{r[3]:.6f},{r[4]:.5f}\n")
+                f.write(f"{r[0]},{r[1]},{r[2]:.6f},{r[3]:.6f},{r[4]:.5f},{r[5]:.4f},{r[6]:.4f}\n")
         print(f"segments {len(rows)} of {len(SEQ)}")
         print(f"RESULT: {'PASS' if rc == 0 else 'FAIL'}{' (SHORT TEST)' if short else ''}", flush=True)
         st.close()

@@ -1,0 +1,7 @@
+Lines from the board's system journal (UTC), 2026-12-23, during the first dry run:
+Dec 23 16:45:17 pynq systemd[1]: Starting Daily apt download activities...
+Dec 23 16:46:01 pynq systemd[1]: apt-daily.service: Deactivated successfully.
+Dec 23 16:46:01 pynq systemd[1]: Finished Daily apt download activities.
+Dec 23 16:46:01 pynq systemd[1]: apt-daily.service: Consumed 38.799s CPU time.
+Slots 21-L1000 and 22-N1 of slots_first_run.csv: windows 16:45:15-16:45:27 and
+16:45:34-16:45:46, busy1 = 0.78 and 0.82.
