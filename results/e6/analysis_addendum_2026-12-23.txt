@@ -1,0 +1,86 @@
+E6 analysis addendum
+2026-12-23. No power reading exists: the pilot has not been run and no video of
+the meter has been made. This file is committed before the code that implements
+it (python/e6_analyze.py). prediction_2026-12-23.txt stays unedited. Where the
+two differ, this file says so and holds.
+
+The addendum with the values of the pilot (T_u, q, filter, settling, windows,
+reader programs) is a different file, method_addendum_<date>.txt, and comes later.
+Predictions, pairs, metrics and the verdict rule (sections 6 and 8) do not change.
+
+A1. Rule P6, the known answer of the D loads: three outcomes instead of two
+    known answer K = measured duty x mean dP of the S loads
+    limit      L = max(q, 5 mW) + 2.24 x sd of the four S dPs   (as predicted)
+    |miss| > L                      MISSED: stop and redesign   (as predicted)
+    |miss| <= L and L <= 10 % of K  passed
+    |miss| <= L and L >  10 % of K  INCONCLUSIVE, never called "passed"
+  Reason: noisier readings make L larger, so the test would get easier the worse
+  the data are. "Inconclusive" does not stop the work. It is then stated as a
+  limitation next to every active-minus-idle result: the meter was not shown to
+  read a load that switches on and off correctly to within 10 %.
+  In every case the miss is published as miss +- L, in mW and in % of K.
+  The stop at sd > 20 mW stays.
+
+A2. Rule P3, the settling time: the text holds, and a miss is examined first
+  The predicted rule asks for ONE time that fits EVERY load change. The first
+  version of the code took the first fit of each change and then the largest
+  of them, which is not the same. The code now does what the text says.
+  The text says "none fits: stop and redesign". That would also stop a good meter
+  when the board's power wanders slowly by a few mW. New, only if none fits:
+    A meter that lags misses towards the level BEFORE the change, in
+    proportion to the size of the step. Drift does not know the step. For every
+    candidate time (10, 15, 20, 25, 30 s):
+      miss_i = mean W over the 20 s after that time - mean W over the last 20 s
+      step_i = last 20 s of this segment - last 20 s of the segment before
+      lag share f = -sum(miss_i x step_i) / sum(step_i^2),
+                    separately for the steps up and the steps down
+      lag error   = the larger |f| x the largest |step|
+    Drift, go on: at some candidate time the lag error is <= tol AND no single
+      miss is over 20 mW. The smallest such time is the settling time. The
+      result is reported as "drift, not lag", with the misses, as a limitation.
+    Otherwise: stop and redesign, as predicted.
+  tol is the one of the prediction. 20 mW is the limit that expectation X2 already
+  uses for idle before against idle after.
+
+A3. Pilot segments disturbed by another program
+  The board logs how busy both cores were in every segment. A segment is flagged
+  if a core that should be idle is more than 3 % busy: both cores in an idle
+  segment, core 1 in S and D, none in T. A flag comes from the CPU counters, never
+  from a power value. What happens to it:
+    - It is listed, and its numbers stay in the published table.
+    - P3 leaves out a load change into a flagged segment. Fewer than 10 of the 14
+      changes left: the pilot is repeated.
+    - P6 leaves out a load if it or one of its two idle neighbours is flagged.
+      Three S left: the factor in L is 2.31, that is 2 x sqrt(1 + 1/3), instead
+      of 2.24. Fewer than three: the pilot is repeated. A flagged D load is
+      "inconclusive".
+    - First idle segment flagged: tol = max(5 mW, q), without the scatter term, so
+      that a disturbance cannot widen the tolerance.
+
+A4. Time of a video frame
+  Phone video often has a variable frame rate. The time of a frame is the time
+  stamp stored in the video file (presentation time), never frame number / 30.
+  A frame without a time stamp is refused. The filmed PC clock is read about once
+  a minute and ties the time stamps to the PC clock (straight line per video);
+  a residual over 0.5 s is refused as a misread clock. The display log then
+  ties the PC clock to the board's clock, as predicted.
+
+A5. Main session: a busy core that should be idle voids the slot
+  A slot is void if a core that should be idle is more than 3 % busy in its active
+  window or in the idle window before or after it.
+    active window: the other core in one-core runs (core 1 for the runs on core 0,
+    core 0 for the two runs on core 1); both cores in SHAM; none in T1000
+    idle windows: both cores, for every slot
+  An idle window belongs to two slots, so it can void both.
+  This adds to rule C4 of the prediction, which looks only at the pinned core. All
+  other rules for void slots stay: the first void slot of a round is repeated in
+  the spare slot, and a slot still void drops its round only for its own pairs.
+  Reason: in the dry run a timed job of the board's system kept the second core
+  about 80 % busy through three slots in a row, and C4 did not see it. The rule looks at CPU
+  counters only, never at a power or a time.
+  Expectation X7 (other core < 3 % busy) is now counted over ALL slots, void ones
+  included. Otherwise this rule would hide what X7 is there to show.
+  The rule is in the analysis now. The session program on the board does not know
+  it yet, so it would not repeat such a slot. That change is made after the pilot
+  and before the main session, with a new dry run, because the pilot must run with
+  the board files that were tested.
