@@ -1,0 +1,476 @@
+E6 prediction and method: board power and energy per image
+2026-12-23. Nothing measured and no E6 code written when this was committed.
+This file is committed alone, before any E6 code or reading, and is not edited
+afterwards. Values that only the pilot (section 5) can supply go in
+results/e6/method_addendum_<date>.txt, committed before the main session; other
+later notes go in results/e6/README.md.
+
+Why: the paper compares the board energy per MNIST image of the array system
+with the same int8 model in C on the A9. No energy has been measured yet.
+Either direction is reportable; no direction is assumed by the method.
+
+Labels used below: [FILE] = value from a file in results/. [ASSUMED] = a guess
+with its basis, not data. [UNKNOWN] = to be measured or answered.
+
+=========================================================================
+1. QUANTITIES REPORTED
+=========================================================================
+Per slot (one active run between two idle periods):
+  P_act   mean displayed board power (W) in the 60 s active window
+  P_idle  (mean of the 40 s idle window before + mean of the one after) / 2
+  dP      = P_act - P_idle                     active minus idle power (W)
+  t       = wall time per image (s): images completed / elapsed time, from
+            the monotonic timestamps of the whole passes inside the window.
+            Glue between passes is included for every path.
+  E_net   = dP * t                             active-minus-idle energy/image
+  E_tot   = P_act * t                          total-board energy/image
+Per path and M: mean over 4 repeats, with a 95 % interval. P_act, dP, t, E_net
+and E_tot are all reported. There is NO primary energy metric. E_net and E_tot
+are always given together, and if they disagree on a winner both are in the
+same sentence, in every place the result is stated. They answer different
+questions:
+  E_tot   what a user pays who runs the board flat out and then switches it off
+  E_net   what the work adds on a board that is powered anyway
+Against two cores E_tot comes first, because E_net leaves out costs on which
+the array is predicted to do worse (idle power while the slower path runs).
+Active-minus-idle was chosen in the project plan, before these predictions,
+because it cancels a constant meter offset. It is always called
+"active-minus-idle energy", never "the energy".
+
+Scope, the same for every path: float32 pixels in DDR -> quantize -> both
+layers -> scores -> predicted class in DDR. One pass = the same 10,000 test
+images in the same order, so every path reads fresh images from DDR. All
+arrays are allocated before the first idle window.
+
+What the numbers mean and do not mean:
+ - Power is measured at the 12 V input: whole board, including regulator
+   loss, DDR, Ethernet. It is not chip power.
+ - The configured, clocked but unused array is inside P_idle for every path.
+   So E_net does not charge the array for its idle cost, and E_tot charges
+   the CPU paths for an overlay a CPU-only system would not load. E_tot is
+   therefore biased AGAINST the CPU. Bound: the tool estimate for the array is
+   0.097 W dynamic (results/e1/T10.0ns/power.rpt). Taking 0.1 W off the CPU rows
+   moves the predicted X1000 / T1000 total-board ratio from 1.08 to 1.11. The
+   low-clock idle at the end of the session (section 2) measures this cost;
+   it is descriptive and changes no verdict.
+ - The C host busy-waits while the array works, so one A9 core is busy for
+   the whole array run. X* is one core plus the array; T* is two cores and no
+   array. No two-core array host and no sleeping (interrupt-driven) host exists
+   here, so neither is measured.
+ - A win of the array over one core is expected to come from time, not from
+   lower power, so "lower power" is never written for it.
+
+=========================================================================
+2. RUN MATRIX
+=========================================================================
+Two visits. (1) A pilot of about 20 min with idle and synthetic loads only
+(section 5). (2) The main session below.
+
+Main session: one overlay (overlays/x1b, FCLK0 100 MHz) loaded once and kept for
+every slot, CPU paths included. One boot, one session, one meter.
+
+  Code   Path                                             M     Core    Reps
+  X1000  array, C host (x4 rep8, plain mode)              1000  0       4
+  N1000  NEON C, 1 core (e7_run, same library)            1000  0       4
+  T1000  NEON C, 2 cores                                  1000  0+1     4
+  X1     array, C host                                    1     0       4
+  N1     NEON C, 1 core                                   1     0       4
+  K1000  array, Python host, k-accumulation (10 jobs)     1000  0       4
+  L1000  array, Python host, KT = 1 (800 jobs)            1000  0       4
+  SHAM   same program, sleeps for the whole active window  -    0       4
+  X1000c1, N1000c1   pinned to core 1                     1000  1       1 each
+ 34 slots, plus at most one spare slot per round (below). There is no 2-core
+ row at M = 1 (the 2-core code splits a batch).
+ SHAM measures the method's own false dP; its true value is 0.
+ The core-1 runs have no repeats: descriptive only, no interval, no verdict.
+ There is NO M = 100 row, so NO energy claim is made at M = 100.
+
+Older drivers: K1000 and L1000 give the energy of each software step (800 jobs
+-> 10 jobs -> C host) on this same overlay. The first driver (E5, about 3 ms per
+image at M = 1000, results/x5/x5_range.csv, rows e5 plain) is left out: it was
+run on another overlay, which breaks the one-overlay rule. Scalar,
+autovectorized and float32 CPU rows are left out: no energy claim uses them.
+
+Slot, nominal 120 s (final lengths: rules in section 5):
+  active 70 s = 10 s settling (discarded) + 60 s window
+  idle   50 s = 10 s settling (discarded) + 40 s window
+Every active run has idle before and after; adjacent slots share one. Before
+each active run the runner waits an extra random 0-1 s (uniform, seed logged),
+so a fixed phase between meter and batches becomes scatter between repeats. It
+does not remove a bias that is the same at every phase.
+
+Order. Each round holds all 8 four-repeat conditions once. Round 2 is round 1
+reversed, round 4 is round 3 reversed. In each pair of rounds every condition
+has the same mean position, so a linear drift (board warming, adapter) cancels.
+Curved drift does not cancel; the idle brackets take most of it. A dropped or
+repeated slot breaks this for the pair concerned; the README then says so.
+  R1: X1000 N1000 SHAM X1 N1 T1000 K1000 L1000
+  R2: R1 reversed, then the core-1 pair: X1000c1 N1000c1
+  R3: N1000 X1000 L1000 N1 SHAM K1000 X1 T1000
+  R4: R3 reversed
+After every round: a gap of about 2 min (full correctness pass, new video file,
+settling, new idle window). The runner waits for the check to finish.
+
+Last step, after round 4 and its correctness pass: a normal idle window, 60 s of
+idle with FCLK0 at its lowest setting (both dividers 63, about 0.25 MHz, so the
+array's clock power is ~1/400), then the clock restored and another normal idle
+window. The clock is slowed, not gated, because an access to a fabric without
+a clock hangs the board. No PL register is touched while it is slow in any
+case. It runs only if the operator confirms being at the board. Afterwards the
+clock setting is read back, the INFO register is read, and one full correctness
+pass is run. Descriptive only.
+
+Time: setup 15 min, warm-up 5, 32 slots 64, core-1 pair 4, gaps 8, last step 4:
+about 100 min, plus 2 min per spare slot used.
+
+Bad slots and re-runs:
+  - A window that fails the reading rule (section 3) is first read by eye. If it
+    is still bad, the slot is void.
+  - The runner voids a slot if its CPU placement check (C4) fails. The operator
+    can mark the running slot as badly filmed (phone moved, recording stopped).
+    A power value is never a reason to void or to repeat a slot.
+  - Each round has one spare slot at its end. The first voided slot of the round
+    is repeated there and the repeat takes its place.
+  - A slot still void after that drops its round ONLY for the pairs that use that
+    condition. A pair needs >= 3 complete rounds, otherwise it has no verdict.
+    SHAM needs >= 3 valid slots, otherwise there is no verdict at all.
+  - A correctness failure stops the session at once.
+  - The first session with >= 3 complete rounds for a pair gives its verdict.
+    Any later session is a replication and is reported next to it.
+
+=========================================================================
+3. READING THE METER
+=========================================================================
+Known from results/b1 (README, raw/idle_power_2026-12-16.txt and the photo):
+  inline 12 V meter, 0.001 ohm shunt (listing); shows V, A and W with 5
+  decimals on W and A in the photo; also a MAX panel, a timer and its own
+  temperature; it has two side buttons. Idle was 3.186-3.206 W over 30 s (a
+  20 mW range) and 3.239 W at another moment. No accuracy spec, no model no.
+[UNKNOWN]: real resolution and noise, display update rate, whether the shown
+  value is an instant sample or an average, whether a mWh/mAh page or any
+  logging output exists. The displayed digits are not evidence of resolution.
+
+Options:
+  a) Video of the display. Hundreds of readings per window, a permanent raw
+     record, update rate measurable from the video. Needs digit reading.
+  b) Readings by hand every 10 s. 6 per active window, no way to recheck.
+  c) mWh page, if there is one. 60 s at ~3.5 W is only ~58 mWh, and a dP of
+     ~0.35 W is ~6 mWh. With a 1 mWh step that is about +-10 % or worse on dP.
+     Useful only as a check on the whole session.
+Chosen: (a). Fallback: (b) with a photo per reading. (c), if present, as an
+extra start and end photo, compared with the integral of the video readings.
+
+Video method:
+  - Phone on a stand, 30 frames/s, exposure locked, mains power, no sound. The
+    meter is large in the picture; next to it the PC screen shows a large clock
+    and the slot name. One file per round.
+  - One frame per second is read (V, A, W), about 60 per active window.
+  - Every frame is read twice by independent methods: reader A is a digit-
+    template matcher written for this display (templates cut from pilot frames
+    only); reader B is a general OCR program that shares no code with it. Names
+    and versions go in the addendum; both readers are committed before the main
+    session. A frame on which they disagree is read by eye from a crop that
+    shows neither slot name nor clock. 100 random frames are also read by eye;
+    more than 1 error = all windows re-read by eye.
+  - The V x A = W filter: earlier data conflict with a 0.2 % test. The lowest V
+    and A noted in B1 give 12.0555 x 0.26475 = 3.1917 W, but the lowest W noted
+    is 3.186. Either a misread or fields that do not update together. The pilot
+    settles it by rule P2 (section 5).
+  - A window needs >= 80 % accepted frames (nominally active >= 48, idle >= 32).
+  - If the display updates slower than once per 2 s, the count of distinct
+    readings is reported. It does not change the statistics, which use the 4
+    repeats, not the readings.
+  - Published: the readings table, cropped frames and the hash of every video.
+    The videos are too large for the repository. Location data is removed.
+
+Time alignment: the runner logs every state change on the board's monotonic
+clock and sends one short line to the PC at that moment, always inside discarded
+time. The PC display logs both clocks for each line, which gives the offset
+over the whole session. Nothing is sent inside a window and no login is open.
+Independent check: the visible power steps must match the runner's log within
+2 s. The settling time discarded at every change is larger than that.
+On a failure the PC display turns red and sounds an alarm. It does the same if
+an expected line is more than 10 s late.
+
+The board during the session: micro-USB cable UNPLUGGED (it was plugged in
+during the B1 photo; a second cable is a possible path around the meter),
+power jumper on REG, Ethernet connected, no notebook open, nobody touches the
+board, no fan or airflow change.
+
+=========================================================================
+4. RESISTOR TEST OF THE METER (separate, on another day)
+=========================================================================
+No multimeter with a published accuracy is available so far. Until this test is
+done every absolute value is labelled "uncalibrated" (as displayed by a meter
+without a specification), with no accuracy figure. The RATIOS stand without it.
+
+Aim: gain and linearity of the meter at the step size that matters for dP. The
+board is not connected.
+  Needs: a multimeter with a published DC-volt and ohm spec; one 47 ohm
+  resistor (>= 25 W) and two 470 ohm resistors (>= 2 W each); a barrel
+  jack-to-screw-terminal adapter.
+  Wiring: adapter -> meter -> screw terminals -> resistors in parallel.
+  Multimeter across the resistors, volts only, never in current mode.
+  At 12.06 V:  47 ohm alone                 3.09 W
+               + one 470 ohm in parallel    3.40 W   (+0.309 W)
+               + second 470 ohm             3.71 W   (+0.309 W)
+  True power = V^2 / R, R measured with the power off, cold and at once after
+  the hot run. Three 30 s readings per point, filmed as in section 3.
+  Three points give the gain at a step of about one busy core, the linearity,
+  and the meter's noise on a steady load. (Two far points could not: with 1 %
+  known at each of 3.09 and 4.41 W the slope is known only to about 4 %.)
+  Safety: all wiring changes with the adapter OUT of the wall. The 47 ohm
+  resistor gets hot: ceramic or metal surface, not touched for 10 min. Before
+  the board is reconnected: check the meter's in/out direction and the plug's
+  centre-positive polarity with the multimeter in volts mode.
+Use: gain and linearity error go into the uncertainty of absolute W and uJ. If
+the gain is off by more than the multimeter's spec, both raw and corrected
+values are given.
+Verdicts do not use it. A gain error that is constant over 3-4 W cancels in every
+ratio. An offset cancels in dP but not in E_tot: 5 mA (60 mW) would move the
+X1000 / T1000 total-board ratio by 0.1 %. A gain that depends on the load does
+not cancel in either.
+
+=========================================================================
+5. PILOT, PARAMETER RULES AND UNCERTAINTY
+=========================================================================
+Pilot: same wiring, overlay and filming as the main session. NO array job and
+NO network inference on the CPU, so it cannot show any ratio. Loads are small C
+loops without memory traffic:
+  S  one core (core 0) spinning          T  both cores spinning
+  D47, D80  core 0 spinning 50 % of the time, sleeping 50 %, with a period of
+            47 ms and 80 ms (about one batch of 1000 on the array and on one core)
+  order (s): idle 120, S 60, idle 120, T 60, idle 120, D47 60, idle 60, S 60,
+             idle 60, D80 60, idle 60, S 60, idle 60, S 60, idle 60  = 18 min
+  In the first idle, >= 30 s are read at every video frame ("the clip").
+The D loads are a known answer: their dP must be the duty (measured by the load
+itself as CPU time / elapsed time) times the dP of S.
+
+Rules, fixed now; the pilot only fills in the values:
+ P1 Update period T_u = median time between changes of the displayed W in the
+    clip. Display step q = smallest non-zero change of W in the clip.
+ P2 Frame filter. e = |W - V x A| / W on clip frames whose three fields equal
+    those of the frame before and after. If e <= 0.02 % on >= 99 % of them, the
+    fields are synchronous and a frame is accepted only if e <= 0.02 %.
+    Otherwise W alone is used, and V and A only catch gross errors: 11 V < V <
+    13 V and e <= 10 %. In both cases the two readers must agree on W, or the
+    eye reading decides.
+ P3 Settling time = the smallest multiple of 5 s, at least 10 s and at most 30 s,
+    such that at EVERY load change of the pilot the mean W over the 20 s after it
+    is within tol of the mean over the last 20 s of that segment.
+    tol = max(5 mW, q, 3 x sd of the 20 s means in the first idle).
+    None fits: stop and redesign.
+ P4 Windows: active = max(60 s, 30 T_u), idle = max(40 s, 20 T_u), each rounded
+    up to 10 s. If active > 120 s: stop and redesign.
+ P5 B = max(|mean of the valid SHAM dPs|, q, 5 mW). SHAM comes from the main
+    session. Reading scatter is not in B; the 4 repeats already carry it.
+ P6 Stop and redesign if the sd of the four S dPs is > 20 mW, or if a D load
+    misses its known answer by more than max(q, 5 mW) + 2.24 x that sd. (The
+    second term is 2 standard errors of one slot against a mean of four; without
+    it ordinary scatter of 10 mW would fail a perfect meter most of the time.)
+The addendum may set only T_u, q, the filter, the settling time, the window
+lengths and the reader programs. It may not change predictions, pairs, metrics
+or the verdict rule. The pilot is published and never enters a verdict.
+
+(u(E_net)/E_net)^2 = (u(dP)/dP)^2 + (u(t)/t)^2, and the same with P_act for
+E_tot. t is measured in the same run by the monotonic clock over 60 s, so
+u(t)/t is expected below 0.5 % and dP dominates E_net. Between-session time
+shifts (1-3 %, results/x5/README.md) do not enter, because no time from
+another session is used. They do limit how far the numbers generalize.
+
+Statistical part: 4 repeats, 95 % interval = 3.182 x sd / 2 (t, 3 d.o.f.).
+Systematic part: B (rule P5).
+
+Expected size for a net ratio of two one-core paths. The per-run scatter of dP
+is [ASSUMED], from B1's 20 mW idle range over 30 s, reduced by averaging but
+not by drift (B1 also moved 33-53 mW between two moments, so this rests on the
+idle brackets working):
+  scatter  B       X1000 vs N1000   X1000 vs T1000   total-board ratio
+  5 mW     5 mW    +-5.0 %          +-4.0 %          +-0.7 %
+  10 mW    5 mW    +-8.1 %          +-6.5 %          +-1.1 %   <- expected
+  20 mW    10 mW   +-16 %           +-13 %           +-2.3 %
+(total-board column: scatter of P_act taken as 1.5 x that of dP, because it
+is not idle-corrected.)
+So expect to resolve net differences of about 8 % and total-board differences
+of about 1-2 %. Said plainly, these will probably NOT be resolvable:
+  - the dP of X1000 vs N1000 (one core busy in both): a 30 mW difference
+    against roughly +-16 mW on each;
+  - core 1 vs core 0 (6-8 % in time, one run each).
+
+=========================================================================
+6. NUMERIC PREDICTIONS
+=========================================================================
+Times, ms per image [FILE], all core 0:
+  X1000 0.0466, N1000 0.0795
+      results/x4v/x4v_two_state.csv, row P0-idle, FAST (core 0, pinned)
+  T1000 0.0408   same file, row U-idle, FAST
+  X1 0.290    results/x4/x4_compare_r1.csv, M = 1. That run was unpinned; its
+              NEON M = 1000 time (0.0796) is the core-0 value. The other run
+              (0.296) had the core-1 NEON time and is not used.
+  N1 0.096    0.0952 (results/x4v/x4v_core_effect.csv, e7m1_start, core 0) and
+              0.0964 (results/x4/x4_compare_r1.csv): the in-library e7_run,
+              which E6 uses
+  K1000 0.310, L1000 0.492    results/x5/x5_range.csv, x1b rows x1b and x1a,
+              M = 1000, mean of core0_r1 and core0_r2
+  Expected in E6: 0-4 % slower than these, since x4v repeated the same images
+  and E6 streams fresh ones.
+
+Idle power: 3.2 W [FILE] results/b1/README.md, with the base overlay. With the
+x1b overlay it is not measured; 3.0-3.5 W expected.
+
+dP, W, all [ASSUMED]; none has ever been measured on this board:
+  one A9 core busy (N*)      0.35  (0.20-0.50)
+  two cores busy (T*)        0.60  (0.40-0.90)  less than 2x: the shared L2,
+                                   DDR and clocks are already awake
+  X1000                      0.38  (0.25-0.60)  one core always busy, plus the
+                                   array and DMA for 18 % of the time
+                                   (l1_jobs + l2_jobs, results/x4v/
+                                   x4v_core_effect.csv)
+  X1                         0.40  (0.25-0.65)  array busy ~65 % of the time
+                                   (0.192 of 0.290 ms, results/x5/x5_range.csv
+                                   x1b array M = 1); register polling is
+                                   lighter CPU work than NEON
+  K1000, L1000               0.36  (0.20-0.55)  one core busy, array rarely
+  SHAM                       0.00  (within +-0.01)
+Basis: general expectation for a 650 MHz A9 core with DDR traffic; bounded by
+B1's highest reading since power-on, 4.03 W including boot, so 0.8 W above
+idle; and Vivado's vectorless estimate of 0.097 W dynamic for the array alone
+at 100 MHz (results/e1/T10.0ns/power.rpt), a tool estimate, not a measurement.
+
+Resulting energies, uJ per image (time [FILE] x power [ASSUMED]):
+           E_net   E_tot              E_net   E_tot
+  X1000    17.7    167       X1       116     1044
+  N1000    27.8    282       N1       34      341
+  T1000    24.5    155
+  K1000    112     1104      L1000    177     1751
+
+Ratios array / CPU (< 1 = array uses less):
+  M     vs       time   E_net   narrow       wide         E_tot   array loses E_net
+                                range        range                if its dP exceeds
+                                                                  the CPU's by
+  1000  1 core   0.59   0.64    0.53-0.79    0.29-1.76    0.59    1.71x
+  1000  2 cores  1.14   0.72    0.51-1.03    0.32-1.71    1.08    0.88x
+  1     1 core   3.02   3.5     2.7-4.1      1.5-9.8      3.1     0.33x
+Narrow range: the power RATIO is assumed to be 0.90-1.35 against one core and
+0.45-0.90 against two [ASSUMED], i.e. the errors in the two dPs move together.
+Wide range: the two dP ranges above taken independently, worst against best.
+
+Predicted verdicts:
+  M = 1000, two cores: on total board the array LOSES by about 8 % (resolvable
+     ~1-2 %); on active-minus-idle it WINS (28 % less, resolvable ~7 %). The
+     second is little better than a coin flip with a lean: the wide range
+     covers both outcomes.
+  M = 1000, one core: the array WINS on both (total board 41 % less;
+     active-minus-idle 36 % less, resolvable ~8 %).
+  M = 1: the array LOSES on both metrics, by about 3x.
+  Reason for the split against two cores: ~3.2 W of idle power is paid for as
+  long as the run lasts, so total energy mostly follows time, and two cores are
+  faster.
+Each step, net energy: L1000 -> K1000 -37 %; K1000 -> X1000 -84 %. These are
+almost entirely the time ratios.
+Least certain input: the dP of two cores against the C host. It alone decides
+the net verdict against two cores.
+
+=========================================================================
+7. CHECKS
+=========================================================================
+CORRECTNESS (any failure: E6 is not built; stop and report):
+ C1 Before the session and in every gap: one full pass per path and M into
+    poisoned output arrays, 10,000 / 10,000 bit-exact against the golden model
+    on xq, acc1, a1q, acc2, scores, class; 9,801 correct; no poison left.
+ C2 EVERY pass of every timed run, the same for every path: the 10,000 x 10
+    score array is overwritten with poison before the pass; after it one
+    position-weighted integer checksum over all scores must equal the golden
+    value. Passes and return codes are counted. Array paths also: status polls
+    > 0, and the last job's output block of each layer in the DMA buffer is
+    poisoned before the pass and must be overwritten. (The checksum already
+    catches older stale blocks: consecutive batches hold different images.)
+    After the run, in discarded time: SHA-256(16) of the last pass's scores =
+    14c48cfdac2a5d3f. All arrays are allocated before the first idle window.
+    Cost: this glue is inside t for every path. It must be < 0.5 % of the pass,
+    measured without the meter before the session; if not, it is made cheaper
+    before the session, not removed.
+ C3 Same overlay for all slots: MD5 of accel.bit / accel.hwh, INFO register
+    and FCLK0 (100 MHz) equal at the start, in every gap and at the end.
+ C4 Placement: affinity mask as in section 2, and per-core /proc/stat deltas
+    over each window agree: the pinned core > 95 % busy in one-core runs, both
+    > 85 % in 2-core runs. A miss voids the slot (section 2); it does not stop
+    the session.
+ C5 Every counted slot has complete readings (section 3).
+ C6 The runner's log ends with its real exit status.
+EXPECTATIONS (recorded, never loosened; a failure is a finding):
+ X1 |mean SHAM dP| <= 10 mW.
+ X2 idle before and after differ by <= 20 mW in every slot.
+ X3 all idle windows of the session within 60 mW.
+ X4 scatter of dP over the 4 repeats <= 10 mW for every condition.
+ X5 times within -2 / +5 % of section 6 (M = 1: +-8 %).
+ X6 dP inside the ranges of section 6.
+ X7 the other core < 3 % busy in one-core runs; both < 3 % in idle and SHAM.
+ X8 predicted verdicts of section 6.
+ X9 every idle window against the mean of its two idle neighbours (same block, no
+    gap between): mean difference within +-5 mW, a second null test for free.
+ X10 the resistor test, when done: gain within 3 % of the multimeter.
+
+=========================================================================
+8. DECISION RULE (fixed before any reading)
+=========================================================================
+For a pair (array a, CPU b) at one M, for E_net and separately for E_tot:
+  r_k = ln(E_a / E_b) in round k, k = 1..4;  m = mean, s = sd
+  h = 3.182 x s / 2  +  B x sqrt(1/q_a^2 + 1/q_b^2)
+      q = mean dP for E_net, mean P_act for E_tot; B from section 5
+  With 3 rounds: 4.303 x s / sqrt(3) in place of 3.182 x s / 2.
+  m + h < 0 : array WINS.   m - h > 0 : array LOSES.   Otherwise UNRESOLVED.
+  Any run with dP <= 0 in the pair: E_net UNRESOLVED.
+Report exp(m) with the interval exp(m - h) to exp(m + h).
+
+Pairs: X1000 vs T1000, X1000 vs N1000, X1 vs N1.
+Software steps, same formula, reported as lower / higher / unresolved: K1000 vs
+L1000 and X1000 vs K1000.
+Headline: X1000 against one core AND against two cores, printed together, both
+metrics each. The sentence "the array uses less energy at batch 1000", with no
+qualifier, is allowed only if E_net AND E_tot win against BOTH CPU rows. "The
+array uses more energy", with no qualifier, likewise needs all four to lose.
+Anything else names the metric and the core count, for example "more
+total-board energy than two cores, less active-minus-idle energy".
+UNRESOLVED is reported as such, with the interval; it is never called a tie
+or a win. The pairs are not corrected for multiple comparisons; the
+paper says so. No outlier is removed. All repeats are published. The analysis
+script is committed, and tested on made-up data that must come out as WINS, LOSES
+and UNRESOLVED, before the first reading.
+
+=========================================================================
+9. ENVIRONMENT TO LOG
+=========================================================================
+Start, every gap and end: date and uptime; kernel, PYNQ, Python, NumPy;
+governor and frequency from /sys/devices/system/cpu/cpu*/cpufreq (earlier logs
+found no such directory: then log that, plus Clocks.cpu_mhz, 650 in
+results/x4/x4_env_record.txt); both cores online; FCLK0; loadavg; process
+list; overlay MD5, INFO, MMAX; MD5 of every script, libx4.so, the data and
+the runner; die temperature from the XADC through /sys/bus/iio (read only,
+present on this image, read at window edges only); the meter's own
+temperature from the video; room temperature if a thermometer is at hand.
+At window edges only (never inside a window, to add no load): /proc/stat per
+core, loadavg, last CPU and affinity of every thread, passes completed.
+State of the second core, stated per path: idle, or running half of each batch.
+
+=========================================================================
+10. KNOWN WEAK POINTS
+=========================================================================
+ W1 The meter has no spec. Verdicts are ratios for that reason, but a
+    non-linear meter would still bias them.
+ W2 It is unknown how the meter samples. A batch of 1000 takes ~47 ms with
+    the array and ~80 ms on one core, with different power in each stage. If
+    the meter samples only part of the time, the mean can be biased. SHAM
+    cannot show this, nor a non-linear meter, heat left after a load, or the
+    adapter's voltage sag: all are zero when the load is zero. Power meters
+    that see only part of the run time are a known problem (arXiv 2312.02741,
+    on GPU power readings). The random start delay, the D loads and the long
+    idles of the pilot test for it; none is a proof.
+ W3 4 repeats give a wide interval (factor 3.18).
+ W4 One board, one boot, one session, one room temperature.
+ W5 dP leaves out the cost of the idle, configured array (section 1); the
+    low-clock idle at the end only bounds its clocked part.
+ W6 Every dP in section 6 is an assumption; the winner against two cores
+    depends on it.
+ W7 Heat from a run raises the idle after it a little; 10 s may not remove
+    it. That makes dP slightly too small, more for paths that draw more.
