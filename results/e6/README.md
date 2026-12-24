@@ -1,9 +1,9 @@
 # E6: board power and energy per image
 
-**Status: in progress. No meter reading has been read out or analysed. There is no power
-or energy number in this folder yet.** What exists: the prediction with the fixed decision
-rule, the programs, a dry run without a meter that checks correctness only, and the board
-side of the pilot (its film of the meter is not evaluated).
+**Status: in progress, stopped at the pilot. The pilot failed its time check (rule A8), so
+the settling time (P3) and the known-answer test (P6) are not evaluated and the main session
+cannot start.** The film has been read; see "Pilot, meter side". There is no energy number and
+no array or CPU power in this folder: the pilot runs only idle and made-up loads.
 
 | Step | State |
 | --- | --- |
@@ -13,7 +13,8 @@ side of the pilot (its film of the meter is not evaluated).
 | Analysis addendum: `analysis_addendum_2026-12-23.txt` | committed before any reading and before its code |
 | Addendum 2: `analysis_addendum_2026-12-24.txt` (A6-A14) | committed after filming, before any power value was read and before its code |
 | Check of the board before the pilot | done 2026-12-23, `pilot_check/`, all four points pass |
-| Pilot (idle and synthetic loads, filmed meter) | run 2026-12-24; board side checked, `pilot/`; film copied (name, size, SHA-256 in addendum 2) but not looked at; photos and some of the operator's answers still missing |
+| Pilot (idle and synthetic loads, filmed meter) | run 2026-12-24; board side passes, film read; **time check failed**, P3 and P6 not evaluated |
+| Readers of the filmed meter: `python/e6_reader_a.py`, `e6_reader_b.py`, `e6_frames.py` | committed (529e461) before any rule was run on their output |
 | Method addendum (settling, windows, frame filter, reader programs) | after the pilot |
 | Main session | not done |
 | Resistor test of the meter | will not be done (A14): X10 "not tested", absolute W and uJ stay "uncalibrated" |
@@ -116,7 +117,7 @@ Most jobs get a new random start time at every boot, so times read before a rest
 ## Pilot, board side (2026-12-24, 18:12-18:32 UTC)
 
 `sudo bash run_pilot.sh`, board files of commit 815efd5 (md5 gate). Only the board's own
-records are judged here. Rules P1-P6 need the film and are open.
+records are judged here; the film is in the next section.
 
 | Check | Result | File in `pilot/` |
 | --- | --- | --- |
@@ -136,9 +137,63 @@ matter of one boot; this is one board and two boots. The script's own kernel sec
 empty (the ring buffer had lost the first lines); the lines are in
 `boot_kernel_lines.txt`, from the journal.
 
-`operator_notes.txt` holds what the operator reported and what is still unconfirmed.
+`operator_notes.txt` holds what the operator reported.
+
+## Pilot, meter side (2026-12-24): the time check failed
+
+`python python/e6_analyze.py pilot results/e6/pilot` -> `pilot/e6_pilot_rules.txt`:
+
+    DECISION: TIME CHECK FAILED: P3 and P6 are not evaluated (A8); second failure: final
+
+| Rule | Outcome |
+| --- | --- |
+| P1 | update period T_u 0.401 s; display step q 1 mW |
+| P2 | V, A and W are not synchronous (0 % of the clip frames within 0.02 %): W alone is used, V and A only catch gross errors |
+| P3 settling time | **not evaluated** |
+| P4 windows | 60 s active, 40 s idle |
+| P5 | needs the SHAM slots of the main session |
+| P6 known answer, scatter | **not evaluated** |
+| A7 readable windows | no window under 80 %; 1179 of 1205 readings accepted (inside the segments 1055 of 1081) |
+| A8 time check | **FAIL** at load changes 6, 9 and 10; the other 11 are seen 0.53 to 1.10 s after the board's log |
+
+**Why it failed, as far as the readings show.** The three changes are the end of D47 and the start
+and end of D80, the loads that switch on and off every 47 and 80 ms. While they run, the display does
+not settle: single readings go from 1.824 to 1.870 W (D47) and from 1.806 to 1.894 W (D80), so three readings in a row can lie on the
+wrong side of the 25 % line by themselves. A wrong clock does not fit: it would move all 14 changes,
+and the 20 clock readings were read again by a second program with the same result. The rule was
+written for a display that is steady under a steady load. It is kept as written: the result is a
+failed time check, and what follows is decided in a dated addendum, not here.
+The swing itself means that one displayed value does not average over many of these on/off periods
+(prediction, weak point W2). Whether the mean of many readings is still right is what P6 tests, and P6
+was not evaluated.
+
+**Seen in the displayed values, outside the rules:** idle is about 1.80 to 1.82 W. The prediction
+expected 3.0 to 3.5 W, and results/b1 read 3.19 to 3.21 W with another overlay and the micro-USB cable
+plugged in. The cause is not known. One busy core shows about 1.89 W, a much smaller step than the
+0.2 to 0.5 W assumed for a CPU run. These are displayed values, not evaluated dPs.
+
+How the film was read:
+
+- One frame per second (A13) and every frame of the clip (80 to 140 s of the film, inside the first
+  idle): 2982 frames with the 40 template frames. Time stamps are those of the video file.
+- Reader A: digit templates (NumPy) cut from 40 pilot frames; leave-one-out on them: 0 wrong, 0 without a
+  value. Reader B: RapidOCR 3.10.1 with its built-in PP-OCRv6 model, ONNX Runtime 1.32.0. No shared code.
+- W, one frame per second: the readers agree in 1183 of 1205; in the clip in 1761 of 1798.
+- 69 frames in which the readers differed on V, A or W were read by eye **by the agent that wrote the
+  readers, not by the operator**, from crops in random order without slot name or clock. In 59 of them
+  the watts are two numbers on top of each other (the display changed during the exposure) and count as not readable.
+- 100 random frames read by eye the same way: 97 had readable watts, 0 errors in V, A and W. The other 3 are such
+  double pictures; in 2 of them both readers gave the same value and it is in the table.
+- Not blind: whoever read the frames has seen idle, one-core, two-core and pulsed values. Any new rule
+  for this pilot is therefore written after the data were seen and must say so.
+- 14 photos of the meter's pages exist. None was opened: they carry no time, so it cannot be shown that they
+  were taken before `boot_check.sh`, after which the MAX page must stay unread.
 
 ## How to see it
+
+- **Film against table:** `reader/frames_0000.jpg` and following: the meter in every frame of
+  `pilot/readings.csv`, 20 per row, in the order of the file. The pulsed loads are at 539 to 599 s (D47)
+  and 779 to 839 s (D80) of the film.
 
 - **PC screen:** `python sw\e6\e6_display.py --demo` shows the display that is filmed
   next to the meter, including the red alarm (Q closes it).
@@ -156,5 +211,6 @@ empty (the ring buffer had lost the first lines); the lines are in
 | Board programs | `sw/e6/`: `e6_power.py` (session), `e6_pilot.py`, `e6_status.py`, `e6_glue.c`, `e6_load.c`, `run_*.sh`, `boot_check.sh`, `e6_manifest.txt` (md5 of every file on the board, checked at every start) |
 | PC programs | `sw/e6/e6_display.py`, `sw/e6/e6_session_test.py`, `python/e6_analyze.py` |
 | Unchanged data path | `libx4.so` of results/x4v (md5 checked, not rebuilt), `sw/x4_chost.py`, `sw/x1b_kacc.py`, `sw/x1a_lean.py`, overlay `overlays/x1b` |
-| `pilot/` | board side of the pilot: `pilot_log.txt`, `segments.csv`, `events.csv`, `env.txt` (unchanged copies from the board), `display.csv` (log of the PC display), `boot_check_up55034s.txt` (unchanged copy), `boot_kernel_lines.txt`, `board_state.txt`, `operator_notes.txt` |
+| `pilot/` | film: `readings.csv`, `clip.csv`, `clock.csv`, `e6_pilot_rules.txt`, `time_check_failures.txt` (two lines: before and after the clock was checked); board side of the pilot: `pilot_log.txt`, `segments.csv`, `events.csv`, `env.txt` (unchanged copies from the board), `display.csv` (log of the PC display), `boot_check_up55034s.txt` (unchanged copy), `boot_kernel_lines.txt`, `board_state.txt`, `operator_notes.txt` |
+| `reader/` | `template_frames.csv` (labels of reader A), `reader_a.csv`, `reader_b.csv` (raw output), `eye.csv`, `check_eye.csv`, `clock_eye.csv` (typed by eye), `clock_frames.csv`, `frames_*.jpg` |
 | `dry_run/` | `slots_first_run.csv` and `apt_daily_journal.txt` (the finding above); second run: `e6_log_dry.txt` (ends with the exit status), `slots.csv`, `idles.csv`, `passes.csv`, `checks.csv`, `events.csv`, `env.txt`; `pilot_log_short.txt` (3 s segments, a test of the pilot program) |

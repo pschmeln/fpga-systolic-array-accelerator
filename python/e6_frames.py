@@ -15,6 +15,9 @@ no code with each other and see only the crops written here.
   python python/e6_frames.py merge <work> <outdir>
         readings.csv, clip.csv, clock.csv from the readers and the eye readings;
         compares the 100 frames read by eye with the merged table
+  python python/e6_frames.py publish <work> <outdir>
+        frames_*.jpg: every crop behind readings.csv, 20 per row, in the order of that file
+        (added after the pilot was read; it changes no reading)
 
 Files typed by hand in <work>: eye.csv, check_eye.csv (n,V,A,W; "x" = not readable) and
 clock_eye.csv (n,clock as shown). Rules for reading by eye, fixed before any was made:
@@ -173,6 +176,16 @@ def check_idx(d):
     return np.random.default_rng(SEED + 1).choice(np.flatnonzero(d["sec"]), 100, replace=False)
 
 
+def publish(work, out):
+    d = np.load(os.path.join(work, "frames.npz"))
+    b = d["bgr"][np.flatnonzero(d["sec"])]
+    for q in range(0, len(b), 240):
+        s = list(b[q:q + 240])
+        s += [np.zeros_like(b[0])] * (240 - len(s))
+        cv2.imwrite(os.path.join(out, f"frames_{q:04d}.jpg"),
+                    np.vstack([np.hstack(s[r:r + 20]) for r in range(0, 240, 20)]), [cv2.IMWRITE_JPEG_QUALITY, 92])
+
+
 if __name__ == "__main__":
     cmd, *arg = sys.argv[1:] or [""]
     if cmd == "crop":
@@ -187,5 +200,7 @@ if __name__ == "__main__":
         sheets(arg[0], "check", d["bgr"][check_idx(d)])
     elif cmd == "merge":
         merge(*arg)
+    elif cmd == "publish":
+        publish(*arg)
     else:
         raise SystemExit(__doc__)

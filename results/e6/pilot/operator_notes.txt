@@ -14,8 +14,13 @@ Test clip: all digits and the seconds of the clock are readable.
 
 After the run: "step 22 done".
 
-NOT yet confirmed: board left alone during the run (step 18); any press of V; phone moved
-or stopped; meter screen changed. Video and photos not yet copied to the PC.
+Added later on 2026-12-24. The operator was asked to confirm three sentences and answered
+"yes to all three":
+  Board left alone during the run (step 18): yes.
+  The filming device did not move or stop. (It was a tablet, not a phone.)
+  The meter's screen did not change by itself.
+The display log holds no press of V. Film and 14 photos of the meter's pages are on the PC. The
+photos carry no time and have not been opened.
 
 The max values on the meter's second page include boot_check.sh, which runs the real
 network. They stay unread until the main session is over.
