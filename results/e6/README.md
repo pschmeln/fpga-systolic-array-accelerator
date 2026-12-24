@@ -13,6 +13,7 @@ no array or CPU power in this folder: the pilot runs only idle and made-up loads
 | Analysis addendum: `analysis_addendum_2026-12-23.txt` | committed before any reading and before its code |
 | Addendum 2: `analysis_addendum_2026-12-24.txt` (A6-A14) | committed after filming, before any power value was read and before its code |
 | Addendum 3: `analysis_addendum_3_2026-12-24.txt` (A15-A23, idle test): pilot 2 and main session | committed alone, before its code and before pilot 2; **written after pilot 1 was seen, so not blind** |
+| Main-session guards in the analysis: tail guard A10, time check A22, second reading A23 | in the code with self-test cases, before any reading of the main session |
 | Pilot 2 (new load list, both cores pulsed together) | analysis ready; not run |
 | Check of the board before the pilot | done 2026-12-23, `pilot_check/`, all four points pass |
 | Pilot (idle and synthetic loads, filmed meter) | run 2026-12-24; board side passes, film read; **time check failed**, P3 and P6 not evaluated |
@@ -64,10 +65,10 @@ job's output block of each layer is.
 
 Tests without the board:
 
-- `python python/e6_analyze.py selftest`: 122 of 122. Made-up sessions that must
+- `python python/e6_analyze.py selftest`: 141 of 141. Made-up sessions that must
   come out as WINS, LOSES, UNRESOLVED and no verdict, void and spare slots,
   misread frames, pilots that must lead to "stop and redesign", and cases for the
-  points A1-A9, A11, A13 and A15-A21 of the three addenda. One case makes the committed result of pilot 1 again.
+  points A1-A11, A13 and A15-A23 of the three addenda. One case makes the committed result of pilot 1 again.
 - `python python/e6_analyze.py simulate` -> `pilot_rule_simulation.txt`: see the next section.
 - `.venv/bin/python sw/e6/e6_session_test.py` (WSL): 7 of 7. The paths a clean
   run never reaches: V key, spare slot, a wrong checksum that must stop the
@@ -89,7 +90,8 @@ so a slow tail looked easier to find than it is; its "80.7 % stopped" is withdra
 
 - **A pass does not show that the meter has no slow tail.** It is reported as "no lag found that this
   test can see". Absolute dP and E_net may be too small by about the share that comes late.
-  A replay of the session with such a tail (A10) must be in the program before the main session.
+  The main session is therefore replayed with such a tail (A10, in the program since 2026-12-24): a verdict
+  that this could change is printed as "not robust to a slow meter tail".
 - A good meter with 10 mW of drift goes on in 88.3 %.
 - The time check (A8) cannot tell a wrong clock from a slow meter. A meter with a plain lag of
   4 s fails it in 39.3 % of the pilots, one with 6 s in 97.3 %. That stops the pilot, it hides nothing.

@@ -1,8 +1,7 @@
 """E6 analysis: the parameter rules (pilot) and the verdicts (main session), exactly as
 fixed in results/e6/prediction_2026-12-23.txt, sections 3, 5, 7 and 8, with the additions
 of results/e6/analysis_addendum_2026-12-23.txt (A1-A5), analysis_addendum_2026-12-24.txt
-(A6-A14; A10, the tail guard, is NOT in the code yet) and analysis_addendum_3_2026-12-24.txt
-(A15-A21: pilot 2; A22 and A23, main session, are NOT in the code yet). Every rule was
+(A6-A14) and analysis_addendum_3_2026-12-24.txt (A15-A23, idle test). Every rule was
 committed before the film it judges was read. NumPy only.
 
   python python/e6_analyze.py selftest
@@ -18,8 +17,8 @@ committed before the film it judges was read. NumPy only.
   python python/e6_analyze.py idletest <dir>
         idle_test.csv, display.csv, clock.csv, readings.csv  ->  e6_idle_test.txt
   python python/e6_analyze.py main <dir>
-        <dir>: slots.csv, idles.csv (board), display.csv, clock.csv, readings.csv,
-        rules.json (q_W, sync)  ->  e6_slots.csv, e6_summary.csv, e6_pairs.csv, e6_analysis.txt
+        <dir>: slots.csv, idles.csv, loads.csv (board), display.csv, clock.csv, readings.csv (a frame
+        every 0.2 s), rules.json (q_W, sync)  ->  e6_slots.csv, e6_summary.csv, e6_pairs.csv, e6_analysis.txt
   python python/e6_analyze.py simulate
         how often the pilot rules stop a good and a lagging meter (made-up data);
         simulate2: the same for pilot 2
@@ -69,6 +68,9 @@ PILOT2 = dict(ref="T", ref_name="two-core", need=8, lo=-0.2, hi=2.0, q=Q_W, puls
 KINDS2 = [("idle", 120), ("T", 60), ("idle", 60), ("DD47", 90), ("idle", 60), ("S", 60), ("idle", 60),
           ("DD80", 90), ("idle", 60), ("T", 60), ("idle", 60), ("DD41", 90), ("idle", 60), ("S", 60),
           ("idle", 60), ("T", 60), ("idle", 60)]                                                     # A17
+TAIL, TAIL_S = 0.30, (20.0, 60.0, 120.0, 300.0, 600.0)          # A10
+EDGE = (-0.2, 2.0)         # A22: seconds from the board's log to the edge seen
+DECIDED = ("WINS", "LOSES", "LOWER", "HIGHER")
 PRED_T_US = {"X1000": 46.6, "N1000": 79.5, "T1000": 40.8, "X1": 290.0, "N1": 96.0,
              "K1000": 310.0, "L1000": 492.0}
 PRED_DP = {"N1000": (0.20, 0.50), "N1": (0.20, 0.50), "T1000": (0.40, 0.90), "X1000": (0.25, 0.60),
@@ -241,18 +243,27 @@ def verdict(ea, eb, qa, qb, B, dp_bad=False):
     return dict(n=n, verdict=v, ratio=math.exp(m), lo=math.exp(m - h), hi=math.exp(m + h), h=h)
 
 
-def analyze(slots, idles, rd, q_w, sync):
-    """slots, idles: rows of the board's CSVs. -> dict of results"""
+def analyze(slots, idles, rd, q_w, sync, fine=False):
+    """slots, idles: rows of the board's CSVs. fine: the readings are one per 0.2 s (A23) and are
+    counted that way. -> dict of results"""
     W, ok = accept(rd, sync)
     t = rd["t"]
+    step = steps(rd["pts_s"]) if fine else None
+
+    def spread(w0, w1):
+        """A23: sd of the single readings, and first half of the window minus second half"""
+        m, h = (t >= w0) & (t < w1) & ok, (w0 + w1) / 2
+        a_, b_ = W[m & (t < h)], W[m & (t >= h)]
+        return (float(W[m].std(ddof=1)), float(a_.mean() - b_.mean())) if min(len(a_), len(b_)) > 1 else (math.nan,) * 2
     idl = []
     for i in idles:
-        mean, n, want, good = window(t, W, ok, float(i["w0_s"]), float(i["w1_s"]))
+        mean, n, want, good = window(t, W, ok, float(i["w0_s"]), float(i["w1_s"]), step)
         idl.append(dict(idle=int(i["idle"]), block=int(i["block"]), W=mean, frames=n, want=want,
                         readable=good, busy0=float(i["busy0"]), busy1=float(i["busy1"])))
     out = []
     for s in slots:
-        P, n, want, good = window(t, W, ok, float(s["w0_s"]), float(s["w1_s"]))
+        P, n, want, good = window(t, W, ok, float(s["w0_s"]), float(s["w1_s"]), step)
+        sd_read, half = spread(float(s["w0_s"]), float(s["w1_s"]))
         a, b = idl[int(s["idle_before"])], idl[int(s["idle_after"])]
         assert a["idle"] == int(s["idle_before"]) and a["block"] == b["block"]
         why = s["void_why"]
@@ -269,7 +280,8 @@ def analyze(slots, idles, rd, q_w, sync):
         out.append(dict(slot=s["slot"], round=int(s["round"]), cond=s["cond"], spare=int(s["spare"]),
                         frames=n, want=want, P_act=P, idle_before=a["W"], idle_after=b["W"], dP=dP,
                         t_us=tu, E_net_uJ=dP * tu, E_tot_uJ=P * tu, valid=int(not why), why=why,
-                        busy0=float(s["busy0"]), busy1=float(s["busy1"]), cores=s["cores"]))
+                        busy0=float(s["busy0"]), busy1=float(s["busy1"]), cores=s["cores"],
+                        sd_read=sd_read, half_diff=half))
     # the valid slot of each (round, condition); a spare takes the place of a void slot
     use = {}
     for s in out:
@@ -300,6 +312,117 @@ def analyze(slots, idles, rd, q_w, sync):
            if idl[k - 1]["block"] == idl[k]["block"] == idl[k + 1]["block"]
            and all(idl[j]["readable"] for j in (k - 1, k, k + 1))]
     return dict(slots=out, idles=idl, four=four, B=B, sham=sham, pairs=pairs, null=nul)
+
+
+def edge(t, W, t0):
+    """A22: seconds from t0 (board's log) to the first reading after the best split of the readings
+    within 20 s of it into two levels (least squares). inf: under 80 % of the 40 s readable."""
+    m = np.abs(t - t0) <= 20
+    x, y = t[m], W[m]
+    if len(np.unique(np.floor(x - t0))) < MIN_FRAC * 40:
+        return math.inf
+    k = np.argsort(x)
+    x, y = x[k], y[k] - y.mean()
+    n, c = np.arange(1, len(y)), np.cumsum(y)[:-1]
+    # least squares into two levels = the largest c^2 (1/n + 1/(N - n)), because the mean is 0
+    return float(x[np.argmax(c * c * (1 / n + 1 / (len(y) - n))) + 1] - t0)
+
+
+def edge_check(slots, rd, W, ok):
+    """A22. rd: the one-per-second readings with rd["video"]. -> dict: per video the edges, the verdict"""
+    vid, unseen = {}, 0
+    for s in slots:
+        if s["cond"] == "SHAM":
+            continue
+        for q in ("t0_s", "t_end_s"):
+            t0 = float(s[q])
+            j = int(np.argmin(np.abs(rd["t"] - t0)))
+            if abs(rd["t"][j] - t0) > 20:
+                unseen += 1
+                continue
+            vid.setdefault(str(rd["video"][j]), []).append(edge(rd["t"][ok], W[ok], t0))
+    out, inside = {}, lambda x: EDGE[0] <= x <= EDGE[1]  # noqa: E731
+    for v, d in sorted(vid.items()):
+        share, med = float(np.mean([inside(x) for x in d])), float(np.median(d))
+        out[v] = dict(edges=len(d), inside=share, median=med, ok=share >= MIN_FRAC - 1e-9 and inside(med),
+                      delays=[round(x, 2) for x in d])
+    return dict(videos=out, unseen=unseen, ok=bool(out) and all(v["ok"] for v in out.values()))
+
+
+def tail_shifts(R, slots, idles, loads, tail=TAIL):
+    """A10: the measured session replayed with a slow tail. -> {(a, b, metric): largest shift of the
+    mean log ratio}"""
+    ld = sorted(loads, key=lambda r: float(r["t0_s"]))
+    t0 = np.array([float(r["t0_s"]) for r in ld])
+    if any(abs(float(a["t1_s"]) - float(b["t0_s"])) > 0.01 for a, b in zip(ld, ld[1:])):
+        raise SystemExit("loads.csv has a hole")
+    piece = lambda t: int(np.searchsorted(t0, t, "right")) - 1  # noqa: E731
+    P = {x["slot"]: x["P_act"] for x in R["slots"]}
+    cond = {}
+    for x in R["slots"]:
+        if math.isfinite(x["P_act"]):
+            cond.setdefault(x["cond"], []).append(x["P_act"])
+    lev = np.full(len(ld), np.nan)
+    ip = [piece(float(i["w0_s"])) for i in idles]
+    for j, x in zip(ip, R["idles"]):
+        lev[j] = x["W"]
+    known = np.flatnonzero(np.isfinite(lev))
+    if not len(known):
+        return {}
+    for j, r in enumerate(ld):
+        if r["kind"] == "run" and math.isfinite(P.get(r["slot"], math.nan)):
+            lev[j] = P[r["slot"]]
+        elif r["kind"] in ("run", "check") and r["cond"] in cond:
+            lev[j] = float(np.mean(cond[r["cond"]]))
+        elif not math.isfinite(lev[j]):
+            k = known[known >= j]
+            lev[j] = lev[k[0] if len(k) else known[-1]]
+    sp = [piece(float(x["w0_s"])) for x in slots]
+    assert all(ld[j]["slot"] == x["slot"] for j, x in zip(sp, slots)), "loads.csv does not match slots.csv"
+    used = {x["slot"]: k for k, x in enumerate(R["slots"])}
+    by = {(x["round"], c): x for c, f in R["four"].items() for x in f}
+    big = {}
+    for tau in TAIL_S:
+        for rising in (False, True):
+            _, tl = carry(t0, lev, tail, tau, rising)
+
+            def add(j, w):                        # mean of what the tail adds in a window of piece j
+                a, b = float(w["w0_s"]) - t0[j], float(w["w1_s"]) - t0[j]
+                return tl[j] * tau * (math.exp(-a / tau) - math.exp(-b / tau)) / (b - a)
+            ia, sa = [add(j, w) for j, w in zip(ip, idles)], [add(j, w) for j, w in zip(sp, slots)]
+            for p in R["pairs"]:
+                d = []
+                for r in map(int, p["rounds"].split()):
+                    e = []
+                    for c in (p["a"], p["b"]):
+                        x = by[(r, c)]
+                        k = used[x["slot"]]
+                        P1 = x["P_act"] + sa[k]
+                        old, new = x["P_act"], P1
+                        if p["metric"] == "E_net":
+                            old = x["dP"]
+                            new = P1 - sum(R["idles"][n]["W"] + ia[n] for n in (int(slots[k]["idle_before"]),
+                                                                                int(slots[k]["idle_after"]))) / 2
+                        e.append(math.log(new / old) if new > 0 < old else math.inf)      # the times are the same
+                    d.append(e[0] - e[1] if math.isfinite(e[0] + e[1]) else math.inf)
+                key = (p["a"], p["b"], p["metric"])
+                big[key] = max(big.get(key, 0.0), abs(float(np.mean(d))) if d else 0.0)
+    return big
+
+
+def guards(R, R2, edges, shifts):
+    """What may only weaken a verdict, in this order: time check (A22), second reading (A23), tail (A10)"""
+    for p, p2 in zip(R["pairs"], R2["pairs"]):
+        assert (p["a"], p["b"], p["metric"]) == (p2["a"], p2["b"], p2["metric"])
+        p["verdict_1_per_s"], p["verdict_0_2_s"] = p["verdict"], p2["verdict"]
+        p["ratio_0_2_s"] = p2["ratio"]
+        p["tail_shift"] = sh = shifts.get((p["a"], p["b"], p["metric"]), math.nan)
+        if not edges["ok"]:
+            p["verdict"] = "NO VERDICT (time check failed)"
+        elif p["verdict"] != "NO VERDICT" and p2["verdict"] != p["verdict"]:
+            p["verdict"] = "UNRESOLVED (depends on sampling)"
+        elif p["verdict"] in DECIDED and not sh < abs(math.log(p["ratio"])) - p["h"]:
+            p["verdict"] += ", not robust to a slow meter tail"
 
 
 def headline(pairs):
@@ -362,9 +485,13 @@ def expectations(R):
 TAIL_NOTE = "Absolute dP and E_net may be too small by about the share of a slow meter tail that the pilot cannot see (A9)."
 
 
-def report(R, extra=()):
-    L = ["E6 analysis. Power is as displayed by a meter without a specification (uncalibrated).", TAIL_NOTE, *extra,
-         "TAIL GUARD (addendum A10) IS NOT IN THE CODE YET: no verdict below is final.", ""]
+def report(R, extra=(), edges=None, R2=None):
+    L = ["E6 analysis. Power is as displayed by a meter without a specification (uncalibrated).", TAIL_NOTE, *extra, ""]
+    if edges:
+        L.append(f"time check (A22): {'pass' if edges['ok'] else 'FAIL, no verdict from this session'}; "
+                 f"{edges['unseen']} edges in no video")
+        L += [f"  {v}: {100 * x['inside']:.0f} % of {x['edges']} edges between {EDGE[0]} and {EDGE[1]} s, median "
+              f"{x['median']:.2f} s{'' if x['ok'] else '  FAIL'}   {x['delays']}" for v, x in edges["videos"].items()]
     L.append(f"B = {1e3 * R['B']:.2f} mW from {len(R['sham'])} valid SHAM slots: "
              + " ".join(f"{1e3 * x:+.1f}" for x in R["sham"]) + " mW")
     bad = [s for s in R["slots"] if not s["valid"]]
@@ -391,6 +518,17 @@ def report(R, extra=()):
     for p in R["pairs"]:
         L.append(f"  {p['a']:6s}/ {p['b']:6s} {p['metric']}  n={p['n']}  {p['ratio']:.3f} "
                  f"[{p['lo']:.3f}, {p['hi']:.3f}]  {p['verdict']}")
+        if "tail_shift" in p:
+            L.append(f"        read every 0.2 s: {p['ratio_0_2_s']:.3f} {p['verdict_0_2_s']}; one per second: "
+                     f"{p['verdict_1_per_s']}; largest shift by a 30 % tail {100 * p['tail_shift']:.2f} %, "
+                     f"room {100 * (abs(math.log(p['ratio'])) - p['h']):.2f} %" if p["ratio"] > 0 else "        no ratio")
+    if R2:
+        L += ["", "single readings, one per 0.2 s (A23): sd within the window, first half minus second half (mW, mean of the slots)"]
+        for c in FOUR:
+            f = [x for x in R2["slots"] if x["cond"] == c and math.isfinite(x["sd_read"])]
+            if f:
+                L.append(f"  {c:6s} sd {1e3 * math.sqrt(np.mean([x['sd_read'] ** 2 for x in f])):6.1f}   half "
+                         f"{1e3 * np.mean([x['half_diff'] for x in f]):+6.1f}   n = {len(f)}")
     L += ["", "Unqualified sentence: " + headline(R["pairs"]), "", "EXPECTATIONS (a FAIL is a finding, nothing is loosened)"]
     return "\n".join(L + expectations(R)) + "\n"
 
@@ -579,22 +717,35 @@ def decision(R):
 
 
 # ------------------------------------------------------------------- self-test
-def fake_readings(tr, rng, noise, blocks, phase=0.3):
-    """1 frame per s over [t0, t1); tr(t) = true power. Displayed like the meter does."""
-    t = np.arange(blocks[0], blocks[1], 1.0) + phase
+def fake_readings(tr, rng, noise, blocks, phase=0.3, dt=1.0):
+    """1 frame per dt (s) over [t0, t1); tr(t) = true power. Displayed like the meter does."""
+    t = np.arange(round((blocks[1] - blocks[0]) / dt)) * dt + blocks[0] + phase
     W = np.array([tr(x) for x in t]) + rng.normal(0, noise, len(t))
     A = np.round(W / 12.05, 5)
     V = np.full(len(t), 12.05)
     W = np.round(V * A, 5)
     n = np.full(len(t), np.nan)
-    return dict(t=t, t_pc=t + 1000, pts_s=t.copy(), V=V, A=A, Wa=W.copy(), Wb=W.copy(), Weye=n, eye=np.zeros(len(t), bool))
+    return dict(video=np.full(len(t), "v1"), t=t, t_pc=t + 1000, pts_s=t.copy(), V=V, A=A, Wa=W.copy(), Wb=W.copy(), Weye=n, eye=np.zeros(len(t), bool))
 
 
 R1 = ["X1000", "N1000", "SHAM", "X1", "N1", "T1000", "K1000", "L1000"]
 R3 = ["N1000", "X1000", "L1000", "N1", "SHAM", "K1000", "X1", "T1000"]
 
 
-def fake_session(dp, tus, seed=1, noise=0.004, scatter=0.003, drift=0.0, void=(), spare=()):
+def fake_loads(slots, idles):
+    """loads.csv of a made-up session: what lies between the runs and the idles is 'wait'"""
+    p = [dict(t0_s=x["t0_s"], t1_s=x["t_end_s"], kind="run", cond=x["cond"], cores=x["cores"], block=0, slot=x["slot"]) for x in slots]
+    p += [dict(t0_s=x["w0_s"] - 10, t1_s=x["w1_s"], kind="idle", cond="", cores="", block=0, slot="") for x in idles]
+    p.sort(key=lambda r: r["t0_s"])
+    out = []
+    for a, b in zip(p, p[1:] + [None]):
+        out.append(a)
+        if b and b["t0_s"] - a["t1_s"] > 0.01:
+            out.append(dict(a, t0_s=a["t1_s"], t1_s=b["t0_s"], kind="wait", cond="", cores="", slot=""))
+    return out
+
+
+def fake_session(dp, tus, seed=1, noise=0.004, scatter=0.003, drift=0.0, void=(), spare=(), dt=1.0, extra=None):
     """void: {(round, cond)} voided by the runner; spare: conditions that got a spare slot"""
     rng = np.random.default_rng(seed)
     slots, idles, seg = [], [], []
@@ -612,7 +763,7 @@ def fake_session(dp, tus, seed=1, noise=0.004, scatter=0.003, drift=0.0, void=()
             p = dp[c] + (0 if c == "SHAM" else rng.normal(0, scatter))
             seg.append((t, t + 70, p + (0.5 if v else 0)))      # a void slot holds nonsense
             slots.append(dict(slot=f"{len(slots) + 1}-{c}", round=rnd, cond=c, spare=sp,
-                              w0_s=t + 10, w1_s=t + 70, idle_before=len(idles) - 1, idle_after=len(idles),
+                              t0_s=t, t_end_s=t + 70, w0_s=t + 10, w1_s=t + 70, idle_before=len(idles) - 1, idle_after=len(idles),
                               t_img_us=tus.get(c, 0) * (1 + rng.normal(0, 0.001)), void_why="test" if v else "",
                               busy0=0.0 if c == "SHAM" else 1.0, busy1=1.0 if c == "T1000" else 0.0,
                               cores="0+1" if c == "T1000" else "0"))
@@ -623,11 +774,13 @@ def fake_session(dp, tus, seed=1, noise=0.004, scatter=0.003, drift=0.0, void=()
 
     def tr(x):
         p = 3.2 + drift * x
+        if extra:
+            p += extra(x)
         for a, b, q in seg:
             if a <= x < b:
                 return p + q
         return p
-    return slots, idles, fake_readings(tr, rng, noise, (0, t))
+    return slots, idles, fake_readings(tr, rng, noise, (0, t), dt=dt, phase=0.3 if dt == 1 else 0.02)
 
 
 KINDS = [("idle", 120), ("S", 60), ("idle", 120), ("T", 60), ("idle", 120), ("D47", 60), ("idle", 60),
@@ -796,6 +949,13 @@ def selftest():
     def V(R, a, b):
         return tuple(next(p["verdict"] for p in R["pairs"] if (p["a"], p["b"], p["metric"]) == (a, b, m))
                      for m in ("E_tot", "E_net"))
+
+    def refused(fn):
+        try:
+            fn()
+        except SystemExit as e:
+            return str(e)
+        return ""
     base = {"X1000": 0.38, "N1000": 0.35, "T1000": 0.60, "X1": 0.40, "N1": 0.35, "K1000": 0.36,
             "L1000": 0.36, "SHAM": 0.0}
     tus = dict(PRED_T_US)
@@ -888,25 +1048,143 @@ def selftest():
     check("  one eye reading brings it to exactly 80 %", R["slots"][1]["valid"] == 1)
 
     print("files: write, read back, clock fit")
-    with tempfile.TemporaryDirectory() as d:
-        s, i, rd = fake_session(base, tus)
-        for r in s:
-            r.setdefault("void", 0)
+
+    def main_files(s, i, rd, shift=0.0, q=0.006, change=None, cut=None):
+        """through the files; shift: clock misread (s); change(readings), cut: start of a second video"""
         off = 1.7e9
-        write_csv(os.path.join(d, "slots.csv"), s)
-        write_csv(os.path.join(d, "idles.csv"), i)
-        write_csv(os.path.join(d, "display.csv"), [dict(pc_unix_s=off + x * (1 + 2e-5), board_mono_s=x, kind="", slot="",
-                                                       repeat=0, text="") for x in np.arange(0, 4400, 60.0)])
-        write_csv(os.path.join(d, "readings.csv"), [
-            dict(video="v1", pts_s=rd["t"][k] * (1 + 2e-5) - 0.1, V=rd["V"][k], A=rd["A"][k], Wa=rd["Wa"][k], Wb=rd["Wb"][k], Weye="")
-            for k in range(len(rd["t"]))])
-        write_csv(os.path.join(d, "clock.csv"), [dict(video="v1", pts_s=x - 0.1, pc_unix_s=f"{off + x:.4f}")
-                                                 for x in np.arange(1, 4400, 60.0)])
-        with open(os.path.join(d, "rules.json"), "w") as f:
-            json.dump(dict(q_W=0.0001, sync=True), f)
-        R = run_main(d, quiet=True)
-        check("same verdicts through the files", V(R, "X1000", "T1000") == ("LOSES", "WINS")
-              and V(R, "X1", "N1") == ("LOSES", "LOSES"))
+        with tempfile.TemporaryDirectory() as d:
+            w = lambda f_, x: write_csv(os.path.join(d, f_), x)  # noqa: E731
+            w("slots.csv", s)
+            w("idles.csv", i)
+            w("loads.csv", fake_loads(s, i))
+            w("display.csv", [dict(pc_unix_s=off + x * (1 + 2e-5), board_mono_s=x, kind="", slot="",
+                                   repeat=0, text="") for x in np.arange(0, 4400, 60.0)])
+            v = lambda x: "v2" if cut and x >= cut else "v1"  # noqa: E731
+            rr = [dict(video=v(rd["t"][k]), pts_s=rd["t"][k] * (1 + 2e-5), V=rd["V"][k], A=rd["A"][k], Wa=rd["Wa"][k], Wb=rd["Wb"][k], Weye="")
+                  for k in range(len(rd["t"]))]
+            if change:
+                change(rr)
+            w("readings.csv", rr)
+            w("clock.csv", [dict(video=v(x), pts_s=x, pc_unix_s=f"{off + x + (shift if v(x) == v(9e9) else 0):.4f}") for x in np.arange(1, 4400, 60.0)])
+            with open(os.path.join(d, "rules.json"), "w") as f:
+                json.dump(dict(q_W=q, sync=True), f)
+            R = run_main(d, quiet=True)
+            with open(os.path.join(d, "e6_analysis.txt")) as f:
+                return R, f.read()
+    s5 = fake_session(base, tus, dt=0.2)
+    R, x = main_files(*s5)
+    check("same verdicts through the files", V(R, "X1000", "T1000") == ("LOSES", "WINS") and V(R, "X1", "N1") == ("LOSES", "LOSES"))
+
+    print("main session: time check (A22)")
+    check("good session: every edge seen, 64 of them less SHAM", "time check (A22): pass" in x and "100 % of 56 edges" in x)
+    R, y = main_files(*s5, shift=3.0)
+    check("clock 3 s wrong: no verdict at all", all(p["verdict"].startswith("NO VERDICT") for p in R["pairs"]) and "FAIL" in y and
+          headline(R["pairs"]).startswith("NOT"))
+    R, y = main_files(*s5, shift=3.0, cut=2125)
+    check("  in one of two videos: the same", all(p["verdict"].startswith("NO VERDICT") for p in R["pairs"]) and
+          "v1: 100 %" in y and "v2: 0 %" in y)
+    W_, ok_ = accept(s5[2], True)
+    one_ = {k: v[one_per_step([dict(video="v", pts_s=z) for z in s5[2]["pts_s"]])[0]] for k, v in s5[2].items()}
+    swing = dict(one_, Wa=one_["Wa"] + 0.15 * np.sin(2 * np.pi * one_["t"] / 7.3))        # a load that swings inside the batch
+    ec = lambda r_, s_=s5[0]: edge_check(s_, dict(r_, Wb=r_["Wa"]), r_["Wa"], np.isfinite(r_["Wa"]))  # noqa: E731
+    e_ = ec(swing)
+    check("a swing of +-0.15 W does not fail it; three readings in a row over 25 % would",
+          e_["ok"] and any(not x_ for x_ in [0 <= d_ <= 2 for d_ in time_check(
+              [("idle", a_["t0_s"] - 50, a_["t0_s"]) if k_ % 2 == 0 else ("run", a_["t0_s"], a_["t_end_s"]) for a_ in s5[0][:8] for k_ in (0, 1)],
+              swing["t"], swing["Wa"], np.isfinite(swing["Wa"]), [3.2, 3.55] * 8, [False] * 16).values()]))
+    t_ = [float(x_["t0_s"]) for x_ in s5[0] if x_["cond"] != "SHAM"]
+
+    def blank(n_):
+        W2 = one_["Wa"].copy()
+        for z in t_[:n_]:
+            W2[np.abs(one_["t"] - z - 13) <= 5] = np.nan      # 10 of the 40 s, not at the edge itself
+        return ec(dict(one_, Wa=W2))
+    a_, b_ = blank(11), blank(12)
+    check("edges that cannot be read count as outside: 45 of 56 is enough, 44 is not", a_["ok"] and not b_["ok"] and
+          abs(b_["videos"]["v1"]["inside"] - 44 / 56) < 1e-9)
+    check("the edge is placed right on hand-made data", edge(np.arange(-20, 21.0), np.where(np.arange(-20, 21) >= 1, 2.0, 1.0), 0.0) == 1.0)
+    check("  SHAM slots have no edge", sum(v["edges"] for v in ec(one_, [x_ for x_ in s5[0] if x_["cond"] == "SHAM"])["videos"].values()) == 0)
+
+    print("main session: second reading (A23)")
+    check("both readings are printed, with sd and halves per condition", "read every 0.2 s:" in x and "  SHAM   sd" in x and "  T1000  sd" in x)
+    R = main_files(*s5)[0]
+    check("  the main analysis is the one per second", abs(R["slots"][0]["P_act"] - R["slots"][0]["idle_before"] - 0.38) < 0.01 and
+          R["slots"][0]["want"] == 60)
+
+    def lean(rr):                                        # the first frame of every second reads T1000 too high
+        for r in rr:
+            p_ = float(r["pts_s"])
+            if any(z["w0_s"] - 10 <= p_ <= z["w1_s"] for z in s5[0] if z["cond"] == "T1000") and steps(p_) % 5:
+                r["Wa"] = r["Wb"] = round(float(r["Wa"]) - 0.30, 5)
+                r["A"] = r["Wa"] / 12.05
+    R, y = main_files(*s5, change=lean)
+    p_ = next(p for p in R["pairs"] if (p["a"], p["b"], p["metric"]) == ("X1000", "T1000", "E_net"))
+    check("verdicts that differ: UNRESOLVED (depends on sampling)", p_["verdict"] == "UNRESOLVED (depends on sampling)" and
+          p_["verdict_1_per_s"] == "WINS" != p_["verdict_0_2_s"], f"{p_['verdict_1_per_s']} against {p_['verdict_0_2_s']}")
+    check("  the other pairs keep theirs", V(R, "X1", "N1") == ("LOSES", "LOSES"))
+    mk = lambda v_, r_=0.5: dict(a="a", b="b", metric="E_net", verdict=v_, ratio=r_, h=0.1)  # noqa: E731
+
+    def after(v1, v2, ok_=True, sh=0.0, r_=0.5):
+        P1, P2 = mk(v1, r_), mk(v2)
+        guards(dict(pairs=[P1]), dict(pairs=[P2]), dict(ok=ok_), {("a", "b", "E_net"): sh})
+        return P1["verdict"]
+    check("it can only weaken", after("NO VERDICT", "WINS") == "NO VERDICT" and after("UNRESOLVED", "WINS").startswith("UNRESOLVED") and
+          after("WINS", "NO VERDICT").startswith("UNRESOLVED") and after("WINS", "WINS") == "WINS" and
+          after("WINS", "WINS", False).startswith("NO VERDICT"))
+
+    print("main session: tail guard (A10)")
+    room = math.log(2) - 0.1
+    check("shift just under and at the room of the verdict", after("WINS", "WINS", sh=room - 1e-9) == "WINS" and
+          after("WINS", "WINS", sh=room) == "WINS, not robust to a slow meter tail" and
+          after("LOSES", "LOSES", sh=0.6, r_=2.0) == "LOSES, not robust to a slow meter tail" and
+          after("LOWER", "LOWER", sh=math.nan) == "LOWER, not robust to a slow meter tail" and after("UNRESOLVED", "UNRESOLVED", sh=9) == "UNRESOLVED")
+    s, i, rd = fake_session(base, tus, scatter=0.0, noise=0.0)
+    ld = fake_loads(s, i)
+    R = analyze(s, i, rd, Q_W, True)
+    sh = tail_shifts(R, s, i, ld)
+    check("no tail, no shift", max(tail_shifts(R, s, i, ld, tail=0.0).values()) < 1e-12)
+    # the same by brute force: every step of the session leaves 30 % of itself behind
+    lev = [next((x["P_act"] for x in R["slots"] if x["slot"] == r["slot"]), 3.2) if r["kind"] == "run" else 3.2 for r in ld]
+    got = {}
+    for tau in TAIL_S:
+        for up in (False, True):
+            tt = np.arange(0, ld[-1]["t1_s"], 0.05)
+            D, miss_, prev, j = np.empty(len(tt)), 0.0, lev[0], 0
+            for k, x in enumerate(tt):
+                miss_ *= math.exp(-0.05 / tau)
+                while j + 1 < len(ld) and x >= ld[j + 1]["t0_s"] - 1e-9:
+                    j += 1
+                    st = lev[j] - prev
+                    miss_ = 0.0 if up and st < 0 else miss_ + 0.3 * st
+                    prev = lev[j]
+                D[k] = prev - miss_
+            mw = lambda a, b: float(D[(tt >= a - 1e-9) & (tt < b - 1e-9)].mean())  # noqa: E731
+            E = {}
+            for z in s:
+                a_, b_ = (i[z[q]] for q in ("idle_before", "idle_after"))
+                pa = mw(z["w0_s"], z["w1_s"])
+                E[z["round"], z["cond"]] = (pa, pa - (mw(a_["w0_s"], a_["w1_s"]) + mw(b_["w0_s"], b_["w1_s"])) / 2)
+            for a_, b_ in PAIRS + STEPS:
+                for n_, met in enumerate(("E_tot", "E_net")):
+                    ref = [np.log(base[a_] + 3.2 * (1 - n_)) - np.log(base[b_] + 3.2 * (1 - n_))]
+                    d_ = abs(np.mean([math.log(E[r, a_][n_] / E[r, b_][n_]) for r in (1, 2, 3, 4)]) - ref[0])
+                    got[a_, b_, met] = max(got.get((a_, b_, met), 0), d_)
+    check("the replay agrees with a step-by-step one", all(abs(got[k] - sh[k]) < 3e-4 for k in sh) and max(sh.values()) > 0.002,
+          "largest shift %.2f %%, largest difference %.3f %%" % (100 * max(sh.values()), 100 * max(abs(got[k] - sh[k]) for k in sh)))
+    k = ("X1000", "T1000", "E_tot")
+    n = next(q for q, r in enumerate(ld) if r["kind"] == "wait")
+    ld2 = [dict(r) for r in ld]
+    ld2[n].update(kind="check", cond="T1000")
+    check("a correctness pass in a gap counts with the power of its path", tail_shifts(R, s, i, ld2) != sh)
+    ld2[n]["t1_s"] -= 5
+    check("  a hole in loads.csv is refused", "hole" in refused(lambda: tail_shifts(R, s, i, ld2)))
+    fine5 = fake_session(base, dict(tus, T1000=tus["X1000"] * 3.58 / 3.80 / 1.007), scatter=0.0005, noise=0.001, dt=0.2)
+    R, y = main_files(*fine5)
+    p_ = next(p for p in R["pairs"] if (p["a"], p["b"], p["metric"]) == k)
+    check("a narrow win or loss is marked, a wide one is not", p_["verdict"] == "LOSES, not robust to a slow meter tail" and
+          V(R, "X1", "N1") == ("LOSES", "LOSES") and p_["verdict_1_per_s"] == p_["verdict_0_2_s"] == "LOSES" and "not robust" in y,
+          f"ratio {p_['ratio']:.4f}, h {100 * p_['h']:.2f} %, shift {100 * p_['tail_shift']:.2f} %")
+    check("q of the main session is 6 mW (A16)", R["B"] == 0.006 and "A16" in refused(lambda: main_files(*s5, q=0.001)))
 
     print("pilot rules")
     R = fake_pilot()
@@ -983,12 +1261,6 @@ def selftest():
           f"{f(a['t']):.2f} s against {f(np.arange(len(pts)) / 30):.2f} s")
     check("  and the board time of a frame is right", float(np.abs(a["t"] - (pts + 5)).max()) < 1e-3)
 
-    def refused(fn):
-        try:
-            fn()
-        except SystemExit as e:
-            return str(e)
-        return ""
     check("a frame without a time stamp is refused",
           refused(lambda: load_readings([dict(rs[0], pts_s="")], lambda t_: t_, fit)))
     check("a video without a clock reading is refused",
@@ -1271,12 +1543,20 @@ def run_main(d, quiet=False):
         rules = json.load(f)
     to_board, worst = clock_fit(rows(P("display.csv")))
     to_pc, vw = video_fit(rows(P("clock.csv")))
-    clock_spread(rows(P("clock.csv")), rows(P("readings.csv")))                            # A8
-    one_per_second(rows(P("readings.csv")))                                             # A13
-    rd = load_readings(rows(P("readings.csv")), to_board, to_pc)
-    R = analyze(rows(P("slots.csv")), rows(P("idles.csv")), rd, float(rules["q_W"]), bool(rules["sync"]))
+    if float(rules["q_W"]) != Q_W:
+        raise SystemExit("rules.json: q_W is not the 6 mW of A16")
+    rr = rows(P("readings.csv"))
+    clock_spread(rows(P("clock.csv")), rr)                                                # A8
+    first, _ = one_per_step(rr)
+    fine = load_readings(rr, to_board, to_pc)
+    fine["video"] = np.array([r["video"] for r in rr])
+    rd = {k: x[first] for k, x in fine.items()}                                         # A13: the main analysis
+    slots, idles, sync = rows(P("slots.csv")), rows(P("idles.csv")), bool(rules["sync"])
+    R, R2 = analyze(slots, idles, rd, Q_W, sync), analyze(slots, idles, fine, Q_W, sync, fine=True)
+    edges = edge_check(slots, rd, *accept(rd, sync))
+    guards(R, R2, edges, tail_shifts(R, slots, idles, rows(P("loads.csv"))))
     txt = report(R, [f"rules {rules}; PC-to-board clock fit: largest residual {1e3 * worst:.0f} ms; "
-                   f"video to PC clock: {1e3 * vw:.0f} ms"])
+                   f"video to PC clock: {1e3 * vw:.0f} ms"], edges, R2)
     write_csv(P("e6_slots.csv"), R["slots"])
     write_csv(P("e6_pairs.csv"), R["pairs"])
     summ = [dict(cond=c, n=len(f), **{f"{q}_{s}": float(g([x[q] for x in f])) for q in
