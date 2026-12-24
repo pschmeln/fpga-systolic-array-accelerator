@@ -1,0 +1,102 @@
+E6 analysis addendum 2
+2026-12-24. The pilot was run and filmed on this day. No power value of the pilot
+has been read: the video has not been opened beyond its file data (size, length,
+frame rate, start time) and no program or person has read watts out of it. The
+board side of the pilot (times, duties, busy cores) was known when this was
+written. This file is committed before the code that implements it.
+
+Video (not in the repository, too large; its sound track is never published):
+  IMG_0297.MOV, 429231497 bytes
+  SHA-256 1991875638e0de861cf1b4992e48348928de6e2cca2a9c111124049ea6909771
+
+Origin: a review of the pilot rules, made without any power value. It replaces
+nothing in prediction_2026-12-23.txt or analysis_addendum_2026-12-23.txt (A1-A5),
+both unedited. Where this file differs from them, this file holds. Predictions,
+pairs, metrics and the verdict rule do not change.
+
+-------------------------------------------------------------------------
+Required changes
+-------------------------------------------------------------------------
+
+A6. P3: a ceiling on the tolerance
+  No single miss may exceed 20 mW at the chosen settling time, also when every
+  change fits.   tol = min(20 mW, max(5 mW, q, 3 x sd))
+  Reason: 3 x sd had no upper limit, so a noisier first idle made P3 easier.
+
+A7. Pilot: the 80 % rule holds for every window
+  Every window used by P3 and P6, and every 20 s mean of the first idle, needs
+  accepted readings in >= 80 % of its seconds. If not, the frames are read by eye.
+  If still not, the segment is treated as flagged under A3.
+  How it is applied:
+    - It is checked for all five candidate settling times before P3 is evaluated,
+      so that the result of P3 cannot decide which windows are looked at.
+    - The program names the windows that need the eye and stops there, without
+      printing any P3 or P6 value, until each of their rejected frames has been
+      read by eye or marked "x" (looked at, not readable).
+    - If the last 20 s of a segment stay unreadable, the step into the next segment
+      is unknown. That next change still counts in the misses, but not in the lag
+      share of A2, which needs the step.
+
+A8. Time check
+  The clock is read in at least 10 frames spread over the whole video. For each of
+  the 14 load changes, the first of 3 consecutive readings that have moved by
+  > 25 % of the step must lie within 2 s of the board's log. If not, the clock
+  readings are checked once; if it still fails, P3 and P6 are not evaluated.
+  How it is applied:
+    - "Spread": the read part of the video is cut into 10 equal parts, and each
+      holds at least one clock reading. This holds for every video, also those of
+      the main session.
+    - Step = last 20 s of the segment minus last 20 s of the segment before. The
+      search starts 20 s before the logged change, so that an early step is seen.
+      "Consecutive" means consecutive accepted readings.
+    - Changes into or out of a segment that stayed unreadable under A7 cannot be
+      checked and are left out. At least 10 of the 14 must remain, as in A3;
+      otherwise the pilot is repeated.
+    - All delays are printed. On a failure no P3 or P6 value is printed.
+  Limits, known now: a time error under about 2 s can pass. And a meter that itself
+  lags by more than a few seconds fails this check like a wrong clock does. Then
+  the result is "time check failed", with no statement on which of the two it was.
+
+A9. Wording
+  A pass of P3 is reported as "no lag found that this test can see". The A2 branch is
+  reported as "slow drift or a small slow tail, not distinguished", in place of
+  "drift, not lag". Simulated in the review: a 10 % tail of 60 s goes on in about
+  half of the pilots. Absolute dP and E_net may be too small by about the tail
+  share; they carry this next to "uncalibrated".
+  The simulator started every segment from a settled level, which made the test
+  look better than it is. It is corrected to carry the tail across segments, and
+  its table is replaced. The "19 %" that followed from the old table is withdrawn.
+
+A10. Tail guard, main session
+  The verdict rule is unchanged. In addition the measured session is replayed with a
+  tail of 30 % of each step (20, 60, 120, 300, 600 s; both directions, and rising
+  only). If the largest shift of a pair's mean log ratio is >= |m| - h, the verdict
+  is printed as "WINS / LOSES, not robust to a slow meter tail", and that wording is
+  used everywhere.
+  It can only weaken a claim. 30 % is a convention: a larger or slower tail can also
+  pass the pilot. The code and a self-test case come before the main session. Until
+  then the program marks every main-session verdict as not final.
+
+-------------------------------------------------------------------------
+Options, decided before any reading
+-------------------------------------------------------------------------
+
+A11. If the A2 branch is used, settling = 30 s.
+  A2 took the smallest of five candidate times. Whether the branch is taken is still
+  decided as in A2; the 20 mW limit of A6 must then also hold at 30 s.
+
+A12. After a P3 stop: settling 30 s, longer loads, and a new pilot. The rules are not
+  relaxed after reading. The new load lengths are written down before that pilot.
+
+A13. The frame read is the first one at or after each whole second of the video's time
+  stamps. More than one reading in a whole second is refused. The clip, in which every
+  frame is read, is not affected.
+
+-------------------------------------------------------------------------
+Resistor test
+-------------------------------------------------------------------------
+
+A14. No resistor test will be done (prediction, section 4). X10 is reported as "not
+  tested". Every absolute W and uJ stays "uncalibrated". The verdicts did not use
+  the test. Not tested, and stated as a limitation: a gain of the meter that depends on
+  the load, which does not cancel in a ratio.
