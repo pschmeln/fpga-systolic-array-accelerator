@@ -1,0 +1,110 @@
+E6 analysis addendum 3
+2026-12-24, after the pilot of this day (from here on: pilot 1) was read and had failed
+its time check, before pilot 2 is run or filmed. Committed before the code that
+implements it.
+
+NOT BLIND. The displayed values of pilot 1 (idle, one core, two cores, pulsed loads) were
+seen by the author of this file, and by the reviewer whose text A15 to A23 is. The new
+rules were chosen after that. They are therefore not a second evaluation of pilot 1. They
+are judged only on films that do not exist yet: pilot 2 and the main session.
+What the choices rest on: the step of the display, the 10 % line of A1, and the finding
+that the display does not settle on a load that switches on and off. The larger q and the
+narrower delay window make the test stricter; leaving the pulsed loads out of the time
+check and of P3 makes it easier to pass, and is the reason for the change.
+
+prediction_2026-12-23.txt, analysis_addendum_2026-12-23.txt (A1-A5) and
+analysis_addendum_2026-12-24.txt (A6-A14) stay unedited. Where this file differs from
+them, this file holds, for pilot 2 and the main session only. Predictions, pairs, metrics
+and the verdict rule do not change.
+
+"Applied" = a choice the text of the rule leaves open, made here before the code.
+
+-------------------------------------------------------------------------
+Pilot 2
+-------------------------------------------------------------------------
+
+A15. Pilot 1 stays failed; its P3 and P6 are never evaluated. Pilot 2 was designed after
+  pilot 1 was seen. Only the film of pilot 2 is judged. If it fails its time check or
+  misses P6, there is no pilot 3 without a new design.
+
+A16. q = 6 mW, fixed. The smallest change in the clip (1 mW) comes from half-written
+  digits.
+  Applied: T_u and the frame filter still come from the clip (P1, P2). q = 6 mW holds in
+  tol, in the P6 limit and in B of the main session.
+
+A17. Loads, in s:
+  idle 120, T 60, idle 60, DD47 90, idle 60, S 60, idle 60, DD80 90, idle 60, T 60,
+  idle 60, DD41 90, idle 60, S 60, idle 60, T 60, idle 60   (17 segments, 19.5 min)
+  S = one core busy, T = both cores busy. DD = both cores spin for the same half of each
+  period and sleep for the other half; periods 47, 80, 41 ms; the phase of the two cores
+  is set by one shared start time.
+  Reason: with the loads of pilot 1 the P6 limit was over 10 % of the known answer
+  whatever the film showed, so P6 could not be passed. 41 ms is near one batch of T1000.
+
+A18. Time check: only the 10 changes into and out of S and T. Rule of A8 (3 readings in
+  a row, 25 % of the step), and every delay must lie between -0.2 and +2.0 s. At least 8
+  must be checkable. The 6 DD changes are printed, not judged.
+  Applied: fewer than 8 checkable = the pilot is repeated, as in A8. After a failure the
+  clock readings are checked once, as in A8; a second failure is final. On a failure no
+  P3 or P6 value is printed.
+
+A19. P3: the same 10 changes, at least 8 undisturbed. DD segments are left out: a pulsed
+  load has no settled level. tol, the five candidate times, A2, A6 and A11 stay.
+  Applied: with A16, tol = min(20 mW, max(6 mW, 3 x sd)).
+
+A20. P6: known answer K = measured duty (mean of both cores) x mean dP of the three T.
+  L = q + 2.31 x sd of the three T dPs. Outcomes as in A1 (missed / passed / inconclusive
+  if L > 10 % of K). Stop at sd > 20 mW stays.
+  Applied: all three T are needed. If one of them, or an idle segment next to it, is
+  flagged (A3, A7), the pilot is repeated. A flagged DD, or one with a flagged idle
+  neighbour, is "inconclusive". Each DD is judged by itself; one MISSED stops.
+
+A21. In DD segments the first frame at or after every 0.2 s is read, not one per second.
+  Everything else as A13.
+  Applied: a DD segment is taken from the board's log. "Every 0.2 s" are the times
+  0.0, 0.2, 0.4 ... of the video's time stamps; two readings in one such step are refused.
+  The 80 % rule (A7) counts steps of 0.2 s in DD segments and seconds elsewhere.
+
+Idle test (descriptive, enters no rule and no verdict). Idle showed about 1.80 W in
+  pilot 1 and 3.19 to 3.21 W in results/b1, on another day with the base overlay and the
+  micro-USB cable plugged in. After the film of pilot 2, as a second video file, with the
+  meter's page unchanged:
+    x1b overlay idle 2 min; base overlay idle 2 min; x1b overlay idle 2 min;
+    then the micro-USB cable plugged in for 1 min and taken out again.
+  Reported: the mean of each part without its first 30 s, base minus the mean of the two
+  x1b parts, the difference of the two x1b parts, cable minus the x1b part before it.
+  Applied: base between 3.1 and 3.3 W = "explained by the overlay". Otherwise the
+  difference stays "unexplained" in the README. It blocks nothing.
+
+-------------------------------------------------------------------------
+Main session
+-------------------------------------------------------------------------
+
+A22. Time check: for every start and end of a non-SHAM run, edge = best split of the
+  readings within +-20 s into two levels (least squares). In every video at least 80 %
+  of the edges and their median must lie between -0.2 and +2.0 s. Otherwise no verdict
+  from that session. It never voids a single slot, because power must not void slots.
+  Applied: the delay is the time of the first reading after the split minus the time in
+  the board's log. Void slots count too. The accepted one-per-second readings are used.
+  If under 80 % of the 40 seconds are readable, the edge cannot be placed and counts as
+  outside the limits. An edge belongs to the video that shows it; edges in no video are
+  counted and printed (their slots are void by the 80 % rule).
+
+A23. The main film is also read every 0.2 s; the verdicts are computed again from those
+  readings. One per second stays the main analysis. If a verdict differs, it is printed
+  as "UNRESOLVED (depends on sampling)". It can only weaken a claim. Per condition the
+  program prints the sd of single readings next to that of SHAM, and the first half of
+  the window minus the second half.
+  Applied: a verdict of the main analysis that is already "NO VERDICT" stays that. In the
+  second reading the 80 % rule counts steps of 0.2 s, and B is computed again from it.
+
+A10, tail guard, how it is applied (the rule itself is in addendum 2):
+  - The board logs without holes what it was doing (loads.csv). Each piece gets the
+    measured level: a run its P_act, an idle its window mean, a correctness pass in a gap
+    the mean P_act of its path, everything else the level of the next idle window. The
+    session starts settled.
+  - The replay adds the tail to these levels and takes the same windows. Shift = mean
+    log ratio with the tail minus without it. The largest |shift| over the 5 times and
+    the 2 kinds counts, for each pair and metric. The valid slots are the same ones.
+  - Rising only: a step down has no tail and ends the one before it.
+  Order: A22 first (no verdict), then A23, then A10 on what is still WINS or LOSES.
