@@ -1,0 +1,66 @@
+E6 analysis addendum 4
+2026-12-24. Written after pilot 1 was seen, before pilot 2 is filmed. Committed before the
+code that implements it.
+
+Origin: a review of addendum 3 and its code. A24 to A29 are the reviewer's text. It rests on
+made-up data and on the CPU counters of pilot 1; no new power value of pilot 1 was computed for it.
+The films it judges (pilot 2, main session) do not exist yet.
+
+prediction_2026-12-23.txt and the addenda A1-A5, A6-A14 and A15-A23 stay unedited. Where this
+file differs from them, this file holds, for pilot 2 and the main session only. Predictions,
+pairs, metrics and the verdict rule do not change.
+
+"Applied" = a choice the text of the rule leaves open, made here before the code.
+
+-------------------------------------------------------------------------
+Before the film of pilot 2
+-------------------------------------------------------------------------
+
+A24. Pilot 2, disturbed segments (replaces the list of idle cores in A3): a segment is flagged
+  if on either core busy - duty > 3 %. Duty is 0 where no load thread runs. What happens to a
+  flagged segment stays as in A3, A19, A20.
+  Applied: busy0 - duty0 and busy1 - duty1 of segments.csv. The main session keeps A5.
+
+A25. P6 opens the main session only if (a) at least two of the three DD loads could be judged,
+  otherwise the pilot is repeated, and (b) L <= 20 % of K. If L is larger, P6 cannot decide and
+  counts as missed (A15). "Inconclusive" may go on only between 10 and 20 %. 20 % is a
+  convention, twice the line of A1.
+  Applied: a DD load is judged if neither it nor an idle segment next to it is flagged (A24,
+  A7) and its cores are in step (A26). (b) is applied to each judged DD load. If one of them is
+  missed and fewer than two are judged, the result is the stop, not the repeat.
+
+A26. Skew: the mean over all periods of the time between the two cores starting the same busy
+  half (pilot_log.txt) must be <= 4 ms. Otherwise that DD load is "inconclusive (cores not in
+  step)" and does not count as judged. The largest value is printed. Reason: out of step the
+  load swings less, and the test would get easier.
+  Applied: the lines "skew_ms <largest> mean <mean> periods <n>" that the load program prints,
+  one for each DD load. The largest value and the number of periods must agree with segments.csv
+  and the load list, otherwise the program stops.
+
+A29. A repeat because of a disturbed segment is not a pilot 3 in the sense of A15. It is
+  decided from segments.csv alone, before the film is opened; that film is kept and not read. One
+  repeat at most, then another day. The rules run only after the 100 check frames are read;
+  more than 1 error = all windows are read by eye first.
+  Applied: "a repeat because of a disturbed segment" = by the flags of A24, one of the three T or
+  an idle next to it is flagged (A20), or fewer than 8 of the 10 load changes are undisturbed
+  (A19), or fewer than two DD loads are undisturbed (A25). The last sentence also holds for the
+  films of the main session.
+
+-------------------------------------------------------------------------
+Before the main session
+-------------------------------------------------------------------------
+
+A27. Slow tail: the lag share of A2 is always printed, for all five times, up, down and pooled
+  over the judged changes. It decides nothing new. A10 replays 30 % at 20, 60, 120, 300, 600 s
+  and also 70 % at 120, 300, 600 s, because P3 lets such tails pass (made-up data). The largest
+  shift of all counts.
+  Applied: 70 % too in both kinds of A10 (both directions, and rising only). After a failed
+  time check no lag share is printed (A8).
+
+A28. Main session: U = largest (|miss| + L) / K of the judged DD loads. For each pair the shift is
+  computed as if one path's dP were read wrong by the share U and the other right, the worse of
+  the two: -ln(1 - U) for E_net, -ln(1 - U x dP / P_act) for E_tot. If it is >= |m| - h, a
+  verdict gets the words "not robust to the meter's error on a switching load". It can only weaken
+  a claim. The real loads swing less than DD, so U is an upper estimate. Order: A22, A23, A10, A28.
+  Applied: dP and P_act are the means over the rounds of the pair. A verdict can carry the words
+  of A10 and of A28 together. The two steps (K1000 / L1000, X1000 / K1000) are treated like pairs.
