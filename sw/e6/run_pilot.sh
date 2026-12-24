@@ -1,13 +1,13 @@
 #!/bin/bash
-# E6 pilot. In a terminal on the board (Jupyter: New > Terminal):
+# E6 pilot 2. In a terminal on the board (Jupyter: New > Terminal):
 #   sudo bash ~xilinx/jupyter_notebooks/e6/run_pilot.sh
 # It starts the pilot in the background and returns, so the browser tab can be closed.
 # Log: pilot_log.txt, last line "EXIT <status>".
 if [ "$1" != "--child" ]; then
     d="$(cd "$(dirname "$0")" && pwd)"
     log="$d/pilot_log${1:+_$1}.txt"
-    if pgrep -f "e6_pilot.py|e6_power.py" > /dev/null; then
-        echo "STOP: a pilot or session is running already. Nothing started."; exit 1
+    if pgrep -f "e6_pilot.py|e6_power.py|e6_idle.py" > /dev/null; then
+        echo "STOP: a pilot, idle test or session is running already. Nothing started."; exit 1
     fi
     if [ -e "$d/out_pilot" ] && [ "$1" != "short" ]; then
         if grep -q "^RESULT: PASS" "$log" 2>/dev/null; then

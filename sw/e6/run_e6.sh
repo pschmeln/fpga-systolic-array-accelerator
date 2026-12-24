@@ -11,8 +11,8 @@ d="$(cd "$(dirname "$0")" && pwd)"
 case "$1" in
     dry|main)
         log="$d/e6_log_$1.txt"
-        if pgrep -f "e6_pilot.py|e6_power.py" > /dev/null; then
-            echo "STOP: a pilot or session is running already. Nothing started."; exit 1
+        if pgrep -f "e6_pilot.py|e6_power.py|e6_idle.py" > /dev/null; then
+            echo "STOP: a pilot, idle test or session is running already. Nothing started."; exit 1
         fi
         if [ -e "$d/out_$1" ]; then
             if [ "$1" = dry ] || grep -q "^RESULT: PASS" "$log" 2>/dev/null; then

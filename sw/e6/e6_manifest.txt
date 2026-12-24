@@ -1,13 +1,15 @@
 # E6 board folder: md5 file (written by sw/e6/make_manifest.sh)
 ccc99c9e2d2dbddc120dbfb174b74157 e6_power.py
 84d5f8dce7874a3060ff74dc75a4bb0c e6_plan.py
-226e906b0c7658c3575864b139210fb7 e6_pilot.py
+eb6b9d975ac34038ec8b66c01f934e44 e6_pilot.py
+d823c947e737541bd7485851ef3ffb3d e6_idle.py
 d716d75eb340b8f6a0644ac963aca42c e6_status.py
 3e7bfaba2dd51c61e7677a05e2c19388 e6_glue.c
-ffa395fc50b385678fb585f950c19227 e6_load.c
-5c66646d8de9ca48cdacde4178c59602 build_e6.sh
-1e4c63e28019419e7a4abaaab2584eab run_e6.sh
-a2b61d62de1807f7674a19b0404e663f run_pilot.sh
+254af57fc094b07a9edafc3c83b4adee e6_load.c
+4d6c7e704feebb24c5d7ffa87bc0c318 build_e6.sh
+0090079ecd6b90565e41764c86dc9057 run_e6.sh
+e2895c9bab421bbfa13f318cddb42ce4 run_pilot.sh
+44c01c41dc7c26cf0981001a20f57c49 run_idle.sh
 d40fdc3c0286a0e61e18cac377abd1cf boot_check.sh
 2ef541d84cb560bdf02a1e18c3e49c39 x4_chost.py
 97fd4fa923d73c2b9439f043f3b475a7 x4_layout.py

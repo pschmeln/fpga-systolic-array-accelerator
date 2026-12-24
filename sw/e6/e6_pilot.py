@@ -1,13 +1,14 @@
-"""E6 pilot, board side: idle and synthetic loads only (results/e6/prediction_2026-12-23.txt,
-section 5). It loads the X1b overlay, so the idle state is the one of the main session, and
+"""E6 pilot 2, board side: idle and synthetic loads only (results/e6/prediction_2026-12-23.txt,
+section 5, with the load list of addendum 3, A17). It loads the X1b overlay, so the idle state is the one of the main session, and
 then never touches the array: no DMA job and no network inference, so it cannot show any
 ratio between the compared paths.
 
-  python3 e6_pilot.py            the pilot, about 19 min (via run_pilot.sh)
+  python3 e6_pilot.py            the pilot, 19.5 min (via run_pilot.sh)
   python3 e6_pilot.py short      every segment 3 s: a test of the program only
 
 Writes out_pilot[_short]/segments.csv (start and end of every segment on the board's
-monotonic clock, the true duty of every load, how busy both cores were), events.csv, env.txt.
+monotonic clock, the true duty of the load on each core, how busy both cores were, and for the
+pulsed loads the largest time between the two cores starting the same busy half), events.csv, env.txt.
 """
 import os
 import subprocess
@@ -16,14 +17,59 @@ import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+from e6_plan import too_busy  # noqa: E402
 from e6_status import Status, core_ticks, mono, system_jobs  # noqa: E402
 
-SEQ = [("idle", 120), ("S", 60), ("idle", 120), ("T", 60), ("idle", 120), ("D47", 60),
-       ("idle", 60), ("S", 60), ("idle", 60), ("D80", 60), ("idle", 60), ("S", 60),
-       ("idle", 60), ("S", 60), ("idle", 60)]
-TEXT = {"S": "one core busy", "T": "two cores busy", "D47": "one core half busy (47 ms)",
-        "D80": "one core half busy (80 ms)"}
-ARGS = {"S": ["spin"], "T": ["spin2"], "D47": ["duty", "47"], "D80": ["duty", "80"]}
+SEQ = [("idle", 120), ("T", 60), ("idle", 60), ("DD47", 90), ("idle", 60), ("S", 60), ("idle", 60),
+       ("DD80", 90), ("idle", 60), ("T", 60), ("idle", 60), ("DD41", 90), ("idle", 60), ("S", 60),
+       ("idle", 60), ("T", 60), ("idle", 60)]
+TEXT = {"S": "one core busy", "T": "two cores busy", "DD47": "both cores half busy (47 ms)",
+        "DD80": "both cores half busy (80 ms)", "DD41": "both cores half busy (41 ms)"}
+ARGS = {"S": ["spin"], "T": ["spin2"], "DD47": ["duty2", "47"], "DD80": ["duty2", "80"],
+        "DD41": ["duty2", "41"]}
+USED = {"idle": (), "S": (0,), "T": (0, 1), "DD47": (0, 1), "DD80": (0, 1), "DD41": (0, 1)}
+DISPLAY_S = 300                               # the display must connect within this time
+LEAD_S = 60
+# minutes without a timed job of the image, looked at before the display is asked for
+JOB_MIN = int((DISPLAY_S + LEAD_S + sum(s for _, s in SEQ)) / 60) + 1
+
+
+def parse_load(txt):
+    """output of e6_load -> (duty of core 0, duty of core 1, skew in ms)"""
+    duty, skew = [0.0, 0.0], 0.0
+    for ln in txt.splitlines():
+        w = ln.split()
+        if w and w[0] == "cpu":
+            duty[int(w[1])] = float(w[w.index("duty") + 1])
+        elif w and w[0] == "skew_ms":
+            skew = float(w[1])
+    return duty[0], duty[1], skew
+
+
+def load_x1b():
+    """download the X1b overlay and check that it is the right one. -> what was read"""
+    from pynq import MMIO, Overlay
+    from pynq.ps import Clocks
+    from e3d_mlp import INFO, INFO_EXPECTED
+    from x1a_lean import md5
+    from x4_chost import BIT_MD5, HWH_MD5
+    bit = os.path.join(HERE, "accel.bit")
+    assert md5(bit) == BIT_MD5 and md5(os.path.join(HERE, "accel.hwh")) == HWH_MD5, "overlay md5"
+    ol = Overlay(bit, download=True)
+    info = MMIO(ol.ip_dict["systolic"]["phys_addr"], 0x40).read(INFO)
+    assert info == INFO_EXPECTED and abs(Clocks.fclk0_mhz - 100) < 1e-3, "INFO or FCLK0"
+    return f"x1b overlay loaded: INFO {info:#010x} FCLK0 {Clocks.fclk0_mhz} MHz"
+
+
+def wait_jobs(st, minutes):
+    """not while the image's own timed jobs run"""
+    while True:
+        due = system_jobs(minutes)
+        print(f"system jobs due within {minutes} min:", due, flush=True)
+        if not due:
+            return
+        st.emit("WAIT", f"The board has its own job to do first: {due[0][0]} in {due[0][1] // 60} min. Wait.")
+        time.sleep(60)
 
 
 def sleep_until(t):
@@ -42,43 +88,29 @@ def main(argv):
     rows, rc = [], 1
     try:
         st.emit("WAIT", "loading the overlay")
-        from pynq import MMIO, Overlay
-        from pynq.ps import Clocks
-        from e3d_mlp import INFO, INFO_EXPECTED
+        what = load_x1b()
+        print(what, flush=True)
         from e5_timing import environment
-        from x1a_lean import md5
-        from x4_chost import BIT_MD5, HWH_MD5
-        bit = os.path.join(HERE, "accel.bit")
-        assert md5(bit) == BIT_MD5 and md5(os.path.join(HERE, "accel.hwh")) == HWH_MD5, "overlay md5"
-        ol = Overlay(bit, download=True)
-        info = MMIO(ol.ip_dict["systolic"]["phys_addr"], 0x40).read(INFO)
-        assert info == INFO_EXPECTED and abs(Clocks.fclk0_mhz - 100) < 1e-3, "INFO or FCLK0"
         with open(os.path.join(out, "env.txt"), "w") as f:
-            f.write("\n".join(environment()) + f"\nINFO {info:#010x}\n")
+            f.write("\n".join(environment()) + f"\n{what}\n")
             f.write(subprocess.run(["ps", "-eLo", "pid,psr,pcpu,comm"], capture_output=True,
                                    text=True).stdout)
-        while not short:                      # not while the image's own timed jobs run
-            due = system_jobs(24)
-            print("system jobs due within 24 min:", due, flush=True)
-            if not due:
-                break
-            st.emit("WAIT", f"The board has its own job to do first: {due[0][0]} in {due[0][1] // 60} min. Wait.")
-            time.sleep(60)
         if not short:
+            wait_jobs(st, JOB_MIN)
             st.emit("WAIT", "Start the display on the PC now")
-            if not st.wait_display(900):
-                raise RuntimeError("no display connected within 15 min")
-        lead = 3 if short else 60
+            if not st.wait_display(DISPLAY_S):
+                raise RuntimeError(f"no display connected within {DISPLAY_S // 60} min")
+        lead = 3 if short else LEAD_S
         st.emit("WAIT", "Close the browser tab. Start the recording.", until=mono() + lead)
         time.sleep(lead)
-        n = 0
+        n, bad = 0, []
         for i, (kind, secs) in enumerate(SEQ):
             secs = 3 if short else secs
             k0 = core_ticks()
             if kind == "idle":
                 t0 = st.emit("IDLE", "idle", f"i{i}", until=mono() + secs)
                 sleep_until(t0 + secs)
-                duty = 0.0
+                d0 = d1 = skew = 0.0
             else:
                 n += 1
                 t0 = st.emit("RUN", TEXT[kind], f"{kind}-{n}", until=mono() + secs)
@@ -88,20 +120,25 @@ def main(argv):
                 print("   " + p.stdout.strip().replace("\n", "\n   "), flush=True)
                 if p.returncode:
                     raise RuntimeError(f"load {kind} failed: {p.stdout}{p.stderr}")
-                duty = float(p.stdout.split("duty")[1].split()[0])
+                d0, d1, skew = parse_load(p.stdout)
             t1, k1 = mono(), core_ticks()
-            rows.append([i, kind, t0, t1, duty] + [(b[1] - a[1]) / max(1, b[0] - a[0]) for a, b in zip(k0, k1)])
+            b0, b1 = [(b[1] - a[1]) / max(1, b[0] - a[0]) for a, b in zip(k0, k1)]
+            rows.append([i, kind, t0, t1, d0, d1, b0, b1, skew])
+            bad += too_busy(USED[kind], b0, b1, f"segment {i} {kind}")
             st.poll()                         # a V key press is only logged
         rc = 0
-        st.emit("END", "Pilot finished. Stop the recording.")
+        print("disturbed segments (limit 3 %):", bad or "none", flush=True)
+        st.emit("END", "Pilot finished. Stop the recording."
+                + (" A segment was disturbed: tell the Worker." if bad else ""))
     except BaseException as e:  # noqa: BLE001
         st.emit("FAIL", f"{type(e).__name__}: {e}")
         raise
     finally:
         with open(os.path.join(out, "segments.csv"), "w") as f:
-            f.write("seg,kind,t0_mono_s,t1_mono_s,duty,busy0,busy1\n")
+            f.write("seg,kind,t0_mono_s,t1_mono_s,duty0,duty1,busy0,busy1,skew_ms\n")
             for r in rows:
-                f.write(f"{r[0]},{r[1]},{r[2]:.6f},{r[3]:.6f},{r[4]:.5f},{r[5]:.4f},{r[6]:.4f}\n")
+                f.write(f"{r[0]},{r[1]},{r[2]:.6f},{r[3]:.6f},{r[4]:.5f},{r[5]:.5f},"
+                        f"{r[6]:.4f},{r[7]:.4f},{r[8]:.4f}\n")
         print(f"segments {len(rows)} of {len(SEQ)}")
         print(f"RESULT: {'PASS' if rc == 0 else 'FAIL'}{' (SHORT TEST)' if short else ''}", flush=True)
         st.close()
