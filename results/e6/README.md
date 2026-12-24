@@ -13,6 +13,7 @@ no array or CPU power in this folder: the pilot runs only idle and made-up loads
 | Analysis addendum: `analysis_addendum_2026-12-23.txt` | committed before any reading and before its code |
 | Addendum 2: `analysis_addendum_2026-12-24.txt` (A6-A14) | committed after filming, before any power value was read and before its code |
 | Addendum 3: `analysis_addendum_3_2026-12-24.txt` (A15-A23, idle test): pilot 2 and main session | committed alone, before its code and before pilot 2; **written after pilot 1 was seen, so not blind** |
+| Addendum 4: `analysis_addendum_4_2026-12-24.txt` (A24-A29) | committed alone (bb8a29f), before its code and before pilot 2 is filmed; **written after pilot 1 was seen** |
 | Main-session guards in the analysis: tail guard A10, time check A22, second reading A23 | in the code with self-test cases, before any reading of the main session |
 | Pilot 2 (new load list, both cores pulsed together) | analysis ready; not run |
 | Check of the board before the pilot | done 2026-12-23, `pilot_check/`, all four points pass |
@@ -65,10 +66,11 @@ job's output block of each layer is.
 
 Tests without the board:
 
-- `python python/e6_analyze.py selftest`: 141 of 141. Made-up sessions that must
+- `python python/e6_analyze.py selftest`: 162 of 162, in the project's `.venv` in WSL and in Windows Python. Made-up sessions that must
   come out as WINS, LOSES, UNRESOLVED and no verdict, void and spare slots,
   misread frames, pilots that must lead to "stop and redesign", and cases for the
-  points A1-A11, A13 and A15-A23 of the three addenda. One case makes the committed result of pilot 1 again.
+  points A1-A11, A13, A15-A26 and A29 of the four addenda. One case makes the committed result of pilot 1 again:
+  text exactly, numbers within 1e-6 (the last digits of `T_u_s` differ between the two NumPy versions).
 - `python python/e6_analyze.py simulate` -> `pilot_rule_simulation.txt`: see the next section.
 - `.venv/bin/python sw/e6/e6_session_test.py` (WSL): 25 of 25 (7 of 7 before rule A5 was added). The
   paths a clean run never reaches: V key, spare slot, a wrong checksum that must stop the
@@ -259,6 +261,8 @@ How the film was read:
 `python/e6_film.py` replaces `e6_frames.py` for every film after pilot 1. It finds the meter in the picture by itself
 (any position, 0.6 to 3.5 times as large as in pilot 1, turned by up to 8 degrees) and starts both readers. In the project folder:
 
+    python python/e6_analyze.py board results/e6/pilot2
+        before the film is opened (A29): "REPEAT" = the film is kept and not read
     python python/e6_film.py start C:\fpga\e6_video\<film> C:\fpga\e6_video\work_pilot2
         look at meter_check.png; read clock.png, type clock_eye.csv (n,clock)
     python python/e6_film.py read C:\fpga\e6_video\work_pilot2 results/e6/pilot2
@@ -267,7 +271,11 @@ How the film was read:
     python python/e6_film.py merge results/e6/pilot2 C:\fpga\e6_video\work_pilot2
     python python/e6_analyze.py pilot2 results/e6/pilot2
 
-`results/e6/pilot2` must hold the board's `segments.csv` and the PC's `display.csv` first. The idle test is a second film
+`results/e6/pilot2` must hold the board's `segments.csv` and `pilot_log.txt` and the PC's `display.csv` first. The rules need the
+mean skew of each DD load, the line `skew_ms <largest> mean <mean> periods <n>` in `pilot_log.txt` (A26).
+`merge` writes no table before `check_eye.csv` is complete. With more than 1 error in the 100 check frames it writes
+`all_*.png` instead; every reading is then typed into `all_eye.csv`, and `merge` runs again (A29). The result is in
+`check_frames.csv`, without which the rules refuse to run. The idle test is a second film
 with its own work folder and result folder (`idle_test.csv`, `display.csv`), then `e6_analyze.py idletest`. The main session
 has one work folder per film and one `merge` with all of them.
 
@@ -276,7 +284,7 @@ Checked on the film of pilot 1 (2026-12-24), without running any rule on it:
 - Read again with the new program: 2855 frames in which both readers agree and the committed table has a
   number, 0 different. The digit templates are the same; they are now in `reader/template_crops.png`.
 - The same film made 1.2 times as large, turned by 2 degrees, moved and darker: 2853 frames compared, 0 different.
-- `python python/e6_film.py test`: 11 of 11 (made-up pictures and answer sheets).
+- `python python/e6_film.py test`: 16 of 16 (made-up pictures and answer sheets).
 - Time on this PC, 20 min of film, 7521 crops: `start` 42 to 60 s, `read` 143 s (292 s in a run in which the readers
   got too many threads). Pilot 1: 278 s from the finished crops to the tables, 109 s of it for typing 69 + 100 + 20 frames.
 

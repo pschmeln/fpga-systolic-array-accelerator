@@ -1,8 +1,9 @@
 """E6 analysis: the parameter rules (pilot) and the verdicts (main session), exactly as
 fixed in results/e6/prediction_2026-12-23.txt, sections 3, 5, 7 and 8, with the additions
 of results/e6/analysis_addendum_2026-12-23.txt (A1-A5), analysis_addendum_2026-12-24.txt
-(A6-A14) and analysis_addendum_3_2026-12-24.txt (A15-A23, idle test). Every rule was
-committed before the film it judges was read. NumPy only.
+(A6-A14), analysis_addendum_3_2026-12-24.txt (A15-A23, idle test) and
+analysis_addendum_4_2026-12-24.txt (A24-A29). Every rule was committed before the film it
+judges was read. NumPy only.
 
   python python/e6_analyze.py selftest
         made-up data with known answers: must give WINS, LOSES, UNRESOLVED, no verdict,
@@ -11,14 +12,18 @@ committed before the film it judges was read. NumPy only.
         <dir>: segments.csv (board), display.csv (PC display log), clock.csv,
         readings.csv, clip.csv  ->  e6_pilot_rules.txt with T_u, q, filter, settling, windows, P6
         (the rules of pilot 1; kept as they were, so that its result can be made again)
+  python python/e6_analyze.py board <dir>
+        BEFORE the film of pilot 2 is opened (A29): segments.csv and pilot_log.txt only. Says whether
+        the pilot has to be repeated because of a disturbed segment
   python python/e6_analyze.py pilot2 <dir>
-        the same files with the rules of addendum 3. segments.csv has duty0, duty1 (each core)
-        and skew_ms; readings.csv holds a frame every 0.2 s
+        the same files with the rules of addenda 3 and 4. segments.csv has duty0, duty1 (each core)
+        and skew_ms; pilot_log.txt (board) has the mean skew; readings.csv holds a frame every
+        0.2 s; check_frames.csv (e6_film.py merge) says how the 100 check frames came out
   python python/e6_analyze.py idletest <dir>
         idle_test.csv, display.csv, clock.csv, readings.csv  ->  e6_idle_test.txt
   python python/e6_analyze.py main <dir>
         <dir>: slots.csv, idles.csv, loads.csv (board), display.csv, clock.csv, readings.csv (a frame
-        every 0.2 s), rules.json (q_W, sync)  ->  e6_slots.csv, e6_summary.csv, e6_pairs.csv, e6_analysis.txt
+        every 0.2 s), check_frames.csv, rules.json (q_W, sync)  ->  e6_slots.csv, e6_summary.csv, e6_pairs.csv, e6_analysis.txt
   python python/e6_analyze.py simulate
         how often the pilot rules stop a good and a lagging meter (made-up data);
         simulate2: the same for pilot 2
@@ -41,6 +46,7 @@ import csv
 import json
 import math
 import os
+import re
 import shutil
 import sys
 import tempfile
@@ -56,6 +62,8 @@ FLOOR_W = 0.005
 BUSY_MAX = 0.03            # A3, A5: a core that should be idle
 WANDER_W = 0.020           # A2: no single change may miss by more, whatever the cause
 CONCLUSIVE = 0.10          # A1: P6 limit / known answer
+P6_CAP = 0.20              # A25: above this share of the known answer P6 cannot decide
+SKEW_MS = 4.0              # A26: mean time between the two cores starting the same busy half
 SETTLE = (10, 15, 20, 25, 30)
 CLOCKS = 10                # A8: clock readings per video, one in each equal part
 STEP_S, STEP_FRAC = 2.0, 0.25      # A8: a load change is seen within 2 s; moved by > 25 % of the step
@@ -201,7 +209,7 @@ def load_readings(rs, to_board, to_pc):
 
 def accept(a, sync):
     """Rule P2. -> (W, accepted). The two readers agree, or the eye reading decides."""
-    W = np.where(np.isfinite(a["Weye"]), a["Weye"], np.where(a["Wa"] == a["Wb"], a["Wa"], np.nan))
+    W = np.where(np.isfinite(a["Weye"]) | a["eye"], a["Weye"], np.where(a["Wa"] == a["Wb"], a["Wa"], np.nan))
     with np.errstate(invalid="ignore", divide="ignore"):
         e = np.abs(W - a["V"] * a["A"]) / W
         ok = np.isfinite(W) & np.isfinite(e)
@@ -226,6 +234,12 @@ def too_busy(used, b0, b1):
     """A3, A5: which cores that should be idle were over 3 % busy. used: cores the load runs on"""
     return ", ".join(f"core {c} {100 * b:.1f} % busy" for c, b in ((0, b0), (1, b1))
                      if c not in used and not b <= BUSY_MAX)
+
+
+def over_duty(busy, duty):
+    """A24: cores on which something else than the load ran for over 3 % of the segment"""
+    return ", ".join(f"core {c} {100 * b:.1f} % busy" + (f", its load {100 * d:.1f} %" if d else "")
+                     for c, (b, d) in enumerate(zip(busy, duty)) if not b - d <= BUSY_MAX + 1e-9)
 
 
 # ------------------------------------------------------------ the decision rule
@@ -571,16 +585,35 @@ def thin(segs, rd, first):
     return {k: x[m] for k, x in rd.items()}
 
 
+def judged_changes(segs):
+    """A18, A19: the load changes that count, without those into and out of a pulsed load"""
+    return [i > 0 and not (pulsed(segs[i][0]) or pulsed(segs[i - 1][0])) for i in range(len(segs))]
+
+
+def board_repeat(segs):
+    """A29: decided from segments.csv alone, before the film is opened. -> (flagged segments,
+    reasons to repeat the pilot)"""
+    flag, X = [over_duty(s[4:6], s[6:8]) for s in segs], PILOT2
+    clean = lambda k: sum(k(s[0]) and not any(flag[i - 1:i + 2]) for i, s in enumerate(segs) if i)  # noqa: E731
+    n, why = sum(j and not f for j, f in zip(judged_changes(segs), flag)), []
+    if (t := clean(lambda k: k == X["ref"])) < 3:
+        why.append(f"only {t} of 3 {X['ref_name']} loads are undisturbed (A20)")
+    if n < X["need"]:
+        why.append(f"only {n} of 10 load changes are undisturbed, {X['need']} needed (A19)")
+    if (t := clean(pulsed)) < 2:
+        why.append(f"only {t} of 3 pulsed loads are undisturbed, 2 needed (A25)")
+    return [f"segment {i} {segs[i][0]}: {f}" for i, f in enumerate(flag) if f], why
+
+
 def pilot_rules(segs, rd, clip, X=PILOT1):
-    """Rules P1-P4 and P6 with A1-A3, A6-A9 and A11; X=PILOT2: also A16 and A18-A21.
-    segs: (kind, t0, t1, duty, busy0, busy1), board time. Ends early, without any P3 or P6 value, if frames must first be read by eye (A7) or
+    """Rules P1-P4 and P6 with A1-A3, A6-A9 and A11; X=PILOT2: also A16, A18-A21 and A24-A26.
+    segs: (kind, t0, t1, duty, busy0, busy1), board time; pilot 2 also duty0, duty1, mean skew in ms. Ends early, without any P3 or P6 value, if frames must first be read by eye (A7) or
     the time check fails (A8)."""
     R, stop, repeat, eye = {}, [], [], []
     used = {"idle": (), "T": (0, 1), "DD47": (0, 1), "DD80": (0, 1), "DD41": (0, 1)}      # S and D: core 0
-    judged = [i > 0 and (X["pulsed"] or not (pulsed(segs[i][0]) or pulsed(segs[i - 1][0])))      # A18, A19
-              for i in range(len(segs))]
+    judged = [i > 0 for i in range(len(segs))] if X["pulsed"] else judged_changes(segs)            # A18, A19
     fine = [not X["pulsed"] and pulsed(s[0]) for s in segs]                                     # A21
-    flag = [too_busy(used.get(s[0], (0,)), s[4], s[5]) for s in segs]
+    flag = [too_busy(used.get(s[0], (0,)), s[4], s[5]) if X["pulsed"] else over_duty(s[4:6], s[6:8]) for s in segs]     # A3, A24
     tc, W = clip["t"], np.where(np.isfinite(clip["Weye"]), clip["Weye"],
                                 np.where(clip["Wa"] == clip["Wb"], clip["Wa"], np.nan))
     g = np.isfinite(W)
@@ -678,10 +711,10 @@ def pilot_rules(segs, rd, clip, X=PILOT1):
                         "a new pilot with 30 s settling and longer loads; the rules are not relaxed")
     R["settle_s"] = settle
     P = [mean(a + settle, b) for _, a, b, *_ in segs]
-    dp = [(s[0], P[i] - (P[i - 1] + P[i + 1]) / 2, s[3], not any(flag[i - 1:i + 2])) for i, s in enumerate(segs)
-          if s[0] != "idle" and i + 1 < len(segs)]
-    R["dP_W"] = [(k, round(x, 5), d, "used" if c else "disturbed, not used") for k, x, d, c in dp]
-    S = [x for k, x, _, c in dp if k == X["ref"] and c]                                         # A20: T
+    dp = [(s[0], P[i] - (P[i - 1] + P[i + 1]) / 2, s[3], not any(flag[i - 1:i + 2]), s[8] if len(s) > 8 else 0.0)
+          for i, s in enumerate(segs) if s[0] != "idle" and i + 1 < len(segs)]
+    R["dP_W"] = [(k, round(x, 5), d, "used" if c else "disturbed, not used") for k, x, d, c, _ in dp]
+    S = [x for k, x, _, c, _ in dp if k == X["ref"] and c]                                         # A20: T
     if len(S) < 3:
         repeat.append(f"P6: only {len(S)} undisturbed {X['ref_name']} loads (3 needed)")
         return R
@@ -690,21 +723,31 @@ def pilot_rules(segs, rd, clip, X=PILOT1):
     if not sd <= 0.020:
         stop.append(f"P6: sd of the {X['ref_name']} dPs is {1e3 * sd:.1f} mW (> 20)")
     lim = max(R["q_W"], FLOOR_W) + {4: 2.24, 3: 2.31}[len(S)] * sd      # 2 x sqrt(1 + 1/n)
-    for k, x, d, clean in dp:
+    n = 0
+    for k, x, d, clean, skew in dp:
         if not pulsed(k):
             continue
         if not clean:
             R["P6"].append(f"{k}: inconclusive (disturbed segment, not used)")
             continue
+        if not X["pulsed"] and not skew <= SKEW_MS:                              # A26
+            R["P6"].append(f"{k}: inconclusive (cores not in step: mean skew {skew:.2f} ms, limit {SKEW_MS:.0f})")
+            continue
+        n += 1
         known = d * float(np.mean(S))
         m = x - known
         if not abs(m) <= lim:
             res = "MISSED"
             stop.append(f"P6: {k} misses its known answer by {1e3 * m:+.1f} mW (limit {1e3 * lim:.1f})")
+        elif not X["pulsed"] and not lim <= P6_CAP * known:                      # A25 (b)
+            res = "CANNOT DECIDE, counts as missed (limit over 20 % of the known answer)"
+            stop.append(f"P6: {k}: the limit is {100 * lim / abs(known):.1f} % of the known answer (> 20): counts as missed (A25)")
         else:                                                                  # A1
             res = "passed" if lim <= CONCLUSIVE * known else "inconclusive (limit over 10 % of the known answer)"
         R["P6"].append(f"{k}: miss {1e3 * m:+.1f} +- {1e3 * lim:.1f} mW = {100 * m / known:+.1f} +- "
                        f"{100 * lim / abs(known):.1f} % of {1e3 * known:.1f} mW: {res}")
+    if not X["pulsed"] and n < 2:                                                # A25 (a)
+        repeat.append(f"P6: only {n} of the pulsed loads could be judged (2 needed)")
     return R
 
 
@@ -717,6 +760,13 @@ def decision(R):
 
 
 # ------------------------------------------------------------------- self-test
+def same_text(a, b):
+    """equal text, with numbers equal within 1e-6: the last digits of a fit differ from one NumPy to another"""
+    n = r"[-+]?\d+\.?\d*(?:[eE][-+]?\d+)?"
+    x, y = re.findall(n, a), re.findall(n, b)
+    return re.split(n, a) == re.split(n, b) and len(x) == len(y) and all(abs(float(p) - float(q)) <= 1e-6 for p, q in zip(x, y))
+
+
 def fake_readings(tr, rng, noise, blocks, phase=0.3, dt=1.0):
     """1 frame per dt (s) over [t0, t1); tr(t) = true power. Displayed like the meter does."""
     t = np.arange(round((blocks[1] - blocks[0]) / dt)) * dt + blocks[0] + phase
@@ -840,18 +890,19 @@ def fake_pilot(tau=1.0, tail=0.0, d80=0.5, sd=0.002, period=0.5, sync=True, seed
 
 
 def fake_pilot2(tau=0.15, tail=0.0, tail_s=60.0, sd=0.0005, noise=0.003, wander=0.0, late=0.0, seed=3, busy=None,
-                extra=None, slice_s=0.030, duty=(0.5, 0.5), X=PILOT2, raw=False):
+                extra=None, slice_s=0.030, duty=(0.5, 0.5), X=PILOT2, raw=False, skew=None):
     """A made-up pilot 2 as the display shows it: a new value every 0.221 s, each the mean of the last
     slice_s seconds, in steps of 5.8 mW. On a pulsed load the slices catch it on or off, so the display
     swings; that is what pilot 1 ran into. Read every 0.2 s. late: false time stamps (s);
-    extra: {segment: W added}; duty: true duty of each core in the pulsed loads. The levels are made up."""
+    extra: {segment: W added}; duty: true duty of each core in the pulsed loads; skew: {segment: mean skew,
+    ms} (as logged, the made-up power does not follow it). The levels are made up."""
     rng = np.random.default_rng(seed)
     one = {"idle": 0.0, "S": 0.09, "T": 0.18}
     t, segs, lev = 0.0, [], []
     for i, (k, n) in enumerate(KINDS2):
         d = {"idle": 0.0, "S": 1.0, "T": 1.0}.get(k, sum(duty) / 2)
-        b = (busy or {}).get(i, {"idle": (0.0, 0.0), "S": (1.0, 0.0), "T": (1.0, 1.0)}.get(k, duty))
-        segs.append((k, t, t + n, d, *b))
+        own = {"idle": (0.0, 0.0), "S": (1.0, 0.0), "T": (1.0, 1.0)}.get(k, duty)
+        segs.append((k, t, t + n, d, *(busy or {}).get(i, own), *own, (skew or {}).get(i, 0.05 if pulsed(k) else 0.0)))
         lev.append((one[k] if k in one else d * one["T"]) + (rng.normal(0, sd) if k != "idle" else 0) + (extra or {}).get(i, 0.0))
         t += n
     t0 = np.array([s[1] for s in segs])
@@ -1065,6 +1116,7 @@ def selftest():
             if change:
                 change(rr)
             w("readings.csv", rr)
+            w("check_frames.csv", [dict(video=x, frames=100, errors=0, all_by_eye=0) for x in ("v1", "v2")])
             w("clock.csv", [dict(video=v(x), pts_s=x, pc_unix_s=f"{off + x + (shift if v(x) == v(9e9) else 0):.4f}") for x in np.arange(1, 4400, 60.0)])
             with open(os.path.join(d, "rules.json"), "w") as f:
                 json.dump(dict(q_W=q, sync=True), f)
@@ -1370,6 +1422,9 @@ def selftest():
           "second failure" not in pilot_files(ten, 10.0))
 
     print("pilot 1 stays as committed")
+    check("same_text: numbers within 1e-6, everything else exactly", same_text("a = 0.40081638958872645 s", "a = 0.4008163896287442 s") and
+          not same_text("a = 0.400816", "a = 0.400819") and not same_text("a = 1 s", "b = 1 s") and not same_text("x 1", "x 1 2") and
+          not same_text("pass, 10 of 10", "pass, 9 of 10"))
     here = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "results", "e6", "pilot")
     with tempfile.TemporaryDirectory() as d:
         for f_ in ("segments.csv", "display.csv", "clock.csv", "readings.csv", "clip.csv"):
@@ -1377,8 +1432,8 @@ def selftest():
         with open(os.path.join(d, "time_check_failures.txt"), "w") as f:
             f.write("the first of the two\n")
         with open(os.path.join(here, "e6_pilot_rules.txt"), newline="") as f:
-            check("results/e6/pilot gives its committed e6_pilot_rules.txt again, letter for letter",
-                  run_pilot(d, quiet=True)[1] == f.read().replace("\r\n", "\n"))
+            check("results/e6/pilot gives its committed e6_pilot_rules.txt again (numbers within 1e-6, text exactly)",
+                  same_text(run_pilot(d, quiet=True)[1], f.read().replace("\r\n", "\n")))
         check("  and cannot be judged by the rules of pilot 2", "A17" in refused(lambda: run_pilot2(d, quiet=True)))
 
     print("addendum 3, pilot 2: time check A18")
@@ -1443,6 +1498,53 @@ def selftest():
     check("P3 still sees a lag of 8 s: longer settling or a stop", all(r["settle_s"] > 10 or r["stop"] for r in rs),
           str([r["settle_s"] for r in rs]))
 
+    print("addendum 4: another program in a pulsed load (A24), P6 as a gate (A25), cores in step (A26)")
+    R = fake_pilot2(busy={7: (0.60, 0.5)}, extra={7: 0.02})
+    check("10 % of one core taken in the pauses of DD80: flagged, that one inconclusive, go on",
+          R["flagged"] == ["segment 7 DD80: core 0 60.0 % busy, its load 50.0 %"] and decision(R) == "go on" and
+          "inconclusive (disturbed" in R["P6"][1], str(R["flagged"]))
+    check("  exactly 3 % over the duty is no flag, 3.1 % is", not fake_pilot2(busy={7: (0.5, 0.53)})["flagged"] and
+          len(fake_pilot2(busy={7: (0.5, 0.531)})["flagged"]) == 1)
+    g_, r_, c_ = fake_pilot2(raw=True)
+    g_[9] = (*g_[9][:6], 1.0, 0.95, 0.0)                    # both cores 100 % busy, the load got 95 % of core 1
+    check("time taken from a T shows only in its duty: flagged, repeat", decision(R := pilot_rules(
+        g_, thin(g_, r_, one_per_step([dict(video="v", pts_s=x_) for x_ in r_["pts_s"]])[0]), c_, PILOT2)).startswith("REPEAT") and
+        "segment 9 T: core 1 100.0 % busy, its load 95.0 %" in R["flagged"])
+    R = fake_pilot2(busy={i_: (0.6, 0.5) for i_ in (3, 7, 11)})
+    check("no DD judged: repeat, not go on", decision(R).startswith("REPEAT") and "only 0 of the pulsed" in R["repeat"][0])
+    check("  one judged: repeat; two: go on", decision(fake_pilot2(busy={i_: (0.6, 0.5) for i_ in (3, 7)})).startswith("REPEAT") and
+          decision(fake_pilot2(busy={3: (0.6, 0.5)})) == "go on")
+    R = fake_pilot2(busy={i_: (0.6, 0.5) for i_ in (3, 7)}, extra={11: 0.04})
+    check("  one judged and missed: the stop comes first", decision(R).startswith("STOP"))
+    seen_ = {}
+    for k in range(400):
+        R = fake_pilot2(seed=k, sd=0.0055)
+        m_ = [float(x.split("= ")[1].split("+- ")[1].split(" %")[0]) for x in R["P6"]]
+        if m_ and not any("MISSED" in x for x in R["P6"]) and R["sd_T_W"] <= 0.020 and max(m_) < 22 and min(m_) > 18:
+            seen_.setdefault("over" if min(m_) > 20.05 else "under" if max(m_) < 19.95 else "at", (R, m_))
+        if {"over", "under"} <= set(seen_):
+            break
+    (a_, x), (b_, y) = seen_["over"], seen_["under"]
+    check("limit of about 21 % of the known answer: stop", decision(a_).startswith("STOP") and all("CANNOT DECIDE" in z for z in a_["P6"]) and
+          "A25" in a_["stop"][0], f"{x} %")
+    check("  just under 20 %: inconclusive, go on", decision(b_) == "go on" and all("inconclusive (limit" in z for z in b_["P6"]), f"{y} %")
+    R = fake_pilot2(skew={3: 5.0})
+    check("mean skew 5 ms: inconclusive (cores not in step), the other two judged", "inconclusive (cores not in step" in R["P6"][0] and
+          decision(R) == "go on" and sum("miss" in x for x in R["P6"]) == 2)
+    check("  4 ms is in step; two loads out of step: repeat", "miss" in fake_pilot2(skew={3: 4.0})["P6"][0] and
+          decision(fake_pilot2(skew={3: 5.0, 11: 4.1})).startswith("REPEAT"))
+    rng, same_, n_ = np.random.default_rng(8), 0, [0, 0]
+    for k in range(60):
+        bz = {int(i_): (0.9, 0.9) if KINDS2[i_][0][0] == "D" else (0.5, 0.5) if KINDS2[i_][0] == "idle" else (1.0, 0.5)
+              for i_ in rng.choice(17, rng.integers(0, 5), replace=False) if KINDS2[i_][0] != "T"}
+        R = fake_pilot2(seed=k, busy=bz)
+        f_, why_ = board_repeat(fake_pilot2(seed=k, busy=bz, raw=True)[0])
+        n_[bool(why_)] += 1
+        same_ += bool(why_) == bool(R["repeat"]) and f_ == R["flagged"]
+    check("the board check before the film (A29) and the rules agree on the repeat", same_ == 60 and min(n_) > 10, f"{n_[1]} repeats of 60")
+    r_ = dict(V=np.array([12.0] * 2), A=np.array([0.15] * 2), Wa=np.array([1.8] * 2), Wb=np.array([1.8] * 2), Weye=np.array([np.nan] * 2), eye=np.array([False, True]))
+    check("a frame marked x by eye is not readable, also where both programs agree", list(accept(r_, False)[1]) == [True, False])
+
     print("addendum 3, pilot 2: a frame every 0.2 s (A21), files, idle test")
     pts = np.cumsum(np.random.default_rng(2).choice([1 / 30, 2 / 30, 1 / 24], 900)).round(6) + 0.4
     k = first_per_step(pts)
@@ -1467,17 +1569,25 @@ def selftest():
     check("DD with 3 of 5 frames readable is under 80 %", len(R["flagged"]) == 1 and R["flagged"][0].startswith("segment 7") and
           "inconclusive" in R["P6"][1])
 
-    def pilot2_files(shift=0.0, change=None):
+    def pilot2_files(shift=0.0, change=None, means=(0.05, 0.05, 0.05), log=None, chk=dict(frames=100, errors=1, all_by_eye=0), run=None):
         g_, r_, c_ = fake_pilot2(raw=True)
         off = 1.7e9
         with tempfile.TemporaryDirectory() as d:
             w = lambda f_, x: write_csv(os.path.join(d, f_), x)  # noqa: E731
             sg = [dict(seg=i_, kind=x[0], t0_mono_s=x[1], t1_mono_s=x[2], duty0=x[3] + (0.05 if pulsed(x[0]) else 0),
-                       duty1=0.0 if x[0] in ("S", "idle") else x[3] - (0.05 if pulsed(x[0]) else 0), busy0=x[4], busy1=x[5],
-                       skew_ms=0.1) for i_, x in enumerate(g_)]
+                       duty1=0.0 if x[0] in ("S", "idle") else x[3] - (0.05 if pulsed(x[0]) else 0),
+                       busy0=x[4] + (0.05 if pulsed(x[0]) else 0), busy1=x[5] - (0.05 if pulsed(x[0]) else 0),
+                       skew_ms=0.1 if pulsed(x[0]) else 0.0) for i_, x in enumerate(g_)]
             if change:
                 change(sg)
             w("segments.csv", sg)
+            with open(os.path.join(d, "pilot_log.txt"), "w") as f:
+                f.write(log or "".join(f"[1.0] RUN    {k_}\n   cpu 0 wall 90.0 cpu_s 45.0 duty 0.5 rc 0 x 1\n   skew_ms 0.1000 mean {y_:.4f} "
+                                       f"periods {n_}\n" for k_, y_, n_ in zip(("DD47-2", "DD80-4", "DD41-6"), means, (1915, 1125, 2196))))
+            if run:
+                return run(d)
+            if chk:
+                w("check_frames.csv", [dict(video="v", **chk)])
             w("display.csv", [dict(pc_unix_s=f"{off + x}", board_mono_s=x[()]) for x in np.arange(0.0, 1171, 60)])
             for f_, a_ in (("readings.csv", r_), ("clip.csv", c_)):
                 w(f_, [dict(video="v", pts_s=float(a_["pts_s"][j]), **{q: float(a_[q][j]) for q in ("V", "A", "Wa", "Wb")}, Weye="")
@@ -1487,8 +1597,21 @@ def selftest():
             return run_pilot2(d, quiet=True)[1]
     x = pilot2_files()
     check("files: go on, the known answer uses the mean duty of both cores", "DECISION: go on" in x and x.count("% of 9") + x.count("% of 8") == 3
-          and "skew_ms = {'3 DD47': 0.1" in x)
+          and "skew_ms = {'3 DD47': 'mean 0.0500, largest 0.1000'" in x)
     check("  clock misread by 3 s: time check failed", "TIME CHECK FAILED" in pilot2_files(3.0))
+    check("  mean skew 5 ms in the log of one DD: that one inconclusive, go on; 4 ms is still in step", "DECISION: go on" in
+          (x := pilot2_files(means=(5.0, 4.0, 0.1))) and "DD47: inconclusive (cores not in step" in x and x.count("not in step") == 1)
+    check("  in two: only one judged, repeat", "DECISION: REPEAT" in pilot2_files(means=(5.0, 0.1, 5.0)))
+    three = "skew_ms 0.1000 mean 0.0500 periods 1915\nskew_ms 0.1000 mean 0.0500 periods 1125\nskew_ms 0.1000 mean 0.0500 periods 2196\n"
+    check("  a log without the means, from another run or of other periods is refused", all("A26" in refused(lambda: pilot2_files(log=y)) for y in (
+        "skew_ms 0.1000\n" * 3, three[:-41], three.replace("0.1000", "0.3000"), three.replace("1125", "1915"), three + three[:41])))
+    for name, y in (("no check_frames.csv", None), ("99 frames", dict(frames=99, errors=0, all_by_eye=0)),
+                    ("2 errors", dict(frames=100, errors=2, all_by_eye=0))):
+        check(f"  100 check frames (A29): {name}: refused", "A29" in refused(lambda: pilot2_files(chk=y)))
+    check("    2 errors, but all windows read by eye: the rules run", "DECISION: go on" in pilot2_files(chk=dict(frames=100, errors=2, all_by_eye=1)))
+    say = lambda **k: pilot2_files(run=lambda d_: run_board(d_, quiet=True), **k)  # noqa: E731
+    check("  board check without any film: a clean pilot may be opened, a disturbed T is repeated", "NOT disturbed" in say() and
+          "REPEAT" in say(change=lambda g_: g_[9].update(busy1=1.0, duty1=0.9)))
     check("  another load list is refused", "A17" in refused(lambda: pilot2_files(change=lambda g_: g_[3].update(kind="DD80"))) and
           "A17" in refused(lambda: pilot2_files(change=lambda g_: g_[3].update(t1_mono_s=g_[3]["t0_mono_s"] + 60))))
     with tempfile.TemporaryDirectory() as d:
@@ -1546,6 +1669,7 @@ def run_main(d, quiet=False):
     if float(rules["q_W"]) != Q_W:
         raise SystemExit("rules.json: q_W is not the 6 mW of A16")
     rr = rows(P("readings.csv"))
+    check_frames(d, {r["video"] for r in rr})                                             # A29
     clock_spread(rows(P("clock.csv")), rr)                                                # A8
     first, _ = one_per_step(rr)
     fine = load_readings(rr, to_board, to_pc)
@@ -1572,16 +1696,70 @@ def run_main(d, quiet=False):
     return R
 
 
-def run_pilot2(d, quiet=False):
-    """addendum 3. Reads segments.csv with duty0, duty1 and skew_ms and a film read every 0.2 s"""
+def check_frames(d, videos):
+    """A29: the rules run only after the 100 check frames of every film were read by eye; more than
+    one error: only if all windows were read by eye. check_frames.csv is written by e6_film.py merge"""
+    f = os.path.join(d, "check_frames.csv")
+    got = {r["video"]: r for r in rows(f)} if os.path.exists(f) else {}
+    for v in sorted(videos):
+        if v not in got or int(got[v]["frames"]) < 100:
+            raise SystemExit(f"{v}: the 100 check frames are not read yet (A29): type check_eye.csv, then e6_film.py merge")
+        if int(got[v]["errors"]) > 1 and got[v]["all_by_eye"] != "1":
+            raise SystemExit(f"{v}: {got[v]['errors']} errors in the check frames: all windows must be read by eye first (A29)")
+
+
+def log_skew(path, segs):
+    """A26: pilot_log.txt of the board -> {segment: mean skew in ms}. The load program prints one line
+    "skew_ms <largest> mean <mean> periods <n>" for each DD load. segs: rows of segments.csv"""
+    if not os.path.exists(path):
+        raise SystemExit("pilot_log.txt is missing: it holds the mean skew of the pulsed loads (A26)")
+    with open(path, encoding="utf-8", errors="replace") as f:
+        w = [ln.split() for ln in f]
+    w = [x for x in w if x and x[0] == "skew_ms"]
+    dd = [(i, r) for i, r in enumerate(segs) if pulsed(r["kind"])]
+    if len(w) != len(dd) or any(len(x) != 6 or (x[2], x[4]) != ("mean", "periods") for x in w):
+        raise SystemExit(f"pilot_log.txt: expected {len(dd)} lines 'skew_ms <largest> mean <mean> periods <n>', one for each DD load (A26)")
+    out = {}
+    for x, (i, r) in zip(w, dd):
+        want = 90e3 / float(r["kind"][2:])
+        if abs(float(x[1]) - float(r["skew_ms"])) > 1e-3 or abs(int(x[5]) - want) > 2:
+            raise SystemExit(f"pilot_log.txt and segments.csv do not belong together: segment {i} {r['kind']} (A26)")
+        out[i] = float(x[3])
+    return out
+
+
+def segments2(d):
+    """segments.csv and pilot_log.txt of pilot 2 -> segments for pilot_rules, skew in words"""
     s = rows(os.path.join(d, "segments.csv"))
     got = [(r["kind"], float(r["t1_mono_s"]) - float(r["t0_mono_s"])) for r in s]
     if [k for k, _ in got] != [k for k, _ in KINDS2] or any(abs(x - n) > 1 for (_, x), (_, n) in zip(got, KINDS2)):
         raise SystemExit("segments.csv is not the load list of A17")
     segs = [(r["kind"], float(r["t0_mono_s"]), float(r["t1_mono_s"]),
              (float(r["duty0"]) + float(r["duty1"])) / 2 if r["kind"][0] in "TD" else float(r["duty0"]),        # A20
-             float(r["busy0"]), float(r["busy1"])) for r in s]
-    skew = {f"{i} {r['kind']}": float(r["skew_ms"]) for i, r in enumerate(s) if pulsed(r["kind"])}
+             float(r["busy0"]), float(r["busy1"]), float(r["duty0"]), float(r["duty1"])) for r in s]
+    mean = log_skew(os.path.join(d, "pilot_log.txt"), s)
+    return ([(*x, mean.get(i, 0.0)) for i, x in enumerate(segs)],
+            {f"{i} {s[i]['kind']}": f"mean {m:.4f}, largest {float(s[i]['skew_ms']):.4f}" for i, m in mean.items()})
+
+
+def run_board(d, quiet=False):
+    """A29: before the film of pilot 2 is opened"""
+    segs, skew = segments2(d)
+    flag, why = board_repeat(segs)
+    late = [f"{i} {s[0]}" for i, s in enumerate(segs) if s[8] > SKEW_MS]
+    txt = "\n".join(["E6 pilot 2, board side only, before the film is opened (A24, A26, A29)", f"flagged = {flag}", f"skew_ms = {skew}",
+                     f"not in step = {late}" + (" (A26: fewer than 2 pulsed loads left to judge, the rules will ask for a repeat)" if len(late) > 1 else ""),
+                     "DECISION: " + ("REPEAT the pilot, do not open this film: " + "; ".join(why) if why else "NOT disturbed: the film may be read")]) + "\n"
+    if not quiet:
+        print(txt)
+    return txt
+
+
+def run_pilot2(d, quiet=False):
+    """addenda 3 and 4. Reads segments.csv with duty0, duty1 and skew_ms, the mean skew in
+    pilot_log.txt and a film read every 0.2 s"""
+    segs, skew = segments2(d)
+    check_frames(d, {r["video"] for r in rows(os.path.join(d, "readings.csv"))})
     return run_pilot(d, quiet, segs, skew)
 
 
@@ -1601,14 +1779,14 @@ def run_pilot(d, quiet=False, segs=None, skew=None):
                 for r in rows(P("segments.csv"))]
     R = pilot_rules(segs, rd, load_readings(rows(P("clip.csv")), to_board, to_pc), PILOT2 if two else PILOT1)
     if two:
-        R["skew_ms"] = skew                    # between the two cores; no limit in the rules
+        R["skew_ms"] = skew                    # between the two cores; the mean is judged (A26)
     what = decision(R)
     if what.startswith("TIME CHECK"):          # A8: the clock readings are checked once, not until it fits
         old = os.path.exists(P("time_check_failures.txt"))
         with open(P("time_check_failures.txt"), "a", newline="\n") as f:
             f.write(f"{R['time_check']}; step_seen_s {R['step_seen_s']}\n")
         what += "; second failure: final" if old else "; check the clock readings once, then run again"
-    txt = ("E6 pilot 2, rules P1-P4 and P6 with addenda A1-A13 and A15-A21" if two else
+    txt = ("E6 pilot 2, rules P1-P4 and P6 with addenda A1-A13, A15-A21 and A24-A29" if two else
            "E6 pilot, rules P1-P4 and P6 with addenda A1-A13") + " (uncalibrated readings)\n" + TAIL_NOTE + "\n" + "".join(
         f"{k} = {v}\n" for k, v in R.items())
     txt += (f"clock fit residual: PC to board {1e3 * worst:.0f} ms, video to PC {1e3 * vw:.0f} ms; "
@@ -1654,6 +1832,9 @@ if __name__ == "__main__":
         sys.exit(selftest())
     if len(a) == 2 and a[0] == "pilot":
         run_pilot(a[1])
+        sys.exit(0)
+    if len(a) == 2 and a[0] == "board":
+        run_board(a[1])
         sys.exit(0)
     if len(a) == 2 and a[0] == "pilot2":
         run_pilot2(a[1])

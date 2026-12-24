@@ -7,6 +7,8 @@ Run in Git Bash or PowerShell in the project folder. The readers are started fro
 display.csv (pilot 2), idle_test.csv and display.csv (idle test), or slots.csv, idles.csv, loads.csv
 and display.csv (main session).
 
+  0. pilot 2 only, before the film is opened: python python/e6_analyze.py board <board>
+         "REPEAT": stop here, the film is kept and not read (A29)
   1. python python/e6_film.py start <film> <work>
          hash, time stamps, position of the meter, frames with the clock
      by eye: meter_check.png (every row the same picture, upright, digits whole)
@@ -17,7 +19,10 @@ and display.csv (main session).
      by eye: check_*.png -> <work>/check_eye.csv  the same (100 random frames)
      operator: operator_20.png, operator_20_answers.txt (20 of the 100)
   3. python python/e6_film.py merge <out> <work> [<work> ...]
-         readings.csv, clip.csv, clock.csv in <out>; compares the frames read by eye with the table
+         readings.csv, clip.csv, clock.csv, check_frames.csv in <out>; compares the frames read by eye with
+         the table. Writes nothing before check_eye.csv is complete (A29). With more than 1 error it
+         writes all_*.png instead, every reading not read by eye yet:
+     by eye: all_*.png   -> <work>/all_eye.csv    the same columns; then merge again
   4. python python/e6_film.py publish <out> <work>
          frames_*.jpg: the crops behind the one-per-second readings, 20 per row
   5. python python/e6_analyze.py pilot2 <out>     (or idletest, or main)
@@ -44,7 +49,7 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from e6_analyze import (clock_fit, first_per_step, one_per_step, pulsed, rows, video_fit)  # noqa: E402
+from e6_analyze import (board_repeat, clock_fit, first_per_step, one_per_step, pulsed, rows, segments2, video_fit)  # noqa: E402
 
 CROPS = os.path.join(HERE, "..", "results", "e6", "reader", "template_crops.png")     # 40 crops of pilot 1, 8 per row
 W, H = 100, 90                             # size of a crop, as in pilot 1
@@ -238,6 +243,8 @@ def clock_table(work, board):
 
 def read(work, board):
     I = info(work)
+    if os.path.exists(os.path.join(board, "segments.csv")) and (why := board_repeat(segments2(board)[0])[1]):
+        raise SystemExit("the pilot has to be repeated, this film is kept and not read (A29): " + "; ".join(why))
     pts = np.load(os.path.join(work, "pts.npy"))
     clock = clock_table(work, board)
     with open(os.path.join(work, "clock.csv"), "w", newline="\n") as f:
@@ -382,10 +389,24 @@ def compare(name, seen):
     return bad
 
 
+def typed(work, name, n):
+    """n frames typed by eye, lines "n,V,A,W" in order, every cell a number or x"""
+    f = os.path.join(work, name)
+    if not os.path.exists(f):
+        raise SystemExit(f"{f} is missing: {n} frames must be read by eye first; nothing written")
+    got = rows(f)
+    if [r["n"] for r in got] != [str(i) for i in range(n)]:
+        raise SystemExit(f"{f}: expected the numbers 0 to {n - 1} in order; nothing written")
+    for r in got:
+        if not all(re.fullmatch(r"x|\d+\.\d+", r.get(q) or "") for q in "VAW"):
+            raise SystemExit(f"{f}: line {r['n']}: a number or x is missing; nothing written")
+    return got
+
+
 def merge(out, *works):
     """tables of one or more films (the main session has one film per round)"""
     os.makedirs(out, exist_ok=True)
-    R, C, K = [], [], []
+    R, C, K, Q = [], [], [], []
     names = [info(w)["name"] for w in works]
     assert len(set(names)) == len(names), "two films with the same name"
     for work in works:
@@ -410,6 +431,25 @@ def merge(out, *works):
                     n["a_wrong"] += weye != "x" and a[i]["W"] not in ("", weye)
                     n["b_wrong"] += weye != "x" and b[i]["W"] not in ("", weye)
             tab[i] = [name, f"{d['pts'][i]:.6f}", v["V"], v["A"], a[i]["W"], b[i]["W"], weye]
+        # A29: the 100 check frames first; more than 1 error = every reading by eye
+        c = check_idx(d)
+        bad = compare("  100 random frames", [(r["n"], r, tab[int(i)]) for i, r in zip(c, typed(work, "check_eye.csv", len(c)), strict=True)])
+        op = operator(work)
+        if op:
+            compare("  operator's frames", [(n_, e, tab[int(c[n_ - 1])]) for n_, e in op.items()])
+        else:
+            print("  the operator's 20 frames are not filled in yet")
+        if len(bad) > 1:
+            rest = np.random.default_rng(SEED + 2).permutation(np.setdiff1d(np.flatnonzero(d["need"]), k))
+            if not os.path.exists(os.path.join(work, "all_eye.csv")):
+                for q in range(0, len(rest), 20):
+                    cv2.imwrite(os.path.join(work, f"all_{q // 20:03d}.png"), sheet(d["bgr"][rest[q:q + 20]], q))
+                raise SystemExit(f"MORE THAN 1 ERROR in the check frames: all windows must be read by eye first (A29). {len(rest)} frames in "
+                                 "all_*.png -> all_eye.csv (n,V,A,W), then merge again; nothing written")
+            for i, e in [*zip(rest, typed(work, "all_eye.csv", len(rest)), strict=True), *eye.items()]:
+                tab[int(i)][2:4] = ["" if e[q] == "x" else e[q] for q in "VA"]
+                tab[int(i)][6] = e["W"]
+        Q.append([name, str(len(c)), str(len(bad)), str(int(len(bad) > 1))])
         # every 0.2 s in the pulsed loads (or everywhere: main session), one per second elsewhere
         for lst, m in ((R, d["need"]), (C, d["clip"])):
             i = np.flatnonzero(m)
@@ -419,21 +459,9 @@ def merge(out, *works):
                       f"from A {sum(not a[j]['W'] for j in i)}, from B {sum(not b[j]['W'] for j in i)}")
         print("  read by eye:", n)
         K += rows(os.path.join(work, "clock.csv"))
-        c = check_idx(d)
-        f = os.path.join(work, "check_eye.csv")
-        if os.path.exists(f):
-            bad = compare("  100 random frames", [(r["n"], r, tab[int(i)]) for i, r in zip(c, rows(f), strict=True)])
-            if len(bad) > 1:
-                print("  MORE THAN 1 ERROR: all windows must be read by eye (prediction, section 3)")
-        else:
-            print("  check_eye.csv is missing: the 100 random frames are not checked yet")
-        op = operator(work)
-        if op:
-            compare("  operator's frames", [(n_, e, tab[int(c[n_ - 1])]) for n_, e in op.items()])
-        else:
-            print("  the operator's 20 frames are not filled in yet")
     for f, head, lst in (("readings", "video,pts_s,V,A,Wa,Wb,Weye", R), ("clip", "video,pts_s,V,A,Wa,Wb,Weye", C),
-                         ("clock", "video,pts_s,pc_unix_s,shown", [r.values() for r in K])):
+                         ("clock", "video,pts_s,pc_unix_s,shown", [r.values() for r in K]),
+                         ("check_frames", "video,frames,errors,all_by_eye", Q)):
         if lst:
             with open(os.path.join(out, f + ".csv"), "w", newline="\n") as h:
                 h.write(head + "\n" + "".join(",".join(r) + "\n" for r in lst))
@@ -494,6 +522,41 @@ def test():
             ok("a mistyped clock is refused", "look again" in str(e))
     r = ["v", "1", "12.15", "0.148", "1.806", "1.806", ""]
     ok("a wrong frame is counted, x is not", len(compare("test", [(1, dict(V="12.15", A="0.148", W="1.801"), r), (2, dict(V="x", A="x", W="x"), r)])) == 1)
+    with tempfile.TemporaryDirectory() as d:
+        n = 300
+        w = lambda f_, x: open(os.path.join(d, f_), "w").write(x)  # noqa: E731
+        w("info.json", '{"name": "v.MOV"}')
+        w("clock.csv", "video,pts_s,pc_unix_s,shown\nv.MOV,1.0,5.0,00:00:05.0\n")
+        for q in "ab":
+            w(f"reader_{q}.csv", "frame,V,A,W\n" + "".join(f"{i},12.15,0.148,1.806\n" for i in range(n)))
+        np.savez(os.path.join(d, "frames.npz"), frame=np.arange(n), pts=np.arange(n) * 0.2, bgr=np.zeros((n, H, W, 3), np.uint8),
+                 sec=np.arange(n) % 5 == 0, need=np.ones(n, bool), clip=np.zeros(n, bool), film=np.array("v.MOV"))
+        out = os.path.join(d, "out")
+        has = lambda f_: os.path.exists(os.path.join(out, f_))  # noqa: E731
+
+        def tried():
+            try:
+                merge(out, d)
+            except SystemExit as e:
+                return str(e)
+            return ""
+        ok("no check_eye.csv: nothing written (A29)", "check_eye.csv is missing" in tried() and not has("readings.csv"))
+        good = ["12.15,0.148,1.806"] * 100
+        eye = lambda f_, x: w(f_, "n,V,A,W\n" + "".join(f"{i},{y}\n" for i, y in enumerate(x)))  # noqa: E731
+        eye("check_eye.csv", good[:99])
+        a = tried()
+        eye("check_eye.csv", good[:99] + ["12.15,0.148,"])
+        ok("99 lines, or an empty cell: nothing written", "0 to 99" in a and "line 99" in tried() and not has("readings.csv"))
+        eye("check_eye.csv", ["12.15,0.148,1.801"] * 2 + good[2:])
+        ok("2 errors: all windows by eye first, nothing written", "MORE THAN 1 ERROR" in tried() and not has("readings.csv") and
+           len(glob.glob(os.path.join(d, "all_*.png"))) == 15)
+        eye("all_eye.csv", ["12.15,0.148,1.801", "x,x,x"] + ["12.15,0.148,1.806"] * 298)
+        a, t = tried(), rows(os.path.join(out, "readings.csv"))
+        ok("  then the eye decides every reading", not a and sorted(r["Weye"] for r in t)[:: 299] == ["1.801", "x"] and all(r["Weye"] for r in t) and
+           rows(os.path.join(out, "check_frames.csv")) == [dict(video="v.MOV", frames="100", errors="2", all_by_eye="1")])
+        eye("check_eye.csv", ["12.15,0.148,1.801"] + good[1:])
+        ok("1 error: tables from the two programs", not tried() and not any(r["Weye"] for r in rows(os.path.join(out, "readings.csv"))) and
+           rows(os.path.join(out, "check_frames.csv"))[0]["errors"] == "1")
     print(f"TEST: {'PASS' if all(res) else 'FAIL'} ({sum(res)} of {len(res)})")
     sys.exit(not all(res))
 
