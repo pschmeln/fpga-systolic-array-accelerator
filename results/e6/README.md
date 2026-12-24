@@ -12,6 +12,8 @@ no array or CPU power in this folder: the pilot runs only idle and made-up loads
 | Dry run on the board (no meter) | done 2026-12-23, `dry_run/` |
 | Analysis addendum: `analysis_addendum_2026-12-23.txt` | committed before any reading and before its code |
 | Addendum 2: `analysis_addendum_2026-12-24.txt` (A6-A14) | committed after filming, before any power value was read and before its code |
+| Addendum 3: `analysis_addendum_3_2026-12-24.txt` (A15-A23, idle test): pilot 2 and main session | committed alone, before its code and before pilot 2; **written after pilot 1 was seen, so not blind** |
+| Pilot 2 (new load list, both cores pulsed together) | analysis ready; not run |
 | Check of the board before the pilot | done 2026-12-23, `pilot_check/`, all four points pass |
 | Pilot (idle and synthetic loads, filmed meter) | run 2026-12-24; board side passes, film read; **time check failed**, P3 and P6 not evaluated |
 | Readers of the filmed meter: `python/e6_reader_a.py`, `e6_reader_b.py`, `e6_frames.py` | committed (529e461) before any rule was run on their output |
@@ -62,10 +64,10 @@ job's output block of each layer is.
 
 Tests without the board:
 
-- `python python/e6_analyze.py selftest`: 87 of 87. Made-up sessions that must
+- `python python/e6_analyze.py selftest`: 122 of 122. Made-up sessions that must
   come out as WINS, LOSES, UNRESOLVED and no verdict, void and spare slots,
   misread frames, pilots that must lead to "stop and redesign", and cases for the
-  points A1-A9, A11 and A13 of the two addenda.
+  points A1-A9, A11, A13 and A15-A21 of the three addenda. One case makes the committed result of pilot 1 again.
 - `python python/e6_analyze.py simulate` -> `pilot_rule_simulation.txt`: see the next section.
 - `.venv/bin/python sw/e6/e6_session_test.py` (WSL): 7 of 7. The paths a clean
   run never reaches: V key, spare slot, a wrong checksum that must stop the
@@ -93,6 +95,22 @@ so a slow tail looked easier to find than it is; its "80.7 % stopped" is withdra
   4 s fails it in 39.3 % of the pilots, one with 6 s in 97.3 %. That stops the pilot, it hides nothing.
 - A time error of up to about 2 s can pass the time check. In the self-test, 20 pilots with readings
   stamped 2 s early all pass it, and P3 then stops all 20. All delays are printed, so a common shift can be seen.
+
+**For pilot 2** (`python python/e6_analyze.py simulate2` -> `pilot2_rule_simulation.txt`; 300 made-up pilots per
+row, made-up steps of 0.09 and 0.18 W, 3 mW reading noise):
+
+| Meter | Goes on | All three pulsed loads "passed" |
+| --- | --- | --- |
+| good, scatter between the T loads 0.5 / 1.0 / 2.0 mW | 100 / 100 / 100 % | 96.3 / 68.3 / 26.7 % |
+| good, 3 / 5 mW of slow drift | 99.7 / 98.7 % | 30.0 / 12.7 % |
+| clock 3 s wrong, either way | 0 % | - |
+| one pulsed load read 15 mW high | 0 % | - |
+| 30 % of each step late, 20 / 60 / 300 s | 100 / 100 / 100 % | 46.0 / 3.0 / 5.3 % |
+
+- **With steps this small, P3 does not find a slow tail**, not even one of 30 %: its tolerance is at least 6 mW. The
+  table above used steps of 0.30 and 0.55 W, which the prediction assumed. Against tails there is only the
+  replay of the main session (A10).
+- "Inconclusive" does not stop the work (A1), and a little drift is enough for it.
 
 ## Check of the board before the pilot (2026-12-23, over the network)
 
@@ -147,7 +165,7 @@ empty (the ring buffer had lost the first lines); the lines are in
 
 | Rule | Outcome |
 | --- | --- |
-| P1 | update period T_u 0.401 s; display step q 1 mW |
+| P1 | update period T_u 0.401 s; display step q 1 mW (what the rule gives; the 1 mW comes from half-written digits, and addendum 3 sets q = 6 mW from pilot 2 on) |
 | P2 | V, A and W are not synchronous (0 % of the clip frames within 0.02 %): W alone is used, V and A only catch gross errors |
 | P3 settling time | **not evaluated** |
 | P4 windows | 60 s active, 40 s idle |
@@ -159,8 +177,11 @@ empty (the ring buffer had lost the first lines); the lines are in
 **Why it failed, as far as the readings show.** The three changes are the end of D47 and the start
 and end of D80, the loads that switch on and off every 47 and 80 ms. While they run, the display does
 not settle: single readings go from 1.824 to 1.870 W (D47) and from 1.806 to 1.894 W (D80), so three readings in a row can lie on the
-wrong side of the 25 % line by themselves. A wrong clock does not fit: it would move all 14 changes,
-and the 20 clock readings were read again by a second program with the same result. The rule was
+wrong side of the 25 % line by themselves. A wrong clock does not fit: the good changes just before and
+after the three failed ones are seen at the normal delay, and the 20 clock readings, spread over the whole
+film, lie on one straight line within 79 ms and were read again by a second program with the same result.
+(Corrected 2026-12-24: this paragraph used to say that a wrong clock would move all 14 changes. That is too
+strong; a slip of the clock in one place would not.) The rule was
 written for a display that is steady under a steady load. It is kept as written: the result is a
 failed time check, and what follows is decided in a dated addendum, not here.
 The swing itself means that one displayed value does not average over many of these on/off periods
