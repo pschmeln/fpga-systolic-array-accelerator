@@ -1,0 +1,15 @@
+loading and checking, about 2 minutes ...
+md5 gate PASS (23 files)
+e6_params.json md5 cbc6dc5ffe45075980391986ede785b0  -
+parameters {"settle_s": 30.0, "act_win_s": 60.0, "idle_win_s": 40.0, "warmup_s": 300.0, "gap_min_s": 120.0, "addendum_commit": "0000000"}  seed of the start delays 1798143516
+plan, minutes from the start of the recording without spare slots: warm-up 5.0, round 1 22.7, gap 1 2.0, round 2 28.0, gap 2 2.0, round 3 22.7, gap 3 2.0, round 4 22.7, gap 4 2.0, last step (at most, with the wait for P) 7.2
+[61234.535] WAIT                  loading
+md5 gates: {'accel.bit': True, 'accel.hwh': True, 'e4_data.npz': True, 'x4_chost/libx4.so': True}
+[61335.043] WAIT                  Start the display on the PC now
+--- started in the background; log /home/xilinx/jupyter_notebooks/e6/e6_log_main.txt
+--- second start while the first runs:
+STOP: a pilot or session is running already. Nothing started.
+--- start after it was ended:
+STOP: the last attempt ended with an error. Do not repeat it; report it:
+EXIT 143
+DONE

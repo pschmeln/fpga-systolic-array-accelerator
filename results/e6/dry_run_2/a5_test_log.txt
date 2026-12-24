@@ -1,0 +1,55 @@
+md5 gate PASS (23 files)
+helpers: 44136bf26c4a619379f62dae2aed10e8  libe6.so 566cc46a8888c1694511b49dce5050e6  e6_load 
+== E6 dry start 2026-12-24 20:13:51 UTC   20:13:51 up 16:55,  1 user,  load average: 0.14, 0.51, 0.43
+mode dry  *** DRY RUN: no meter, shortened slots, NOT a measurement ***
+parameters {"settle_s": 1.0, "act_win_s": 12.0, "idle_win_s": 2.0, "warmup_s": 2.0, "gap_min_s": 0.0}  seed of the start delays 1798143243
+[60961.288] WAIT                  loading
+md5 gates: {'accel.bit': True, 'accel.hwh': True, 'e4_data.npz': True, 'x4_chost/libx4.so': True}
+overlay: INFO 0x08200808 MMAX 1024 FCLK0 100.0
+golden: board = PC True, scores SHA 14c48cfdac2a5d3f, checksum 0xbdb79d67ffd71015
+checksum control: {'golden accepted': True, 'poison written': True, 'poison rejected': True, 'one wrong score rejected': True, 'stale batch rejected': True, 'two swapped images rejected': True}
+timed jobs of the image due within 27 min: []
+  C1 before the session X1000    PASS  bit-exact 10000/10000 correct 9801 poison left 0 rc>=0 True  1.0 s
+  C1 before the session N1000    PASS  bit-exact 10000/10000 correct 9801 poison left 0 rc>=0 True  1.3 s
+  C1 before the session T1000    PASS  bit-exact 10000/10000 correct 9801 poison left 0 rc>=0 True  0.9 s
+  C1 before the session X1       PASS  bit-exact 10000/10000 correct 9801 poison left 0 rc>=0 True  3.4 s
+  C1 before the session N1       PASS  bit-exact 10000/10000 correct 9801 poison left 0 rc>=0 True  1.4 s
+  C1 before the session K1000    PASS  bit-exact 10000/10000 correct 9801 poison left 0 rc>=0 True  3.8 s
+  C1 before the session L1000    PASS  bit-exact 10000/10000 correct 9801 poison left 0 rc>=0 True  5.6 s
+  C1 before the session X1000c1  PASS  bit-exact 10000/10000 correct 9801 poison left 0 rc>=0 True  1.0 s
+  C1 before the session N1000c1  PASS  bit-exact 10000/10000 correct 9801 poison left 0 rc>=0 True  1.4 s
+overlay: INFO 0x08200808 MMAX 1024 FCLK0 100.0
+[61060.639] WAIT                  Warm-up. Start the recording.
+[61062.643] IDLE   round 1        idle
+[61065.732] RUN    01-X1000       round 1, slot 01-X1000
+[61078.889] IDLE   01-X1000       idle
+      01-X1000: 24 passes in the window, busy 100.0/3.9 %, glue 0.391 %  VOID: active: core 1 3.9 % busy; idle before: core 0 3.5 % busy; idle after: core 1 3.5 % busy
+[61082.552] RUN    02-N1000       round 1, slot 02-N1000
+[61096.073] IDLE   02-N1000       idle
+      02-N1000: 14 passes in the window, busy 100.0/55.0 %, glue 0.199 %  VOID: active: core 1 55.0 % busy; idle before: core 1 3.5 % busy
+[61099.275] RUN    03-SHAM        round 1, slot 03-SHAM
+[61112.289] IDLE   03-SHAM        idle
+      03-SHAM: 0 passes in the window, busy 1.1/0.8 %, glue 0.000 %
+[61116.043] RUN    04-X1          round 1, slot 04-X1
+[61130.531] IDLE   04-X1          idle
+      04-X1: 3 passes in the window, busy 100.0/2.1 %, glue 0.058 %
+[61133.913] RUN    05-N1          round 1, slot 05-N1
+[61147.420] IDLE   05-N1          idle
+      05-N1: 11 passes in the window, busy 100.0/3.3 %, glue 0.164 %  VOID: active: core 1 3.3 % busy
+[61150.960] RUN    06-T1000       round 1, slot 06-T1000
+[61164.213] IDLE   06-T1000       idle
+      06-T1000: 28 passes in the window, busy 97.4/99.4 %, glue 0.399 %
+[61168.039] RUN    07-K1000       round 1, slot 07-K1000
+[61184.103] IDLE   07-K1000       idle
+      07-K1000: 3 passes in the window, busy 100.0/1.9 %, glue 0.098 %
+[61187.316] RUN    08-L1000       round 1, slot 08-L1000
+[61202.199] IDLE   08-L1000       idle
+      08-L1000: 1 passes in the window, busy 100.0/2.4 %, glue 0.047 %
+round 1: void ['01-X1000', '02-N1000', '05-N1']; spare slot repeats X1000
+[61205.627] RUN    09-X1000s      round 1, slot 09-X1000s
+[61218.752] IDLE   09-X1000s      idle
+      09-X1000s: 24 passes in the window, busy 100.0/2.0 %, glue 0.390 %
+[61221.776] GAP                   Stop the recording and start a new one now.
+Terminated
+== end 2026-12-24 20:18:24 UTC
+EXIT 143

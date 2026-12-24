@@ -9,7 +9,7 @@ no array or CPU power in this folder: the pilot runs only idle and made-up loads
 | --- | --- |
 | Prediction, method, decision rule: `prediction_2026-12-23.txt` | committed alone, 48a38ba |
 | Pilot, session and analysis programs | committed before any reading, 608e870, d14060e, and the job check of this commit |
-| Dry run on the board (no meter) | done 2026-12-23, `dry_run/` |
+| Dry run on the board (no meter) | done 2026-12-23, `dry_run/`; again with rule A5 2026-12-24, `dry_run_2/` |
 | Analysis addendum: `analysis_addendum_2026-12-23.txt` | committed before any reading and before its code |
 | Addendum 2: `analysis_addendum_2026-12-24.txt` (A6-A14) | committed after filming, before any power value was read and before its code |
 | Addendum 3: `analysis_addendum_3_2026-12-24.txt` (A15-A23, idle test): pilot 2 and main session | committed alone, before its code and before pilot 2; **written after pilot 1 was seen, so not blind** |
@@ -53,8 +53,8 @@ pilot waits until no such job is due and logs how busy both cores were in
 every segment, and the session logs the jobs that are due. Decided since, before any
 reading: a should-be-idle core over 3 % busy voids the slot (addendum A5). Applied to the
 dry runs, for illustration, it would void 1 of the 34 slots of the second run, and 5 of
-the first by their active windows. The rule is in the analysis; the session program gets it
-after the pilot. (Other short bursts of about 17 % coincide with logins to look at the log; the
+the first by their active windows. The rule is in the analysis, and since 2026-12-24 in the session program
+too (next section). (Other short bursts of about 17 % coincide with logins to look at the log; the
 session itself has none.)
 
 How the pass check is known to work: at every start the program shows that the
@@ -70,10 +70,52 @@ Tests without the board:
   misread frames, pilots that must lead to "stop and redesign", and cases for the
   points A1-A11, A13 and A15-A23 of the three addenda. One case makes the committed result of pilot 1 again.
 - `python python/e6_analyze.py simulate` -> `pilot_rule_simulation.txt`: see the next section.
-- `.venv/bin/python sw/e6/e6_session_test.py` (WSL): 7 of 7. The paths a clean
-  run never reaches: V key, spare slot, a wrong checksum that must stop the
+- `.venv/bin/python sw/e6/e6_session_test.py` (WSL): 25 of 25 (7 of 7 before rule A5 was added). The
+  paths a clean run never reaches: V key, spare slot, a wrong checksum that must stop the
   session, and the slow-clock step (stand-in clock register: the fabric is not
   touched while the clock is slow, and the clock comes back after an interrupt).
+
+## Second dry run, session program with rule A5 (2026-12-24, correctness only, NOT a measurement)
+
+`sudo bash run_e6.sh dry`, 19:58-20:11 UTC, programs of commit ce725bb, no meter, nobody logged in.
+`RESULT: PASS`, `EXIT 0`. Files in `dry_run_2/`. As before, its times are not results.
+
+| Check | Result |
+| --- | --- |
+| md5 gate | 23 of 23 files (`sw/e6/e6_manifest.txt`; `e6_plan.py` is new) |
+| C1 | 45 / 45 bit-exact on 10,000 / 10,000, 9,801 correct |
+| C2 | 459 / 459 passes correct |
+| Cost of poison + checksum (limit 0.5 %) | at most 0.40 % |
+| C4, A5 | 34 slots, none void; a core that should be idle was at most 0.3 % busy in an active window and 0.5 % in an idle window |
+| `loads.csv` | 128 rows without a hole |
+
+What is new in the program:
+
+- **A5:** a core that should be idle and was more than 3 % busy in the active window, or in the idle window
+  before or after it, voids the slot. The first void slot of a round is repeated in the spare slot.
+- **Lengths** come from `e6_params.json`, written by `sw/e6/e6_plan.py` from the method addendum. Values that
+  rules P3 and P4 cannot give are refused.
+- **`loads.csv`:** what the board did from the first second to the last, for the tail guard (A10).
+- The session waits first if a timed job of the board's system is due before it would end, as the pilot did.
+
+**Rule A5 on the real board** (`a5_test_log.txt`): a second dry run in which a busy loop was put on core 1 for 6 s
+in slot 02, ended on purpose after round 1 (`EXIT 143`). Slot 02 was void (core 1 55.0 % busy). Slots 01 and 05 were
+void too, at 3.3 to 3.9 %: the test script itself looked into the log every half second to one second. The
+first void slot was repeated. So even that small a program is seen, and nobody may be logged in during the session.
+
+**Start of the real mode** (`main_start.txt`): with made-up parameters (30 s settling) up to the request for the
+display, then ended on purpose. A second start while it ran, and one after the error, were both refused.
+Not tested on the board: the slow-clock step, and a whole session with the real lengths.
+
+Planned length from the start of the warm-up, active window 60 s, idle window 40 s (`python sw/e6/e6_plan.py 10`
+or `30`; the session test runs the real program on a made-up clock and agrees within 1 %):
+
+| Settling | No spare slot | All four spare slots | Rounds 1 to 4 end at (min) | Video files |
+| --- | --- | --- | --- | --- |
+| 10 s | 91 min | 99 min | 22, 45, 64, 83 | 5 |
+| 30 s | 116 min | 127 min | 28, 58, 82, 107 | 5 |
+
+A new video file starts in the 2 min gap after each round. Loading and the first check (about 2 min) come before.
 
 ## What the pilot rules can and cannot find (made-up data, not a measurement)
 
@@ -231,9 +273,10 @@ How the film was read:
 
 | | |
 | --- | --- |
-| Board programs | `sw/e6/`: `e6_power.py` (session), `e6_pilot.py`, `e6_status.py`, `e6_glue.c`, `e6_load.c`, `run_*.sh`, `boot_check.sh`, `e6_manifest.txt` (md5 of every file on the board, checked at every start) |
+| Board programs | `sw/e6/`: `e6_power.py` (session), `e6_plan.py` (run matrix, limits, time plan; also runs on the PC), `e6_pilot.py`, `e6_status.py`, `e6_glue.c`, `e6_load.c`, `run_*.sh`, `boot_check.sh`, `e6_manifest.txt` (md5 of every file on the board, checked at every start) |
 | PC programs | `sw/e6/e6_display.py`, `sw/e6/e6_session_test.py`, `python/e6_analyze.py` |
 | Unchanged data path | `libx4.so` of results/x4v (md5 checked, not rebuilt), `sw/x4_chost.py`, `sw/x1b_kacc.py`, `sw/x1a_lean.py`, overlay `overlays/x1b` |
 | `pilot/` | film: `readings.csv`, `clip.csv`, `clock.csv`, `e6_pilot_rules.txt`, `time_check_failures.txt` (two lines: before and after the clock was checked); board side of the pilot: `pilot_log.txt`, `segments.csv`, `events.csv`, `env.txt` (unchanged copies from the board), `display.csv` (log of the PC display), `boot_check_up55034s.txt` (unchanged copy), `boot_kernel_lines.txt`, `board_state.txt`, `operator_notes.txt` |
 | `reader/` | `template_frames.csv` (labels of reader A), `reader_a.csv`, `reader_b.csv` (raw output), `eye.csv`, `check_eye.csv`, `clock_eye.csv` (typed by eye), `clock_frames.csv`, `frames_*.jpg` |
 | `dry_run/` | `slots_first_run.csv` and `apt_daily_journal.txt` (the finding above); second run: `e6_log_dry.txt` (ends with the exit status), `slots.csv`, `idles.csv`, `passes.csv`, `checks.csv`, `events.csv`, `env.txt`; `pilot_log_short.txt` (3 s segments, a test of the pilot program) |
+| `dry_run_2/` | the same files of the second dry run, plus `loads.csv`, `a5_test_log.txt` and `main_start.txt` |
