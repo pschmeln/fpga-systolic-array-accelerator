@@ -3,8 +3,11 @@ this file only implements it).
 
   python3 e6_power.py dry     shortened slots, no meter: correctness, placement and glue
                               cost only. Its times and slots are NOT measurements.
-  python3 e6_power.py main    the session: needs e6_params.json (window lengths from the
-                              committed method addendum) and the PC display
+  python3 e6_power.py main    the session: needs e6_params.json (settling and window lengths
+                              from the committed method addendum; written by e6_plan.py)
+                              and the PC display. If one of the image's own timed jobs is
+                              due before the session would end, it waits for that job first.
+  python3 e6_power.py main nowait     the same without that wait
 
 What it does: idle, active, idle, active, ... over 4 rounds of 8 conditions (plus the
 core-1 pair after round 2, one spare slot per round, a full correctness pass before the
@@ -16,7 +19,16 @@ Data path: X4's library (libx4.so, md5 checked) and the X1a / X1b Python drivers
 unchanged. New around them, identical for every path and inside the measured time:
 poison the score array before every pass, one checksum over it after every pass.
 
-Writes out_<mode>/: slots.csv, idles.csv, passes.csv, checks.csv, events.csv, env.txt.
+A slot is void, and the first void slot of a round is repeated in the round's spare slot, if
+  - the pinned core was not busy enough (C4), or
+  - a core that should be idle was more than 3 % busy in the active window or in the idle
+    window before or after it (addendum A5), or
+  - the operator pressed V (badly filmed). Never because of a power value.
+
+Writes out_<mode>/: slots.csv, idles.csv, passes.csv, checks.csv, events.csv, env.txt, and
+loads.csv: what the board was doing from the first second to the last, without holes (each
+row ends where the next one starts), also in the gaps between rounds. The tail guard (A10)
+replays the session from it.
 Exit status: 0 = finished, all correct; 1 = stopped (correctness or other failure).
 """
 import ctypes
@@ -39,6 +51,8 @@ from x1b_kacc import MMAX_REG, KFabric  # noqa: E402
 from x4_chost import (BIT_MD5, HWH_MD5, NPZ_MD5, POUT, P32, SHA_REF, X4, alloc_uc,  # noqa: E402
                       outs, poison_left, sha16)
 from x4_layout import LayerBufs  # noqa: E402
+from e6_plan import (PROMPT_S, ROUNDS, SLOW_S, check_params, longest, plan,  # noqa: E402
+                     too_busy)
 from e6_status import Status, mono, system_jobs  # noqa: E402
 from pynq.ps import Clocks  # noqa: E402
 
@@ -51,13 +65,8 @@ CONDS = {"X1000": ("x4", 1000, (0,), 1), "N1000": ("neon", 1000, (0,), 1),
          "K1000": ("x1b", 1000, (0,), 1), "L1000": ("x1a", 1000, (0,), 1),
          "SHAM": ("sham", 0, (0,), 0),
          "X1000c1": ("x4", 1000, (1,), 1), "N1000c1": ("neon", 1000, (1,), 1)}
-R1 = ["X1000", "N1000", "SHAM", "X1", "N1", "T1000", "K1000", "L1000"]
-R3 = ["N1000", "X1000", "L1000", "N1", "SHAM", "K1000", "X1", "T1000"]
-ROUNDS = [R1, R1[::-1] + ["X1000c1", "N1000c1"], R3, R3[::-1]]
 DRY = dict(settle_s=1.0, act_win_s=12.0, idle_win_s=2.0, warmup_s=2.0, gap_min_s=0.0)
 BUSY_ONE, BUSY_TWO = 0.95, 0.85                   # C4
-PROMPT_S = 180                                    # wait for the P key before the last step
-SLOW_S = 60.0                                     # idle window with the clock slowed
 
 
 class Stop(Exception):
@@ -311,12 +320,13 @@ class Paths:
 
 # ---------------------------------------------------------------- the session
 class Session:
-    def __init__(self, mode, par):
-        self.mode, self.par, self.dry = mode, par, mode == "dry"
+    def __init__(self, mode, par, nowait=False):
+        self.mode, self.par, self.dry, self.nowait = mode, par, mode == "dry", nowait
         self.out = os.path.join(HERE, f"out_{mode}")
         os.makedirs(self.out)                             # never overwrites an earlier run
         self.st = Status(os.path.join(self.out, "events.csv"))
-        self.slots, self.idles, self.passes, self.checks = [], [], [], []
+        self.slots, self.idles, self.passes, self.checks, self.loads = [], [], [], [], []
+        self.job_min = int(longest(par) / 60) + 10        # 10 min to start display and recording
         self.block, self.voids = 0, set()
         self.seed = int(time.time())
         self.rng = random.Random(self.seed)
@@ -328,14 +338,27 @@ class Session:
         w(f"=== {where}  mono {mono():.3f}  {rd('/proc/uptime').split()[0]} s up  "
           f"die {temp_c()} C  MemAvailable {rd('/proc/meminfo').split('MemAvailable:')[1].split()[0]} kB\n")
         w("\n".join(environment()) + "\n")
-        due = system_jobs(130)
-        w(f"timed jobs of the image due within 130 min: {due}\n")
-        print(f"timed jobs of the image due within 130 min: {due}", flush=True)
+        due = system_jobs(self.job_min)
+        w(f"timed jobs of the image due within {self.job_min} min: {due}\n")
+        print(f"timed jobs of the image due within {self.job_min} min: {due}", flush=True)
         w(subprocess.run(["ps", "-eLo", "pid,tid,psr,ni,pcpu,stat,comm", "--sort=-pcpu"],
                          capture_output=True, text=True).stdout + "\n")
 
+    def load(self, kind, cond="", slot="", t=None):
+        """the board starts to do something else now (or at t). Kept in memory, written by save().
+        kind: setup (program start), check (C1 pass of cond), log, wait, idle, slow (idle with the
+        array clock slowed), run"""
+        t = mono() if t is None else t
+        if self.loads:
+            self.loads[-1]["t1_s"] = t
+        cores = CONDS[cond][2] if cond and CONDS[cond][0] != "sham" else ()
+        self.loads.append(dict(t0_s=t, t1_s=t, kind=kind, cond=cond, cores="+".join(map(str, cores)),
+                               block=self.block, slot=slot))
+
     def save(self):
-        for name in ("slots", "idles", "passes", "checks"):
+        if self.loads:
+            self.loads[-1]["t1_s"] = mono()
+        for name in ("slots", "idles", "passes", "checks", "loads"):
             rows = getattr(self, name)
             if rows:
                 with open(os.path.join(self.out, name + ".csv"), "w") as f:
@@ -349,18 +372,21 @@ class Session:
         for c in CONDS:
             if CONDS[c][0] == "sham":
                 continue
+            self.load("check", c)
             good, det, sec = self.P.full_check(c)
             self.checks.append(dict(where=where, cond=c, result="PASS" if good else "FAIL",
                                     detail=det, seconds=sec))
             print(f"  C1 {where} {c:8s} {'PASS' if good else 'FAIL'}  {det}  {sec:.1f} s", flush=True)
             if not good:
                 raise Stop(f"C1 {c} {where}: {det}")
+        self.load("log")
         self.P.overlay_check()                            # C3
 
     # ---- one idle window; the previous load ends (or a gap ends) when this is called
-    def idle(self, slot, after=None, text="idle", t0=None):
+    def idle(self, slot, after=None, text="idle", t0=None, kind="idle"):
         p = self.par
         t0 = mono() if t0 is None else t0
+        self.load(kind, slot=slot, t=t0)
         w0 = t0 + p["settle_s"]
         w1 = w0 + p["idle_win_s"]
         self.st.emit("IDLE", text, slot, until=w1 + 1)
@@ -389,6 +415,7 @@ class Session:
         t0 = mono()
         w0 = t0 + p["settle_s"]
         w1 = w0 + p["act_win_s"]
+        self.load("run", cond, sid, t0)
         self.st.emit("RUN", f"round {rnd}, slot {sid}", sid, until=w1 + est)
         if drv == "sham":
             sleep_until(w0)
@@ -433,6 +460,10 @@ class Session:
             c4 = min(bz) > BUSY_TWO
         else:
             c4 = bz[cores[0]] > BUSY_ONE
+        why = [] if c4 else ["C4 placement"]
+        why += too_busy(() if drv == "sham" else cores, *bz, "active")                       # A5
+        for nm, i in (("idle before", ib), ("idle after", ib + 1)):
+            why += too_busy((), self.idles[i]["busy0"], self.idles[i]["busy1"], nm)
         if drv != "sham" and (not cnt or sha != SHA_REF):
             raise Stop(f"C2 {sid}: {len(cnt)} whole passes in the window, last-pass SHA {sha}")
         self.passes += [dict(slot=sid, n=i, t0_s=r[0], run0_s=r[1], run1_s=r[2], t1_s=r[3], rc=r[4],
@@ -445,11 +476,11 @@ class Session:
             images=len(cnt) * N_IMG, elapsed_s=el,
             t_img_us=1e6 * el / (len(cnt) * N_IMG) if cnt else 0.0, glue_pct=100 * glue,
             busy0=bz[0], busy1=bz[1], load0=a["load"], load1=b["load"], thread_cpus=b["cpus"],
-            affinity=thr, sha=sha, c4=int(c4), void=0 if c4 else 1, void_why="" if c4 else "C4 placement"))
+            affinity=thr, sha=sha, c4=int(c4), void=int(bool(why)), void_why="; ".join(why)))
         self.commands(sid)
         s = self.slots[-1]
         print(f"      {sid}: {len(cnt)} passes in the window, busy {100 * bz[0]:.1f}/{100 * bz[1]:.1f} %, "
-              f"glue {100 * glue:.3f} %{'' if c4 else '  C4 MISS: slot void'}", flush=True)
+              f"glue {100 * glue:.3f} %{'  VOID: ' + s['void_why'] if s['void'] else ''}", flush=True)
         return s
 
     def commands(self, now):
@@ -474,6 +505,7 @@ class Session:
                      until=t0 + max(self.par["gap_min_s"], est + 15))
         self.check_all(f"after round {rnd}")
         self.log_env(f"after round {rnd}")
+        self.load("wait")
         sleep_until(t0 + self.par["gap_min_s"])
         self.block += 1
 
@@ -498,7 +530,7 @@ class Session:
             print(f"FCLK0 dividers {d0},{d1} -> 63,63: {Clocks.fclk0_mhz} MHz", flush=True)
             p = dict(self.par)
             self.par = dict(p, idle_win_s=SLOW_S)
-            self.idle("C-slow", text="idle, array clock slowed")
+            self.idle("C-slow", text="idle, array clock slowed", kind="slow")
             self.par = p
         finally:
             clk.set_pl_clk(0, d0, d1)                     # d0 first: never above the original
@@ -510,15 +542,31 @@ class Session:
         self.idle("C-normal2", text="idle, clock normal")
         self.check_all("after the slow-clock step")
 
+    def wait_jobs(self):
+        """as in the pilot: not while a timed job of the image is due before the end"""
+        while not self.nowait:
+            due = system_jobs(self.job_min)
+            if not due:
+                return
+            job, sec = max(due, key=lambda x: x[1])
+            self.st.emit("WAIT", f"The board has its own job to do first: {job} in {sec // 60} min. Wait.")
+            time.sleep(60)
+
     def run(self):
         p = self.par
         print(f"mode {self.mode}{'  *** DRY RUN: no meter, shortened slots, NOT a measurement ***' if self.dry else ''}")
         print(f"parameters {json.dumps(p)}  seed of the start delays {self.seed}", flush=True)
+        if not self.dry:
+            print("plan, minutes from the start of the recording without spare slots: " + ", ".join(
+                f"{n} {s / 60:.1f}" for n, s in plan(p)), flush=True)
+        self.load("setup")
         self.st.emit("WAIT", "loading")
         self.P = Paths(self.out)
         self.log_env("start")
         self.check_all("before the session")
+        self.load("wait")
         if not self.dry:
+            self.wait_jobs()
             self.st.emit("WAIT", "Start the display on the PC now")
             if not self.st.wait_display(1800):
                 raise Stop("no display connected within 30 min")
@@ -546,7 +594,7 @@ class Session:
 
 
 def main(argv):
-    if len(argv) != 1 or argv[0] not in ("dry", "main"):
+    if argv not in (["dry"], ["main"], ["main", "nowait"]):
         print(__doc__)
         return 2
     if argv[0] == "dry":
@@ -554,8 +602,11 @@ def main(argv):
     else:
         with open(os.path.join(HERE, "e6_params.json")) as f:
             par = json.load(f)
-        assert set(DRY) <= set(par) and par.get("addendum_commit"), "e6_params.json incomplete"
-    S = Session(argv[0], par)
+        bad = check_params(par)
+        if bad:
+            print("e6_params.json: " + "; ".join(bad))
+            return 1
+    S = Session(argv[0], par, nowait=len(argv) == 2)
     rc = 1
     try:
         S.run()

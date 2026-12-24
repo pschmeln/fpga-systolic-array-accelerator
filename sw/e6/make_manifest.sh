@@ -3,7 +3,7 @@
 cd "$(dirname "$0")/../.." || exit 1
 {
   echo "# E6 board folder: md5 file (written by sw/e6/make_manifest.sh)"
-  for f in sw/e6/{e6_power.py,e6_pilot.py,e6_status.py,e6_glue.c,e6_load.c,build_e6.sh,run_e6.sh,run_pilot.sh,boot_check.sh} \
+  for f in sw/e6/{e6_power.py,e6_plan.py,e6_pilot.py,e6_status.py,e6_glue.c,e6_load.c,build_e6.sh,run_e6.sh,run_pilot.sh,boot_check.sh} \
       sw/{x4_chost.py,x4_layout.py,x1b_kacc.py,x1a_lean.py,e5_timing.py,e3d_mlp.py} \
       python/{golden_model.py,quantize.py,data.py}; do
     echo "$(tr -d '\r' < "$f" | md5sum | cut -d' ' -f1) $(basename "$f")"
