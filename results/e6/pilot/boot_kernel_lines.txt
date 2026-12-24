@@ -1,0 +1,39 @@
+# Kernel lines of the boot in which the pilot and boot_check ran (boot 0) and of the boot before it (-1).
+# From the board's journal, read 2026-12-24 18:41 UTC with:
+#   journalctl -k -b <n> -o short-monotonic | grep -i -E "l2c|l2x0|errat|smp:|CPU[01]"
+# (same pattern as boot_check.sh; its own dmesg section is empty because the kernel's ring
+# buffer no longer held these first lines: dmesg then began at 0.044650 s.)
+== boot 0
+[    0.000000] pynq kernel: L2C: platform modifies aux control register: 0x72360000 -> 0x72760000
+[    0.000000] pynq kernel: L2C: DT/platform modifies aux control register: 0x72360000 -> 0x72760000
+[    0.000000] pynq kernel: L2C-310 erratum 769419 enabled
+[    0.000000] pynq kernel: L2C-310 enabling early BRESP for Cortex-A9
+[    0.000000] pynq kernel: L2C-310 full line of zeros enabled for Cortex-A9
+[    0.000000] pynq kernel: L2C-310 ID prefetch enabled, offset 1 lines
+[    0.000000] pynq kernel: L2C-310 dynamic clock gating enabled, standby mode enabled
+[    0.000000] pynq kernel: L2C-310 cache controller enabled, 8 ways, 512 kB
+[    0.000000] pynq kernel: L2C-310: CACHE_ID 0x410000c8, AUX_CTRL 0x76760001
+[    0.001509] pynq kernel: CPU0: Spectre v2: using BPIALL workaround
+[    0.003150] pynq kernel: CPU0: thread -1, cpu 0, socket 0, mpidr 80000000
+[    0.006158] pynq kernel: smp: Bringing up secondary CPUs ...
+[    0.007303] pynq kernel: CPU1: thread -1, cpu 1, socket 0, mpidr 80000001
+[    0.007332] pynq kernel: CPU1: Spectre v2: using BPIALL workaround
+[    0.007572] pynq kernel: smp: Brought up 1 node, 2 CPUs
+[    0.007609] pynq kernel: SMP: Total of 2 processors activated (650.00 BogoMIPS).
+== boot -1
+[    0.000000] pynq kernel: L2C: platform modifies aux control register: 0x72360000 -> 0x72760000
+[    0.000000] pynq kernel: L2C: DT/platform modifies aux control register: 0x72360000 -> 0x72760000
+[    0.000000] pynq kernel: L2C-310 erratum 769419 enabled
+[    0.000000] pynq kernel: L2C-310 enabling early BRESP for Cortex-A9
+[    0.000000] pynq kernel: L2C-310 full line of zeros enabled for Cortex-A9
+[    0.000000] pynq kernel: L2C-310 ID prefetch enabled, offset 1 lines
+[    0.000000] pynq kernel: L2C-310 dynamic clock gating enabled, standby mode enabled
+[    0.000000] pynq kernel: L2C-310 cache controller enabled, 8 ways, 512 kB
+[    0.000000] pynq kernel: L2C-310: CACHE_ID 0x410000c8, AUX_CTRL 0x76760001
+[    0.001439] pynq kernel: CPU0: Spectre v2: using BPIALL workaround
+[    0.003082] pynq kernel: CPU0: thread -1, cpu 0, socket 0, mpidr 80000000
+[    0.006095] pynq kernel: smp: Bringing up secondary CPUs ...
+[    0.007249] pynq kernel: CPU1: thread -1, cpu 1, socket 0, mpidr 80000001
+[    0.007275] pynq kernel: CPU1: Spectre v2: using BPIALL workaround
+[    0.007519] pynq kernel: smp: Brought up 1 node, 2 CPUs
+[    0.007556] pynq kernel: SMP: Total of 2 processors activated (650.00 BogoMIPS).

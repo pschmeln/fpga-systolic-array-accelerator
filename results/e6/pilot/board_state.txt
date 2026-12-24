@@ -1,0 +1,16 @@
+Board state around the pilot, read over the network 2026-12-24 18:40-18:41 UTC, read-only.
+Times are UTC (local time = UTC - 5 h).
+
+Current boot: up since 2026-12-24 03:18:02 (uptime 55355.66 s at 18:40:37).
+  The pilot (18:12-18:32) and boot_check (18:35-18:37) both ran inside this one boot.
+Boot before it: journal 2026-12-23 21:10:03 to 2026-12-24 03:10:01, no clean shutdown recorded.
+Since the check of 2026-12-23 17:14-17:26 (pilot_check/) the board has therefore been started
+  again more than once. That check ran in the boot that began 2026-12-22 06:40.
+  (The board has no battery clock: times right after a start are not exact until it has synchronised.)
+
+System journal, 18:12 to 18:33:
+  18:12:25  run_pilot.sh started (once)
+  18:17:01  hourly cron job (run-parts /etc/cron.hourly), inside segment S-1
+  18:32:20  pilot process ended
+  No network login between 18:07:00 (connections closed before any login) and 18:40:20.
+  18:35:15 to 18:37:50  boot_check.sh (once)

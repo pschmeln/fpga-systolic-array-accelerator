@@ -1,0 +1,21 @@
+Operator's report for the pilot of 2026-12-24. These are statements of the person at the
+board, not measurements, and nothing here has been checked against the video.
+
+Before the run: asked about board on, micro-USB unplugged, jumper on REG and no power loss
+since 2026-12-23, the operator said nothing was wrong.
+
+Meter, top button: goes through the pages
+  regular; regular with max, time and temperature; V/A/W only; graph; A with load current;
+  brightness; shutdown timer.
+Meter, bottom button: turns the display by 90 degrees.
+Shutdown timer: said to switch the display off after 3 seconds. The V/A/W page did not go
+  dark while the operator watched it.
+Test clip: all digits and the seconds of the clock are readable.
+
+After the run: "step 22 done".
+
+NOT yet confirmed: board left alone during the run (step 18); any press of V; phone moved
+or stopped; meter screen changed. Video and photos not yet copied to the PC.
+
+The max values on the meter's second page include boot_check.sh, which runs the real
+network. They stay unread until the main session is over.

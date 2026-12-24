@@ -1,0 +1,33 @@
+md5 gate PASS (22 files)
+helpers: 44136bf26c4a619379f62dae2aed10e8  libe6.so 566cc46a8888c1694511b49dce5050e6  e6_load 
+[53665.257] WAIT                  loading the overlay
+system jobs due within 24 min: []
+[53678.996] WAIT                  Start the display on the PC now
+[53716.048] WAIT                  Close the browser tab. Start the recording.
+[53776.081] IDLE   i0             idle
+[53896.183] RUN    S-1            one core busy
+   cpu 0 wall 60.0000 cpu_s 59.9811 duty 0.99969 rc 0 x 862982625
+[53956.193] IDLE   i2             idle
+[54076.294] RUN    T-2            two cores busy
+   cpu 0 wall 60.0000 cpu_s 59.9568 duty 0.99928 rc 0 x 2912562193
+   cpu 1 wall 60.0000 cpu_s 59.9700 duty 0.99950 rc 0 x 678480593
+[54136.305] IDLE   i4             idle
+[54256.407] RUN    D47-3          one core half busy (47 ms)
+   cpu 0 wall 60.0191 cpu_s 29.9470 duty 0.49896 rc 0 x 2507413441
+[54316.436] IDLE   i6             idle
+[54376.498] RUN    S-4            one core busy
+   cpu 0 wall 60.0000 cpu_s 59.9947 duty 0.99991 rc 0 x 2943930881
+[54436.508] IDLE   i8             idle
+[54496.570] RUN    D80-5          one core half busy (80 ms)
+   cpu 0 wall 60.0001 cpu_s 29.9637 duty 0.49939 rc 0 x 2467913601
+[54556.580] IDLE   i10            idle
+[54616.642] RUN    S-6            one core busy
+   cpu 0 wall 60.0000 cpu_s 59.9951 duty 0.99992 rc 0 x 3949750753
+[54676.652] IDLE   i12            idle
+[54736.714] RUN    S-7            one core busy
+   cpu 0 wall 60.0000 cpu_s 59.9943 duty 0.99991 rc 0 x 2223961025
+[54796.724] IDLE   i14            idle
+[54856.786] END                   Pilot finished. Stop the recording.
+segments 15 of 15
+RESULT: PASS
+EXIT 0

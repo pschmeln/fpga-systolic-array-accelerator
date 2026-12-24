@@ -1,8 +1,9 @@
 # E6: board power and energy per image
 
-**Status: in progress. No power has been measured. There is no energy number in
-this folder yet.** What exists: the prediction with the fixed decision rule, the
-programs, and a dry run without a meter that checks correctness only.
+**Status: in progress. No meter reading has been read out or analysed. There is no power
+or energy number in this folder yet.** What exists: the prediction with the fixed decision
+rule, the programs, a dry run without a meter that checks correctness only, and the board
+side of the pilot (its film of the meter is not evaluated).
 
 | Step | State |
 | --- | --- |
@@ -11,7 +12,7 @@ programs, and a dry run without a meter that checks correctness only.
 | Dry run on the board (no meter) | done 2026-12-23, `dry_run/` |
 | Analysis addendum: `analysis_addendum_2026-12-23.txt` | committed before any reading and before its code |
 | Check of the board before the pilot | done 2026-12-23, `pilot_check/`, all four points pass |
-| Pilot (idle and synthetic loads, filmed meter) | not done |
+| Pilot (idle and synthetic loads, filmed meter) | run 2026-12-24; board side checked, `pilot/`; film and photos not yet copied or looked at, operator's answers incomplete |
 | Method addendum (settling, windows, frame filter, reader programs) | after the pilot |
 | Main session | not done |
 | Resistor test of the meter | later; until then absolute W and uJ are "uncalibrated" |
@@ -92,6 +93,31 @@ Not covered by the job check: `ua-timer`, `motd-news`, `logrotate`, `dpkg-db-bac
 `systemd-tmpfiles-clean`. If one falls into the pilot, the busy columns show it (addendum A3).
 Most jobs get a new random start time at every boot, so times read before a restart do not hold after it.
 
+## Pilot, board side (2026-12-24, 18:12-18:32 UTC)
+
+`sudo bash run_pilot.sh`, board files of commit 815efd5 (md5 gate). Only the board's own
+records are judged here. Rules P1-P6 need the film and are open.
+
+| Check | Result | File in `pilot/` |
+| --- | --- | --- |
+| Board files | `md5 gate PASS (22 files)` | `pilot_log.txt` |
+| Completion | 15 of 15 segments, `RESULT: PASS`, `EXIT 0`, one start, no broken-off attempt | `pilot_log.txt`, `segments.csv` |
+| True duty | S-1 0.99969, S-4 0.99991, S-6 0.99992, S-7 0.99991; T-2 0.99928 (core 0) and 0.99950 (core 1); D47-3 0.49896; D80-5 0.49939 | `pilot_log.txt` |
+| Disturbance (addendum A3, limit 3 %) | no segment flagged; a core that should be idle was at most 0.32 % busy (core 1 in S-1, in which the hourly cron job ran) | `segments.csv`, `board_state.txt` |
+| Timed jobs, logins | none due within 24 min at the start; no network login during the run | `pilot_log.txt`, `board_state.txt` |
+| PC display log | all 15 segments and `END` present, same text and board time as `events.csv`; no FAIL, no key press logged. The one row with `repeat` 1 is the last message sent again when the display connected | `display.csv` |
+
+**Core check on a second boot.** `boot_check.sh` ran after the pilot (18:35-18:37 UTC), in
+another boot than results/x4v: NEON, M=1000, core 0 0.081232 and 0.081293 ms/image, core 1
+0.088870 and 0.088681 ms/image, `EXIT 0`, 9,801 correct in every check
+(`boot_check_up55034s.txt`). Core 1 is 9.2 % slower (mean of the two medians); the test run
+of 2026-12-23, in the boot of x4v, gives 8.8 %. So the slower second core is not a
+matter of one boot; this is one board and two boots. The script's own kernel section is
+empty (the ring buffer had lost the first lines); the lines are in
+`boot_kernel_lines.txt`, from the journal.
+
+`operator_notes.txt` holds what the operator reported and what is still unconfirmed.
+
 ## How to see it
 
 - **PC screen:** `python sw\e6\e6_display.py --demo` shows the display that is filmed
@@ -99,6 +125,7 @@ Most jobs get a new random start time at every boot, so times read before a rest
 - **Jupyter on the board:** http://pynq:9090, New -> Terminal, `cd
   ~/jupyter_notebooks/e6`, `less e6_log_dry.txt`: one block per slot with passes, CPU
   load of both cores and the share of the check code.
+- **Pilot:** in Jupyter on the board, folder `e6`: `pilot_log.txt` and `out_pilot/segments.csv`.
 - **Spreadsheet:** `dry_run/slots.csv`, columns `busy0`, `busy1`: 1.0 and 0.0 for core-0
   runs, the reverse for the two core-1 runs, both near 1.0 for T1000.
 
@@ -109,4 +136,5 @@ Most jobs get a new random start time at every boot, so times read before a rest
 | Board programs | `sw/e6/`: `e6_power.py` (session), `e6_pilot.py`, `e6_status.py`, `e6_glue.c`, `e6_load.c`, `run_*.sh`, `boot_check.sh`, `e6_manifest.txt` (md5 of every file on the board, checked at every start) |
 | PC programs | `sw/e6/e6_display.py`, `sw/e6/e6_session_test.py`, `python/e6_analyze.py` |
 | Unchanged data path | `libx4.so` of results/x4v (md5 checked, not rebuilt), `sw/x4_chost.py`, `sw/x1b_kacc.py`, `sw/x1a_lean.py`, overlay `overlays/x1b` |
+| `pilot/` | board side of the pilot: `pilot_log.txt`, `segments.csv`, `events.csv`, `env.txt` (unchanged copies from the board), `display.csv` (log of the PC display), `boot_check_up55034s.txt` (unchanged copy), `boot_kernel_lines.txt`, `board_state.txt`, `operator_notes.txt` |
 | `dry_run/` | `slots_first_run.csv` and `apt_daily_journal.txt` (the finding above); second run: `e6_log_dry.txt` (ends with the exit status), `slots.csv`, `idles.csv`, `passes.csv`, `checks.csv`, `events.csv`, `env.txt`; `pilot_log_short.txt` (3 s segments, a test of the pilot program) |
