@@ -1,14 +1,31 @@
-made-up pilots, 300 per row, reading noise 5 mW; steps 0.30 W (one core) and 0.55 W (two)
-meter                 slow drift   P3 fits  drift,go on  P3 stop | P3 literal rule only: stop
-good (lag 1 s)           0 mW     100.0 %      0.0 %     0.0 % |   0.0 %
-good (lag 1 s)           3 mW      86.3 %     13.7 %     0.0 % |  13.7 %
-good (lag 1 s)           5 mW      75.3 %     23.7 %     1.0 % |  24.7 %
-lag 6 s                  0 mW      99.3 %      0.7 %     0.0 % |   0.7 %
-lag 6 s                  3 mW      80.0 %     18.7 %     1.3 % |  20.0 %
-lag 6 s                  5 mW      70.7 %     26.7 %     2.7 % |  29.3 %
-tail 10 % at 60 s        0 mW       0.0 %      0.0 %   100.0 % | 100.0 %
-tail 10 % at 60 s        3 mW       0.7 %      1.7 %    97.7 % |  99.3 %
-tail 10 % at 60 s        5 mW       7.3 %     12.0 %    80.7 % |  92.7 %
-tail 30 % at 60 s        0 mW       0.0 %      0.0 %   100.0 % | 100.0 %
-tail 30 % at 60 s        3 mW       0.0 %      0.0 %   100.0 % | 100.0 %
-tail 30 % at 60 s        5 mW       0.0 %      0.0 %   100.0 % | 100.0 %
+made-up pilots, 300 per row, reading noise 5 mW; steps 0.30 W (one core) and 0.55 W (two).
+The tail is carried from one segment into the next. P6 is not counted here.
+
+                              slow    go on:   of these          stop:    time check
+meter                         drift            no lag   A2       P3       failed
+good (lag 1 s)                 0 mW  100.0 %  100.0 %    0.0 %    0.0 %    0.0 %
+good (lag 1 s)                 3 mW  100.0 %   86.3 %   13.7 %    0.0 %    0.0 %
+good (lag 1 s)                 5 mW   99.0 %   75.3 %   23.7 %    1.0 %    0.0 %
+good (lag 1 s)                10 mW   88.3 %   70.7 %   17.7 %   11.7 %    0.0 %
+lag 4 s                        0 mW   61.7 %   61.7 %    0.0 %    0.0 %   38.3 %
+lag 4 s                        5 mW   59.7 %   45.0 %   14.7 %    1.0 %   39.3 %
+lag 6 s                        0 mW    3.0 %    3.0 %    0.0 %    0.0 %   97.0 %
+lag 6 s                        5 mW    2.7 %    2.0 %    0.7 %    0.0 %   97.3 %
+tail 10 %, 20 s                0 mW   39.7 %    5.0 %   34.7 %   60.3 %    0.0 %
+tail 10 %, 20 s                5 mW   80.0 %   52.0 %   28.0 %   20.0 %    0.0 %
+tail 10 %, 60 s                0 mW    0.0 %    0.0 %    0.0 %  100.0 %    0.0 %
+tail 10 %, 60 s                5 mW   55.0 %   26.3 %   28.7 %   45.0 %    0.0 %
+tail 10 %, 120 s               0 mW   51.3 %    1.7 %   49.7 %   48.7 %    0.0 %
+tail 10 %, 120 s               5 mW   81.0 %   53.0 %   28.0 %   19.0 %    0.0 %
+tail 10 %, 300 s               0 mW  100.0 %   98.7 %    1.3 %    0.0 %    0.0 %
+tail 10 %, 300 s               5 mW   98.0 %   72.7 %   25.3 %    2.0 %    0.0 %
+tail 30 %, 20 s                0 mW    0.0 %    0.0 %    0.0 %  100.0 %    0.0 %
+tail 30 %, 20 s                5 mW   10.7 %    4.0 %    6.7 %   89.3 %    0.0 %
+tail 30 %, 60 s                0 mW    0.0 %    0.0 %    0.0 %  100.0 %    0.0 %
+tail 30 %, 60 s                5 mW    0.0 %    0.0 %    0.0 %  100.0 %    0.0 %
+tail 30 %, 120 s               0 mW    0.0 %    0.0 %    0.0 %  100.0 %    0.0 %
+tail 30 %, 120 s               5 mW    9.7 %    3.3 %    6.3 %   90.3 %    0.0 %
+tail 30 %, 300 s               0 mW   51.0 %    3.0 %   48.0 %   49.0 %    0.0 %
+tail 30 %, 300 s               5 mW   80.7 %   54.0 %   26.7 %   19.3 %    0.0 %
+tail 10 %, 60 s, rising only   5 mW   93.3 %   66.0 %   27.3 %    6.7 %    0.0 %
+tail 30 %, 60 s, rising only   5 mW   23.7 %   20.7 %    3.0 %   76.3 %    0.0 %

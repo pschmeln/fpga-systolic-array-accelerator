@@ -11,11 +11,12 @@ side of the pilot (its film of the meter is not evaluated).
 | Pilot, session and analysis programs | committed before any reading, 608e870, d14060e, and the job check of this commit |
 | Dry run on the board (no meter) | done 2026-12-23, `dry_run/` |
 | Analysis addendum: `analysis_addendum_2026-12-23.txt` | committed before any reading and before its code |
+| Addendum 2: `analysis_addendum_2026-12-24.txt` (A6-A14) | committed after filming, before any power value was read and before its code |
 | Check of the board before the pilot | done 2026-12-23, `pilot_check/`, all four points pass |
-| Pilot (idle and synthetic loads, filmed meter) | run 2026-12-24; board side checked, `pilot/`; film and photos not yet copied or looked at, operator's answers incomplete |
+| Pilot (idle and synthetic loads, filmed meter) | run 2026-12-24; board side checked, `pilot/`; film copied (name, size, SHA-256 in addendum 2) but not looked at; photos and some of the operator's answers still missing |
 | Method addendum (settling, windows, frame filter, reader programs) | after the pilot |
 | Main session | not done |
-| Resistor test of the meter | later; until then absolute W and uJ are "uncalibrated" |
+| Resistor test of the meter | will not be done (A14): X10 "not tested", absolute W and uJ stay "uncalibrated" |
 
 ## Dry run (correctness only, NOT a measurement)
 
@@ -60,18 +61,37 @@ job's output block of each layer is.
 
 Tests without the board:
 
-- `python python/e6_analyze.py selftest`: 62 of 62. Made-up sessions that must
+- `python python/e6_analyze.py selftest`: 87 of 87. Made-up sessions that must
   come out as WINS, LOSES, UNRESOLVED and no verdict, void and spare slots,
-  misread frames, pilots that must lead to "stop and redesign", and cases for every
-  point A1-A5 of the addendum.
-- `python python/e6_analyze.py simulate` -> `pilot_rule_simulation.txt`: made-up pilots.
-  With 5 mW of slow drift, the literal P3 rule stops a good meter in 24.7 % of them, the
-  rule with A2 in 1.0 %. Limit of A2: a meter with a small slow tail (10 % of each step
-  over 60 s) is stopped in 80.7 % at that drift, so it can slip through; a 30 % tail was stopped in all 900 pilots.
+  misread frames, pilots that must lead to "stop and redesign", and cases for the
+  points A1-A9, A11 and A13 of the two addenda.
+- `python python/e6_analyze.py simulate` -> `pilot_rule_simulation.txt`: see the next section.
 - `.venv/bin/python sw/e6/e6_session_test.py` (WSL): 7 of 7. The paths a clean
   run never reaches: V key, spare slot, a wrong checksum that must stop the
   session, and the slow-clock step (stand-in clock register: the fabric is not
   touched while the clock is slow, and the clock comes back after an interrupt).
+
+## What the pilot rules can and cannot find (made-up data, not a measurement)
+
+300 made-up pilots per row, 5 mW reading noise, rules with A1-A9 and A11 (`pilot_rule_simulation.txt`).
+This table replaces an earlier one. The first simulator started every segment from a settled level,
+so a slow tail looked easier to find than it is; its "80.7 % stopped" is withdrawn.
+
+| Meter, 5 mW of slow drift | Pilot goes on |
+| --- | --- |
+| good | 99.0 % |
+| 10 % of each step late, 20 / 60 / 120 / 300 s | 80.0 / 55.0 / 81.0 / 98.0 % |
+| 30 % late, 20 / 60 / 120 / 300 s | 10.7 / 0.0 / 9.7 / 80.7 % |
+| 60 s, steps up only, 10 % / 30 % late | 93.3 / 23.7 % |
+
+- **A pass does not show that the meter has no slow tail.** It is reported as "no lag found that this
+  test can see". Absolute dP and E_net may be too small by about the share that comes late.
+  A replay of the session with such a tail (A10) must be in the program before the main session.
+- A good meter with 10 mW of drift goes on in 88.3 %.
+- The time check (A8) cannot tell a wrong clock from a slow meter. A meter with a plain lag of
+  4 s fails it in 39.3 % of the pilots, one with 6 s in 97.3 %. That stops the pilot, it hides nothing.
+- A time error of up to about 2 s can pass the time check. In the self-test, 20 pilots with readings
+  stamped 2 s early all pass it, and P3 then stops all 20. All delays are printed, so a common shift can be seen.
 
 ## Check of the board before the pilot (2026-12-23, over the network)
 
