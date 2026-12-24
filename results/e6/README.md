@@ -14,6 +14,7 @@ no array or CPU power in this folder: the pilot runs only idle and made-up loads
 | Addendum 2: `analysis_addendum_2026-12-24.txt` (A6-A14) | committed after filming, before any power value was read and before its code |
 | Addendum 3: `analysis_addendum_3_2026-12-24.txt` (A15-A23, idle test): pilot 2 and main session | committed alone, before its code and before pilot 2; **written after pilot 1 was seen, so not blind** |
 | Addendum 4: `analysis_addendum_4_2026-12-24.txt` (A24-A29) | committed alone (bb8a29f), before its code and before pilot 2 is filmed; **written after pilot 1 was seen** |
+| Addendum 5: `analysis_addendum_5_2026-12-24.txt` (A30-A32) | committed alone (54d0f89), before pilot 2 is filmed and before the code of A30 (A31, A32 are not code); **written after pilot 1 was seen** |
 | Main-session guards in the analysis: tail guard A10 with A27, time check A22, second reading A23, meter error on a switching load A28 | in the code with self-test cases, before any reading of the main session |
 | Pilot 2 (new load list, both cores pulsed together) and idle test | analysis and board programs ready, rehearsed on the board without the meter 2026-12-24 (`pilot2_check/`); not filmed |
 | Check of the board before the pilot | done 2026-12-23, `pilot_check/`, all four points pass |
@@ -66,10 +67,10 @@ job's output block of each layer is.
 
 Tests without the board:
 
-- `python python/e6_analyze.py selftest`: 174 of 174, in the project's `.venv` in WSL and in Windows Python. Made-up sessions that must
+- `python python/e6_analyze.py selftest`: 177 of 177, in the project's `.venv` in WSL and in Windows Python. Made-up sessions that must
   come out as WINS, LOSES, UNRESOLVED and no verdict, void and spare slots,
   misread frames, pilots that must lead to "stop and redesign", and cases for the
-  points A1-A11, A13 and A15-A29 of the four addenda. One case makes the committed result of pilot 1 again:
+  points A1-A11, A13 and A15-A30 of the five addenda. One case makes the committed result of pilot 1 again:
   text exactly, numbers within 1e-6 (the last digits of `T_u_s` differ between the two NumPy versions).
 - `python python/e6_analyze.py simulate` -> `pilot_rule_simulation.txt`: see the next section.
 - `.venv/bin/python sw/e6/e6_session_test.py` (WSL): 25 of 25 (7 of 7 before rule A5 was added). The
@@ -273,6 +274,9 @@ the display was a test program that uses the connection code of `e6_display.py`,
   (x1b, base, x1b) and asks for the micro-USB cable on the display; the operator presses P. At the end, and after any
   error, the x1b overlay is loaded again and its INFO register and clock are checked.
 - Both wait for the board's own timed jobs (26 and 20 minutes ahead) and give up if no display connects within 5 minutes.
+  They watch five units only (`apt-daily`, `apt-daily-upgrade`, `man-db`, `e2scrub_all`, `fstrim`). **Not watched: `logrotate` and
+  `dpkg-db-backup`, both due 00:00 UTC (19:00 local), and `ua-timer`** (`pilot2_check/timers.txt`). A film must be timed around
+  them by hand; how long they run was not recorded.
 
 | Check on the board | Result | File |
 | --- | --- | --- |
@@ -298,7 +302,7 @@ PC test: `.venv/bin/python sw/e6/e6_pilot2_test.py` (WSL), 28 of 28.
 (any position, 0.6 to 3.5 times as large as in pilot 1, turned by up to 8 degrees) and starts both readers. In the project folder:
 
     python python/e6_analyze.py board results/e6/pilot2
-        before the film is opened (A29): "REPEAT" = the film is kept and not read
+        before the film is opened (A29, A30): "REPEAT" = the film is kept and not read
     python python/e6_film.py start C:\fpga\e6_video\<film> C:\fpga\e6_video\work_pilot2
         look at meter_check.png; read clock.png, type clock_eye.csv (n,clock)
     python python/e6_film.py read C:\fpga\e6_video\work_pilot2 results/e6/pilot2
@@ -307,15 +311,27 @@ PC test: `.venv/bin/python sw/e6/e6_pilot2_test.py` (WSL), 28 of 28.
     python python/e6_film.py merge results/e6/pilot2 C:\fpga\e6_video\work_pilot2
     python python/e6_analyze.py pilot2 results/e6/pilot2
 
+The idle test, its own film, the same way (no `board` step; it enters no rule):
+
+    python python/e6_film.py start C:\fpga\e6_video\<film 2> C:\fpga\e6_video\work_idle
+    python python/e6_film.py read C:\fpga\e6_video\work_idle results/e6/idle_test
+    python python/e6_film.py merge results/e6/idle_test C:\fpga\e6_video\work_idle
+    python python/e6_analyze.py idletest results/e6/idle_test
+
 `results/e6/pilot2` must hold the board's `segments.csv` and `pilot_log.txt` and the PC's `display.csv` first. The rules need the
-mean skew of each DD load, the line `skew_ms <largest> mean <mean> periods <n>` in `pilot_log.txt` (A26).
+mean skew of each DD load, the line `skew_ms <largest> mean <mean> periods <n>` in `pilot_log.txt` (A26). A DD load with its cores
+out of step counts like a disturbed one: with fewer than two good DD loads `board` already says "REPEAT" (A30). There is one repeat
+in all, whatever the cause (A31).
+**The operator's 20 check readings of pilot 2 are not blind to the rough level:** before the film he had been told roughly what the
+board drew in idle, in pilot 1 and in December's first check, and what one busy core added in pilot 1.
 `merge` writes no table before `check_eye.csv` is complete. With more than 1 error in the 100 check frames it writes
 `all_*.png` instead; every reading is then typed into `all_eye.csv`, and `merge` runs again (A29). The result is in
 `check_frames.csv`, without which the rules refuse to run.
 If the pilot goes on, the last line of `e6_pilot_rules.txt` is the content of `rules.json` for the main session. It holds U, the largest
 (miss + limit) / known answer: a main-session verdict that could change if the meter read one of the two paths wrong by that share is
-printed as "not robust to the meter's error on a switching load" (A28). The idle test is a second film
-with its own work folder and result folder (`idle_test.csv`, `display.csv`), then `e6_analyze.py idletest`. The main session
+printed as "not robust to the meter's error on a switching load" (A28). **Limitation (A32):** U comes from two-core loads only, but A28
+uses it for the one-core paths too. This assumes that the meter's error grows at least in proportion to the swing of the load. It is
+not tested, and has to be stated wherever a verdict of A28 is quoted. `results/e6/idle_test` must hold `idle_test.csv` and `display.csv`. The main session
 has one work folder per film and one `merge` with all of them.
 
 Checked on the film of pilot 1 (2026-12-24), without running any rule on it:

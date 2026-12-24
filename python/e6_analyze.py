@@ -1,8 +1,9 @@
 """E6 analysis: the parameter rules (pilot) and the verdicts (main session), exactly as
 fixed in results/e6/prediction_2026-12-23.txt, sections 3, 5, 7 and 8, with the additions
 of results/e6/analysis_addendum_2026-12-23.txt (A1-A5), analysis_addendum_2026-12-24.txt
-(A6-A14), analysis_addendum_3_2026-12-24.txt (A15-A23, idle test) and
-analysis_addendum_4_2026-12-24.txt (A24-A29). Every rule was committed before the film it
+(A6-A14), analysis_addendum_3_2026-12-24.txt (A15-A23, idle test),
+analysis_addendum_4_2026-12-24.txt (A24-A29) and analysis_addendum_5_2026-12-24.txt (A30-A32;
+A31 and A32 are not code). Every rule was committed before the film it
 judges was read. NumPy only.
 
   python python/e6_analyze.py selftest
@@ -13,8 +14,8 @@ judges was read. NumPy only.
         readings.csv, clip.csv  ->  e6_pilot_rules.txt with T_u, q, filter, settling, windows, P6
         (the rules of pilot 1; kept as they were, so that its result can be made again)
   python python/e6_analyze.py board <dir>
-        BEFORE the film of pilot 2 is opened (A29): segments.csv and pilot_log.txt only. Says whether
-        the pilot has to be repeated because of a disturbed segment
+        BEFORE the film of pilot 2 is opened (A29, A30): segments.csv and pilot_log.txt only. Says whether
+        the pilot has to be repeated because of disturbed segments or cores out of step
   python python/e6_analyze.py pilot2 <dir>
         the same files with the rules of addenda 3 and 4. segments.csv has duty0, duty1 (each core)
         and skew_ms; pilot_log.txt (board) has the mean skew; readings.csv holds a frame every
@@ -607,17 +608,17 @@ def judged_changes(segs):
 
 
 def board_repeat(segs):
-    """A29: decided from segments.csv alone, before the film is opened. -> (flagged segments,
-    reasons to repeat the pilot)"""
+    """A29, A30: decided from segments.csv and pilot_log.txt, before the film is opened. -> (flagged
+    segments, reasons to repeat the pilot)"""
     flag, X = [over_duty(s[4:6], s[6:8]) for s in segs], PILOT2
-    clean = lambda k: sum(k(s[0]) and not any(flag[i - 1:i + 2]) for i, s in enumerate(segs) if i)  # noqa: E731
+    clean = lambda k: sum(k(s[0]) and not any(flag[i - 1:i + 2]) and s[8] <= SKEW_MS for i, s in enumerate(segs) if i)  # noqa: E731  s[8]: A30, 0 outside DD
     n, why = sum(j and not f for j, f in zip(judged_changes(segs), flag)), []
     if (t := clean(lambda k: k == X["ref"])) < 3:
         why.append(f"only {t} of 3 {X['ref_name']} loads are undisturbed (A20)")
     if n < X["need"]:
         why.append(f"only {n} of 10 load changes are undisturbed, {X['need']} needed (A19)")
     if (t := clean(pulsed)) < 2:
-        why.append(f"only {t} of 3 pulsed loads are undisturbed, 2 needed (A25)")
+        why.append(f"only {t} of 3 pulsed loads are undisturbed and in step, 2 needed (A25, A30)")
     return [f"segment {i} {segs[i][0]}: {f}" for i, f in enumerate(flag) if f], why
 
 
@@ -1593,6 +1594,14 @@ def selftest():
         n_[bool(why_)] += 1
         same_ += bool(why_) == bool(R["repeat"]) and f_ == R["flagged"]
     check("the board check before the film (A29) and the rules agree on the repeat", same_ == 60 and min(n_) > 10, f"{n_[1]} repeats of 60")
+    rng, same_, n_ = np.random.default_rng(9), 0, [0, 0]
+    for k in range(40):
+        bz = {int(i_): (0.9, 0.9) for i_ in rng.choice((3, 7, 11), rng.integers(0, 3), replace=False)}
+        sk = {int(i_): 5.0 for i_ in rng.choice((3, 7, 11), rng.integers(0, 3), replace=False)}
+        R, why_ = fake_pilot2(seed=k, busy=bz, skew=sk), board_repeat(fake_pilot2(seed=k, busy=bz, skew=sk, raw=True)[0])[1]
+        n_[bool(why_)] += 1
+        same_ += bool(why_) == bool(R["repeat"])
+    check("  also with cores out of step (A30)", same_ == 40 and min(n_) > 8, f"{n_[1]} repeats of 40")
     r_ = dict(V=np.array([12.0] * 2), A=np.array([0.15] * 2), Wa=np.array([1.8] * 2), Wb=np.array([1.8] * 2), Weye=np.array([np.nan] * 2), eye=np.array([False, True]))
     check("a frame marked x by eye is not readable, also where both programs agree", list(accept(r_, False)[1]) == [True, False])
 
@@ -1680,6 +1689,12 @@ def selftest():
     say = lambda **k: pilot2_files(run=lambda d_: run_board(d_, quiet=True), **k)  # noqa: E731
     check("  board check without any film: a clean pilot may be opened, a disturbed T is repeated", "NOT disturbed" in say() and
           "REPEAT" in say(change=lambda g_: g_[9].update(busy1=1.0, duty1=0.9)))
+    mix = lambda g_: g_[3].update(busy0=0.6)  # noqa: E731  5 % of core 0 taken from DD47
+    x = say(change=mix, means=(0.05, 5.0, 0.05))
+    check("  one DD disturbed and another out of step (A30): repeat before the film is opened, as the rules say after it", "DECISION: REPEAT" in x and
+          "only 1 of 3 pulsed loads" in x and "DECISION: REPEAT" in pilot2_files(change=mix, means=(0.05, 5.0, 0.05)))
+    check("    two out of step: repeat; one of either kind, or both in the same DD: may be read", "DECISION: REPEAT" in say(means=(5.0, 0.05, 5.0)) and
+          all("DECISION: NOT disturbed" in say(**k) for k in (dict(change=mix), dict(means=(0.05, 5.0, 0.05)), dict(change=mix, means=(5.0, 0.05, 0.05)))))
     check("  another load list is refused", "A17" in refused(lambda: pilot2_files(change=lambda g_: g_[3].update(kind="DD80"))) and
           "A17" in refused(lambda: pilot2_files(change=lambda g_: g_[3].update(t1_mono_s=g_[3]["t0_mono_s"] + 60))))
     with tempfile.TemporaryDirectory() as d:
@@ -1814,12 +1829,12 @@ def segments2(d):
 
 
 def run_board(d, quiet=False):
-    """A29: before the film of pilot 2 is opened"""
+    """A29, A30: before the film of pilot 2 is opened"""
     segs, skew = segments2(d)
     flag, why = board_repeat(segs)
     late = [f"{i} {s[0]}" for i, s in enumerate(segs) if s[8] > SKEW_MS]
-    txt = "\n".join(["E6 pilot 2, board side only, before the film is opened (A24, A26, A29)", f"flagged = {flag}", f"skew_ms = {skew}",
-                     f"not in step = {late}" + (" (A26: fewer than 2 pulsed loads left to judge, the rules will ask for a repeat)" if len(late) > 1 else ""),
+    txt = "\n".join(["E6 pilot 2, board side only, before the film is opened (A24, A26, A29, A30)", f"flagged = {flag}", f"skew_ms = {skew}",
+                     f"not in step = {late}",
                      "DECISION: " + ("REPEAT the pilot, do not open this film: " + "; ".join(why) if why else "NOT disturbed: the film may be read")]) + "\n"
     if not quiet:
         print(txt)
@@ -1857,7 +1872,7 @@ def run_pilot(d, quiet=False, segs=None, skew=None):
         with open(P("time_check_failures.txt"), "a", newline="\n") as f:
             f.write(f"{R['time_check']}; step_seen_s {R['step_seen_s']}\n")
         what += "; second failure: final" if old else "; check the clock readings once, then run again"
-    txt = ("E6 pilot 2, rules P1-P4 and P6 with addenda A1-A13, A15-A21 and A24-A29" if two else
+    txt = ("E6 pilot 2, rules P1-P4 and P6 with addenda A1-A13, A15-A21 and A24-A30" if two else
            "E6 pilot, rules P1-P4 and P6 with addenda A1-A13") + " (uncalibrated readings)\n" + TAIL_NOTE + "\n" + "".join(
         f"{k} = {v}\n" for k, v in R.items())
     txt += (f"clock fit residual: PC to board {1e3 * worst:.0f} ms, video to PC {1e3 * vw:.0f} ms; "
