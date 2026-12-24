@@ -2,6 +2,10 @@
 
   .venv/bin/python python/e6_reader_a.py <work>          reads frames.npz, writes reader_a.csv
   .venv/bin/python python/e6_reader_a.py <work> test     leave-one-out on the template frames
+  .venv/bin/python python/e6_reader_a.py <work> 3/8      part 3 of 0..7, writes reader_a.3.csv
+
+Films after pilot 1 (frames.npz written by e6_film.py): the templates are still those of pilot 1,
+taken from results/e6/reader/template_crops.png. The reading itself is unchanged.
 
 NumPy only; no code in common with reader B. The templates are the mean pictures of the digits
 in the frames of results/e6/reader/template_frames.csv (pilot frames, labelled by eye without
@@ -17,6 +21,7 @@ import numpy as np
 from numpy.lib.stride_tricks import sliding_window_view
 
 TEMPL = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "results", "e6", "reader", "template_frames.csv")
+CROPS = os.path.join(os.path.dirname(TEMPL), "template_crops.png")
 UP = 3                                       # enlargement before matching
 CW, CH = 11, 20                              # cell size, pixels of the video
 DX, DY = 1, 2                                # largest shift, pixels
@@ -97,14 +102,20 @@ def read(g, T):
     return r
 
 
-def main(work, test=False):
+def main(work, test=False, part=None):
     d = np.load(os.path.join(work, "frames.npz"))
     fr = d["frame"].tolist()
-    gray = lambda i: enlarge(d_bgr[i].astype(float) @ np.array([0.114, 0.587, 0.299]))  # noqa: E731
+    to_gray = lambda b: enlarge(b.astype(float) @ np.array([0.114, 0.587, 0.299]))  # noqa: E731
+    gray = lambda i: to_gray(d_bgr[i])  # noqa: E731
     d_bgr = d["bgr"]
     with open(TEMPL, newline="") as f:
         lab = list(csv.DictReader(f))
-    tg = [gray(fr.index(int(r["frame"]))) for r in lab]
+    if "film" in d:                          # a later film: its frame numbers are not those of pilot 1
+        import cv2
+        p = cv2.imread(CROPS)
+        tg = [to_gray(p[k // 8 * 90:k // 8 * 90 + 90, k % 8 * 100:k % 8 * 100 + 100]) for k in range(len(lab))]
+    else:
+        tg = [gray(fr.index(int(r["frame"]))) for r in lab]
     if test:
         bad = none = 0
         for k, r in enumerate(lab):
@@ -123,12 +134,13 @@ def main(work, test=False):
         print(f"leave-one-out, {len(lab)} frames: {bad} wrong, {none} without a value")
         return
     T = make(tg, lab)
-    with open(os.path.join(work, "reader_a.csv"), "w", newline="\n") as f:
+    k, n = map(int, part.split("/")) if part else (0, 1)
+    with open(os.path.join(work, f"reader_a.{k}.csv" if part else "reader_a.csv"), "w", newline="\n") as f:
         f.write("frame,V,A,W,score_W,lead_W\n")
-        for i, n in enumerate(fr):
+        for i, n in list(enumerate(fr))[len(fr) * k // n:len(fr) * (k + 1) // n]:
             x = read(gray(i), T)
             f.write(f"{n},{x['V']},{x['A']},{x['W']},{x['sW']},{x['lW']}\n")
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], sys.argv[2:] == ["test"])
+    main(sys.argv[1], sys.argv[2:] == ["test"], next((x for x in sys.argv[2:] if "/" in x), None))

@@ -254,7 +254,35 @@ How the film was read:
 - 14 photos of the meter's pages exist. None was opened: they carry no time, so it cannot be shown that they
   were taken before `boot_check.sh`, after which the MAX page must stay unread.
 
+## Reading the next film (pilot 2, idle test, main session)
+
+`python/e6_film.py` replaces `e6_frames.py` for every film after pilot 1. It finds the meter in the picture by itself
+(any position, 0.6 to 3.5 times as large as in pilot 1, turned by up to 8 degrees) and starts both readers. In the project folder:
+
+    python python/e6_film.py start C:\fpga\e6_video\<film> C:\fpga\e6_video\work_pilot2
+        look at meter_check.png; read clock.png, type clock_eye.csv (n,clock)
+    python python/e6_film.py read C:\fpga\e6_video\work_pilot2 results/e6/pilot2
+        read eye_*.png -> eye.csv, check_*.png -> check_eye.csv (n,V,A,W); the operator fills in
+        operator_20_answers.txt from operator_20.png (20 of the 100 check frames, numbers only)
+    python python/e6_film.py merge results/e6/pilot2 C:\fpga\e6_video\work_pilot2
+    python python/e6_analyze.py pilot2 results/e6/pilot2
+
+`results/e6/pilot2` must hold the board's `segments.csv` and the PC's `display.csv` first. The idle test is a second film
+with its own work folder and result folder (`idle_test.csv`, `display.csv`), then `e6_analyze.py idletest`. The main session
+has one work folder per film and one `merge` with all of them.
+
+Checked on the film of pilot 1 (2026-12-24), without running any rule on it:
+
+- Read again with the new program: 2855 frames in which both readers agree and the committed table has a
+  number, 0 different. The digit templates are the same; they are now in `reader/template_crops.png`.
+- The same film made 1.2 times as large, turned by 2 degrees, moved and darker: 2853 frames compared, 0 different.
+- `python python/e6_film.py test`: 11 of 11 (made-up pictures and answer sheets).
+- Time on this PC, 20 min of film, 7521 crops: `start` 42 to 60 s, `read` 143 s (292 s in a run in which the readers
+  got too many threads). Pilot 1: 278 s from the finished crops to the tables, 109 s of it for typing 69 + 100 + 20 frames.
+
 ## How to see it
+
+- **Next film:** `meter_check.png` in the work folder: left the meter of pilot 1, right six moments of the new film.
 
 - **Film against table:** `reader/frames_0000.jpg` and following: the meter in every frame of
   `pilot/readings.csv`, 20 per row, in the order of the file. The pulsed loads are at 539 to 599 s (D47)
@@ -277,6 +305,6 @@ How the film was read:
 | PC programs | `sw/e6/e6_display.py`, `sw/e6/e6_session_test.py`, `python/e6_analyze.py` |
 | Unchanged data path | `libx4.so` of results/x4v (md5 checked, not rebuilt), `sw/x4_chost.py`, `sw/x1b_kacc.py`, `sw/x1a_lean.py`, overlay `overlays/x1b` |
 | `pilot/` | film: `readings.csv`, `clip.csv`, `clock.csv`, `e6_pilot_rules.txt`, `time_check_failures.txt` (two lines: before and after the clock was checked); board side of the pilot: `pilot_log.txt`, `segments.csv`, `events.csv`, `env.txt` (unchanged copies from the board), `display.csv` (log of the PC display), `boot_check_up55034s.txt` (unchanged copy), `boot_kernel_lines.txt`, `board_state.txt`, `operator_notes.txt` |
-| `reader/` | `template_frames.csv` (labels of reader A), `reader_a.csv`, `reader_b.csv` (raw output), `eye.csv`, `check_eye.csv`, `clock_eye.csv` (typed by eye), `clock_frames.csv`, `frames_*.jpg` |
+| `reader/` | `template_frames.csv` (labels of reader A), `template_crops.png` (their pictures, 8 per row, same order), `reader_a.csv`, `reader_b.csv` (raw output), `eye.csv`, `check_eye.csv`, `clock_eye.csv` (typed by eye), `clock_frames.csv`, `frames_*.jpg` |
 | `dry_run/` | `slots_first_run.csv` and `apt_daily_journal.txt` (the finding above); second run: `e6_log_dry.txt` (ends with the exit status), `slots.csv`, `idles.csv`, `passes.csv`, `checks.csv`, `events.csv`, `env.txt`; `pilot_log_short.txt` (3 s segments, a test of the pilot program) |
 | `dry_run_2/` | the same files of the second dry run, plus `loads.csv`, `a5_test_log.txt` and `main_start.txt` |
