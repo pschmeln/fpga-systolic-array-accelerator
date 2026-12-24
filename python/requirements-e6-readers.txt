@@ -1,0 +1,7 @@
+# Only for python/e6_reader_b.py (reader B of the filmed meter). Not needed by any other script.
+# Installed 2026-12-24 in the project .venv (Python 3.14.4) with numpy held at 2.5.5:
+#   .venv/bin/pip install -r python/requirements.txt -r python/requirements-e6-readers.txt
+# python/e6_frames.py ran with Windows Python 3.13, OpenCV 4.11.0, NumPy 2.2.6, ffmpeg 9.1.
+rapidocr==3.10.1
+onnxruntime==1.32.0
+opencv-python-headless==5.1.0.95
