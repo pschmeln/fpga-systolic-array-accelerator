@@ -264,8 +264,8 @@ How the film was read:
 
 ## Board programs of pilot 2 and the idle test, checked without the meter (2026-12-24, NOT a measurement)
 
-Programs of commits 053ed06 and 01d608b (the second one brings rule A24), files in `pilot2_check/`. No meter was read. The
-finished pilot 1 stays on the board as `out_pilot1`.
+Programs of commits 053ed06 and 01d608b (the second one brings rule A24), files in `pilot2_check/`. No meter was read, and
+the display was a test program that uses the connection code of `e6_display.py`, not its window. The finished pilot 1 stays on the board as `out_pilot1`.
 
 - **`run_pilot.sh`:** the 17 loads of A17. In a pulsed load both cores start each busy half from one shared start time
   (`e6_load duty2`). `segments.csv` has the duty of each core and the largest skew, `pilot_log.txt` also the mean skew.
