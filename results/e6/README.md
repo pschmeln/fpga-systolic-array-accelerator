@@ -14,7 +14,7 @@ no array or CPU power in this folder: the pilot runs only idle and made-up loads
 | Addendum 2: `analysis_addendum_2026-12-24.txt` (A6-A14) | committed after filming, before any power value was read and before its code |
 | Addendum 3: `analysis_addendum_3_2026-12-24.txt` (A15-A23, idle test): pilot 2 and main session | committed alone, before its code and before pilot 2; **written after pilot 1 was seen, so not blind** |
 | Addendum 4: `analysis_addendum_4_2026-12-24.txt` (A24-A29) | committed alone (bb8a29f), before its code and before pilot 2 is filmed; **written after pilot 1 was seen** |
-| Main-session guards in the analysis: tail guard A10, time check A22, second reading A23 | in the code with self-test cases, before any reading of the main session |
+| Main-session guards in the analysis: tail guard A10 with A27, time check A22, second reading A23, meter error on a switching load A28 | in the code with self-test cases, before any reading of the main session |
 | Pilot 2 (new load list, both cores pulsed together) | analysis ready; not run |
 | Check of the board before the pilot | done 2026-12-23, `pilot_check/`, all four points pass |
 | Pilot (idle and synthetic loads, filmed meter) | run 2026-12-24; board side passes, film read; **time check failed**, P3 and P6 not evaluated |
@@ -66,10 +66,10 @@ job's output block of each layer is.
 
 Tests without the board:
 
-- `python python/e6_analyze.py selftest`: 162 of 162, in the project's `.venv` in WSL and in Windows Python. Made-up sessions that must
+- `python python/e6_analyze.py selftest`: 174 of 174, in the project's `.venv` in WSL and in Windows Python. Made-up sessions that must
   come out as WINS, LOSES, UNRESOLVED and no verdict, void and spare slots,
   misread frames, pilots that must lead to "stop and redesign", and cases for the
-  points A1-A11, A13, A15-A26 and A29 of the four addenda. One case makes the committed result of pilot 1 again:
+  points A1-A11, A13 and A15-A29 of the four addenda. One case makes the committed result of pilot 1 again:
   text exactly, numbers within 1e-6 (the last digits of `T_u_s` differ between the two NumPy versions).
 - `python python/e6_analyze.py simulate` -> `pilot_rule_simulation.txt`: see the next section.
 - `.venv/bin/python sw/e6/e6_session_test.py` (WSL): 25 of 25 (7 of 7 before rule A5 was added). The
@@ -134,7 +134,7 @@ so a slow tail looked easier to find than it is; its "80.7 % stopped" is withdra
 
 - **A pass does not show that the meter has no slow tail.** It is reported as "no lag found that this
   test can see". Absolute dP and E_net may be too small by about the share that comes late.
-  The main session is therefore replayed with such a tail (A10, in the program since 2026-12-24): a verdict
+  The main session is therefore replayed with such a tail (A10, in the program since 2026-12-24, with 70 % tails added by A27): a verdict
   that this could change is printed as "not robust to a slow meter tail".
 - A good meter with 10 mW of drift goes on in 88.3 %.
 - The time check (A8) cannot tell a wrong clock from a slow meter. A meter with a plain lag of
@@ -145,17 +145,23 @@ so a slow tail looked easier to find than it is; its "80.7 % stopped" is withdra
 **For pilot 2** (`python python/e6_analyze.py simulate2` -> `pilot2_rule_simulation.txt`; 300 made-up pilots per
 row, made-up steps of 0.09 and 0.18 W, 3 mW reading noise):
 
-| Meter | Goes on | All three pulsed loads "passed" |
-| --- | --- | --- |
-| good, scatter between the T loads 0.5 / 1.0 / 2.0 mW | 100 / 100 / 100 % | 96.3 / 68.3 / 26.7 % |
-| good, 3 / 5 mW of slow drift | 99.7 / 98.7 % | 30.0 / 12.7 % |
-| clock 3 s wrong, either way | 0 % | - |
-| one pulsed load read 15 mW high | 0 % | - |
-| 30 % of each step late, 20 / 60 / 300 s | 100 / 100 / 100 % | 46.0 / 3.0 / 5.3 % |
+| Meter | Goes on | Stopped by P3 | Stopped: P6 limit over 20 % (A25) | All three pulsed loads "passed" | Lag share at 10 s (A27) |
+| --- | --- | --- | --- | --- | --- |
+| good, scatter between the T loads 0.5 / 1.0 / 2.0 mW | 100 / 100 / 99.7 % | 0 % | 0 / 0 / 0.3 % | 96.3 / 68.3 / 26.7 % | 0.0 % (sd 0.2) |
+| good, 3 / 5 / 8 mW of slow drift | 99.7 / 85.7 / 51.0 % | 0 % | 0 / 13.0 / 42.3 % | 30.0 / 12.7 / 3.3 % | 0.0 % (sd 0.6 / 0.9 / 1.4) |
+| clock 3 s wrong, either way | 0 % (time check) | - | - | - | - |
+| one pulsed load read 15 mW high | 0 % (missed) | 0 % | 0 % | 0 % | 0.0 % |
+| 30 % of each step late, 20 / 60 / 300 s | 100 / 100 / 100 % | 0 % | 0 % | 46.0 / 3.0 / 5.3 % | +9.0 / +8.1 / +2.1 % |
+| 50 % late, 60 / 120 / 300 / 600 s | 4.3 / 89.3 / 99.3 / 99.7 % | 95.3 / 0 / 0 / 0 % | 12.0 / 10.7 / 0.7 / 0.3 % | 0 % | +15.8 / +10.5 / +4.8 / +2.5 % |
+| 70 % late, 120 / 300 / 600 s | 0.3 / 0 / 0 % | 91.7 / 0 / 0 % | 98.0 / 99.3 / 96.7 % | 0 % | +20.4 / +10.2 / +5.9 % |
 
-- **With steps this small, P3 does not find a slow tail**, not even one of 30 %: its tolerance is at least 6 mW. The
-  table above used steps of 0.30 and 0.55 W, which the prediction assumed. Against tails there is only the
-  replay of the main session (A10).
+- **With steps this small, P3 does not find a slow tail of 30 %, nor one of 50 % that takes 120 s or more, nor one of 70 %
+  that takes 300 s or more**: its tolerance is at least 6 mW. The table above used steps of 0.30 and 0.55 W, which the
+  prediction assumed. In these made-up pilots a 70 % tail is stopped, but by the cap on the P6 limit: the
+  measured T steps, and with them the known answer, shrink to about a third while the limit stays at 7 to 8 mW. No test was
+  made to find it, and with larger real steps the cap may let it pass. So the pilot cannot say that the meter settles within some time.
+  The main session is replayed with 30 % late (20 to 600 s) and 70 % late (120, 300, 600 s) (A10, A27).
+- The cap of A25 also stops a good meter when the board drifts: 13.0 % of the pilots at 5 mW, 42.3 % at 8 mW.
 - "Inconclusive" does not stop the work (A1), and a little drift is enough for it.
 
 ## Check of the board before the pilot (2026-12-23, over the network)
@@ -275,7 +281,10 @@ How the film was read:
 mean skew of each DD load, the line `skew_ms <largest> mean <mean> periods <n>` in `pilot_log.txt` (A26).
 `merge` writes no table before `check_eye.csv` is complete. With more than 1 error in the 100 check frames it writes
 `all_*.png` instead; every reading is then typed into `all_eye.csv`, and `merge` runs again (A29). The result is in
-`check_frames.csv`, without which the rules refuse to run. The idle test is a second film
+`check_frames.csv`, without which the rules refuse to run.
+If the pilot goes on, the last line of `e6_pilot_rules.txt` is the content of `rules.json` for the main session. It holds U, the largest
+(miss + limit) / known answer: a main-session verdict that could change if the meter read one of the two paths wrong by that share is
+printed as "not robust to the meter's error on a switching load" (A28). The idle test is a second film
 with its own work folder and result folder (`idle_test.csv`, `display.csv`), then `e6_analyze.py idletest`. The main session
 has one work folder per film and one `merge` with all of them.
 

@@ -23,7 +23,7 @@ judges was read. NumPy only.
         idle_test.csv, display.csv, clock.csv, readings.csv  ->  e6_idle_test.txt
   python python/e6_analyze.py main <dir>
         <dir>: slots.csv, idles.csv, loads.csv (board), display.csv, clock.csv, readings.csv (a frame
-        every 0.2 s), check_frames.csv, rules.json (q_W, sync)  ->  e6_slots.csv, e6_summary.csv, e6_pairs.csv, e6_analysis.txt
+        every 0.2 s), check_frames.csv, rules.json (q_W, sync, U: printed by pilot2)  ->  e6_slots.csv, e6_summary.csv, e6_pairs.csv, e6_analysis.txt
   python python/e6_analyze.py simulate
         how often the pilot rules stop a good and a lagging meter (made-up data);
         simulate2: the same for pilot 2
@@ -76,7 +76,7 @@ PILOT2 = dict(ref="T", ref_name="two-core", need=8, lo=-0.2, hi=2.0, q=Q_W, puls
 KINDS2 = [("idle", 120), ("T", 60), ("idle", 60), ("DD47", 90), ("idle", 60), ("S", 60), ("idle", 60),
           ("DD80", 90), ("idle", 60), ("T", 60), ("idle", 60), ("DD41", 90), ("idle", 60), ("S", 60),
           ("idle", 60), ("T", 60), ("idle", 60)]                                                     # A17
-TAIL, TAIL_S = 0.30, (20.0, 60.0, 120.0, 300.0, 600.0)          # A10
+TAILS = [(0.30, x) for x in (20.0, 60.0, 120.0, 300.0, 600.0)] + [(0.70, x) for x in (120.0, 300.0, 600.0)]     # A10, A27: share, s
 EDGE = (-0.2, 2.0)         # A22: seconds from the board's log to the edge seen
 DECIDED = ("WINS", "LOSES", "LOWER", "HIGHER")
 PRED_T_US = {"X1000": 46.6, "N1000": 79.5, "T1000": 40.8, "X1": 290.0, "N1": 96.0,
@@ -363,8 +363,8 @@ def edge_check(slots, rd, W, ok):
     return dict(videos=out, unseen=unseen, ok=bool(out) and all(v["ok"] for v in out.values()))
 
 
-def tail_shifts(R, slots, idles, loads, tail=TAIL):
-    """A10: the measured session replayed with a slow tail. -> {(a, b, metric): largest shift of the
+def tail_shifts(R, slots, idles, loads, tails=TAILS):
+    """A10, A27: the measured session replayed with a slow tail. -> {(a, b, metric): largest shift of the
     mean log ratio}"""
     ld = sorted(loads, key=lambda r: float(r["t0_s"]))
     t0 = np.array([float(r["t0_s"]) for r in ld])
@@ -396,7 +396,7 @@ def tail_shifts(R, slots, idles, loads, tail=TAIL):
     used = {x["slot"]: k for k, x in enumerate(R["slots"])}
     by = {(x["round"], c): x for c, f in R["four"].items() for x in f}
     big = {}
-    for tau in TAIL_S:
+    for tail, tau in tails:
         for rising in (False, True):
             _, tl = carry(t0, lev, tail, tau, rising)
 
@@ -424,19 +424,35 @@ def tail_shifts(R, slots, idles, loads, tail=TAIL):
     return big
 
 
-def guards(R, R2, edges, shifts):
-    """What may only weaken a verdict, in this order: time check (A22), second reading (A23), tail (A10)"""
+def meter_shifts(R, U):
+    """A28: one path's dP read wrong by the share U, the other right, the worse of the two.
+    -> {(a, b, metric): shift of the log ratio}"""
+    by, out = {(x["round"], c): x for c, f in R["four"].items() for x in f}, {}
+    ln = lambda x: -math.log(1 - x) if x < 1 else math.inf  # noqa: E731
+    for p in R["pairs"]:
+        f = [[by[(r, c)] for r in map(int, p["rounds"].split())] for c in (p["a"], p["b"])]
+        share = [abs(np.mean([x["dP"] for x in g]) / np.mean([x["P_act"] for x in g])) if g else math.nan for g in f]
+        out[p["a"], p["b"], p["metric"]] = ln(U) if p["metric"] == "E_net" else max(ln(U * x) for x in share) if f[0] else math.nan
+    return out
+
+
+def guards(R, R2, edges, shifts, meter):
+    """What may only weaken a verdict, in this order: time check (A22), second reading (A23), tail (A10),
+    the meter's error on a switching load (A28)"""
     for p, p2 in zip(R["pairs"], R2["pairs"]):
         assert (p["a"], p["b"], p["metric"]) == (p2["a"], p2["b"], p2["metric"])
         p["verdict_1_per_s"], p["verdict_0_2_s"] = p["verdict"], p2["verdict"]
         p["ratio_0_2_s"] = p2["ratio"]
         p["tail_shift"] = sh = shifts.get((p["a"], p["b"], p["metric"]), math.nan)
+        p["meter_shift"] = mt = meter.get((p["a"], p["b"], p["metric"]), math.nan)
         if not edges["ok"]:
             p["verdict"] = "NO VERDICT (time check failed)"
         elif p["verdict"] != "NO VERDICT" and p2["verdict"] != p["verdict"]:
             p["verdict"] = "UNRESOLVED (depends on sampling)"
-        elif p["verdict"] in DECIDED and not sh < abs(math.log(p["ratio"])) - p["h"]:
-            p["verdict"] += ", not robust to a slow meter tail"
+        elif p["verdict"] in DECIDED:
+            room = abs(math.log(p["ratio"])) - p["h"]
+            p["verdict"] += ("" if sh < room else ", not robust to a slow meter tail") + \
+                            ("" if mt < room else ", not robust to the meter's error on a switching load")
 
 
 def headline(pairs):
@@ -534,8 +550,8 @@ def report(R, extra=(), edges=None, R2=None):
                  f"[{p['lo']:.3f}, {p['hi']:.3f}]  {p['verdict']}")
         if "tail_shift" in p:
             L.append(f"        read every 0.2 s: {p['ratio_0_2_s']:.3f} {p['verdict_0_2_s']}; one per second: "
-                     f"{p['verdict_1_per_s']}; largest shift by a 30 % tail {100 * p['tail_shift']:.2f} %, "
-                     f"room {100 * (abs(math.log(p['ratio'])) - p['h']):.2f} %" if p["ratio"] > 0 else "        no ratio")
+                     f"{p['verdict_1_per_s']}; largest shift by a slow tail {100 * p['tail_shift']:.2f} %, "
+                     f"by the meter's error U on one path {100 * p['meter_shift']:.2f} %, room {100 * (abs(math.log(p['ratio'])) - p['h']):.2f} %" if p["ratio"] > 0 else "        no ratio")
     if R2:
         L += ["", "single readings, one per 0.2 s (A23): sd within the window, first half minus second half (mW, mean of the slots)"]
         for c in FOUR:
@@ -688,6 +704,9 @@ def pilot_rules(segs, rd, clip, X=PILOT1):
     miss = {s: np.array([mean(segs[i][1] + s, segs[i][1] + s + 20) - end[i] for i in use]) for s in SETTLE}
     step = np.array([math.nan if unread_end[i - 1] else end[i] - end[i - 1] for i in use])          # A7
     R["P3_worst_miss_W"] = {s: round(float(np.abs(m).max()), 5) if len(m) else math.nan for s, m in miss.items()}
+    if not X["pulsed"]:                                                                    # A27: decides nothing
+        f_ = lambda s, m: f"{-100 * (miss[s][m] * step[m]).sum() / (step[m] ** 2).sum():+.1f}" if m.any() else "none"  # noqa: E731
+        R["lag_share_percent"] = {s: f"up {f_(s, step > 0)}, down {f_(s, step < 0)}, pooled {f_(s, np.isfinite(step))}" for s in SETTLE}
     settle = 30
     if len(use) < X["need"]:
         R["P3"] = "not decided"
@@ -736,6 +755,8 @@ def pilot_rules(segs, rd, clip, X=PILOT1):
         n += 1
         known = d * float(np.mean(S))
         m = x - known
+        if not X["pulsed"]:                                                      # A28
+            R["U"] = max(R.get("U", 0.0), (abs(m) + lim) / abs(known))
         if not abs(m) <= lim:
             res = "MISSED"
             stop.append(f"P6: {k} misses its known answer by {1e3 * m:+.1f} mW (limit {1e3 * lim:.1f})")
@@ -951,22 +972,29 @@ def simulate2(n=300):
     print(f"made-up pilots with the loads of pilot 2, {n} per row; steps 0.09 W (one core), 0.18 W (two); the display\n"
           "shows the mean of the last 30 ms, new every 0.221 s, in steps of 5.8 mW, reading noise 3 mW.\n"
           "slow = slow drift of the board (sd, mW); T sd = scatter between the loads (sd, mW).\n"
-          "P6 ok = no pulsed load missed and none inconclusive.\n")
-    print("meter                      slow  T sd   go on     time check   P3 stop   P6: ok   inconcl.   missed")
+          "P6 ok = no pulsed load missed and none inconclusive.")
+    print("over 20 % = limit over 20 % of the known answer, counts as missed (A25). lag share = pooled, at 10 s (A27): mean +- sd.\n")
+    print("meter                      slow  T sd   go on     time check   P3 stop   P6: ok   inconcl.   missed     over 20 %   lag share, %")
     for name, kw, w, sd in (
-            ("good", {}, 0, 0.5), ("good", {}, 0, 1.0), ("good", {}, 0, 2.0), ("good", {}, 3, 0.5), ("good", {}, 5, 0.5),
+            ("good", {}, 0, 0.5), ("good", {}, 0, 1.0), ("good", {}, 0, 2.0), ("good", {}, 3, 0.5), ("good", {}, 5, 0.5), ("good", {}, 8, 0.5),
             ("clock 1 s early", dict(late=-1.0), 0, 0.5), ("clock 1 s late", dict(late=1.0), 0, 0.5),
             ("clock 3 s early", dict(late=-3.0), 0, 0.5), ("clock 3 s late", dict(late=3.0), 0, 0.5),
             ("lag 4 s", dict(tau=4.0), 0, 0.5), ("tail 10 %, 60 s", dict(tail=0.1), 0, 0.5),
             ("tail 30 %, 20 s", dict(tail=0.3, tail_s=20.0), 0, 0.5), ("tail 30 %, 60 s", dict(tail=0.3), 0, 0.5),
             ("tail 30 %, 300 s", dict(tail=0.3, tail_s=300.0), 0, 0.5),
+            *((f"tail {a} %, {b} s", dict(tail=a / 100, tail_s=float(b)), 0, 0.5) for a, t in ((50, (60, 120, 300, 600)), (70, (120, 300, 600))) for b in t),
             ("DD80 reads 15 mW high", dict(extra={7: 0.015}), 0, 0.5)):
         r = [fake_pilot2(seed=5000 + k, wander=w / 1e3, sd=sd / 1e3, **kw) for k in range(n)]
         pc = lambda f: f"{100 * sum(bool(f(x)) for x in r) / n:5.1f} %"  # noqa: E731
         p6 = lambda x, y: any(y in z for z in x["P6"])  # noqa: E731
+
+        def share(r):
+            v = [float(x["lag_share_percent"][10].split("pooled ")[1]) for x in r if "lag_share_percent" in x]
+            return f"{np.mean(v):+5.1f} +- {np.std(v):.1f}" if len(v) > 1 else "-"
         print(f"{name:26s} {w:3d}   {sd:.1f}  {pc(lambda x: decision(x) == 'go on')}  {pc(lambda x: 'FAIL' in x['time_check'])}"
               f"      {pc(lambda x: x['P3'].startswith('lag'))}   {pc(lambda x: x['P6'] and all(z.endswith('passed') for z in x['P6']))}"
-              f"  {pc(lambda x: p6(x, 'inconclusive') and not p6(x, 'MISSED'))}    {pc(lambda x: p6(x, 'MISSED'))}")
+              f"  {pc(lambda x: p6(x, 'inconclusive') and not p6(x, 'MISSED') and not p6(x, 'CANNOT'))}    {pc(lambda x: p6(x, 'MISSED'))}"
+              f"    {pc(lambda x: p6(x, 'CANNOT DECIDE'))}     {share(r)}")
     return 0
 
 
@@ -1100,7 +1128,7 @@ def selftest():
 
     print("files: write, read back, clock fit")
 
-    def main_files(s, i, rd, shift=0.0, q=0.006, change=None, cut=None):
+    def main_files(s, i, rd, shift=0.0, q=0.006, change=None, cut=None, U=0.10):
         """through the files; shift: clock misread (s); change(readings), cut: start of a second video"""
         off = 1.7e9
         with tempfile.TemporaryDirectory() as d:
@@ -1119,7 +1147,7 @@ def selftest():
             w("check_frames.csv", [dict(video=x, frames=100, errors=0, all_by_eye=0) for x in ("v1", "v2")])
             w("clock.csv", [dict(video=v(x), pts_s=x, pc_unix_s=f"{off + x + (shift if v(x) == v(9e9) else 0):.4f}") for x in np.arange(1, 4400, 60.0)])
             with open(os.path.join(d, "rules.json"), "w") as f:
-                json.dump(dict(q_W=q, sync=True), f)
+                json.dump(dict(q_W=q, sync=True, **({} if U is None else dict(U=U))), f)
             R = run_main(d, quiet=True)
             with open(os.path.join(d, "e6_analysis.txt")) as f:
                 return R, f.read()
@@ -1176,9 +1204,9 @@ def selftest():
     check("  the other pairs keep theirs", V(R, "X1", "N1") == ("LOSES", "LOSES"))
     mk = lambda v_, r_=0.5: dict(a="a", b="b", metric="E_net", verdict=v_, ratio=r_, h=0.1)  # noqa: E731
 
-    def after(v1, v2, ok_=True, sh=0.0, r_=0.5):
+    def after(v1, v2, ok_=True, sh=0.0, r_=0.5, mt=0.0):
         P1, P2 = mk(v1, r_), mk(v2)
-        guards(dict(pairs=[P1]), dict(pairs=[P2]), dict(ok=ok_), {("a", "b", "E_net"): sh})
+        guards(dict(pairs=[P1]), dict(pairs=[P2]), dict(ok=ok_), {("a", "b", "E_net"): sh}, {("a", "b", "E_net"): mt})
         return P1["verdict"]
     check("it can only weaken", after("NO VERDICT", "WINS") == "NO VERDICT" and after("UNRESOLVED", "WINS").startswith("UNRESOLVED") and
           after("WINS", "NO VERDICT").startswith("UNRESOLVED") and after("WINS", "WINS") == "WINS" and
@@ -1194,11 +1222,11 @@ def selftest():
     ld = fake_loads(s, i)
     R = analyze(s, i, rd, Q_W, True)
     sh = tail_shifts(R, s, i, ld)
-    check("no tail, no shift", max(tail_shifts(R, s, i, ld, tail=0.0).values()) < 1e-12)
-    # the same by brute force: every step of the session leaves 30 % of itself behind
+    check("no tail, no shift", max(tail_shifts(R, s, i, ld, tails=[(0.0, 60.0)]).values()) < 1e-12)
+    # the same by brute force: every step of the session leaves 30 or 70 % of itself behind
     lev = [next((x["P_act"] for x in R["slots"] if x["slot"] == r["slot"]), 3.2) if r["kind"] == "run" else 3.2 for r in ld]
-    got = {}
-    for tau in TAIL_S:
+    got, got30 = {}, {}
+    for part, tau in TAILS:
         for up in (False, True):
             tt = np.arange(0, ld[-1]["t1_s"], 0.05)
             D, miss_, prev, j = np.empty(len(tt)), 0.0, lev[0], 0
@@ -1207,7 +1235,7 @@ def selftest():
                 while j + 1 < len(ld) and x >= ld[j + 1]["t0_s"] - 1e-9:
                     j += 1
                     st = lev[j] - prev
-                    miss_ = 0.0 if up and st < 0 else miss_ + 0.3 * st
+                    miss_ = 0.0 if up and st < 0 else miss_ + part * st
                     prev = lev[j]
                 D[k] = prev - miss_
             mw = lambda a, b: float(D[(tt >= a - 1e-9) & (tt < b - 1e-9)].mean())  # noqa: E731
@@ -1221,8 +1249,13 @@ def selftest():
                     ref = [np.log(base[a_] + 3.2 * (1 - n_)) - np.log(base[b_] + 3.2 * (1 - n_))]
                     d_ = abs(np.mean([math.log(E[r, a_][n_] / E[r, b_][n_]) for r in (1, 2, 3, 4)]) - ref[0])
                     got[a_, b_, met] = max(got.get((a_, b_, met), 0), d_)
+                    if part == 0.30:
+                        got30[a_, b_, met] = max(got30.get((a_, b_, met), 0), d_)
     check("the replay agrees with a step-by-step one", all(abs(got[k] - sh[k]) < 3e-4 for k in sh) and max(sh.values()) > 0.002,
           "largest shift %.2f %%, largest difference %.3f %%" % (100 * max(sh.values()), 100 * max(abs(got[k] - sh[k]) for k in sh)))
+    check("  the 70 % tails of A27 are in it and count: larger than any 30 % tail for some pair", len(TAILS) == 8 and
+          TAILS[5:] == [(0.7, 120.0), (0.7, 300.0), (0.7, 600.0)] and any(sh[k] > got30[k] + 1e-3 for k in sh) and
+          all(sh[k] > got30[k] - 3e-4 for k in sh), "largest 30 %% shift %.2f %%, with 70 %% %.2f %%" % (100 * max(got30.values()), 100 * max(sh.values())))
     k = ("X1000", "T1000", "E_tot")
     n = next(q for q, r in enumerate(ld) if r["kind"] == "wait")
     ld2 = [dict(r) for r in ld]
@@ -1231,11 +1264,29 @@ def selftest():
     ld2[n]["t1_s"] -= 5
     check("  a hole in loads.csv is refused", "hole" in refused(lambda: tail_shifts(R, s, i, ld2)))
     fine5 = fake_session(base, dict(tus, T1000=tus["X1000"] * 3.58 / 3.80 / 1.007), scatter=0.0005, noise=0.001, dt=0.2)
-    R, y = main_files(*fine5)
+    R, y = main_files(*fine5, U=1e-6)
     p_ = next(p for p in R["pairs"] if (p["a"], p["b"], p["metric"]) == k)
     check("a narrow win or loss is marked, a wide one is not", p_["verdict"] == "LOSES, not robust to a slow meter tail" and
           V(R, "X1", "N1") == ("LOSES", "LOSES") and p_["verdict_1_per_s"] == p_["verdict_0_2_s"] == "LOSES" and "not robust" in y,
           f"ratio {p_['ratio']:.4f}, h {100 * p_['h']:.2f} %, shift {100 * p_['tail_shift']:.2f} %")
+    print("main session: the meter's error on a switching load (A28)")
+    sw = ", not robust to the meter's error on a switching load"
+    check("shift just under and at the room; both words together; nothing on UNRESOLVED", after("WINS", "WINS", mt=room - 1e-9) == "WINS" and
+          after("WINS", "WINS", mt=room) == "WINS" + sw and after("LOSES", "LOSES", mt=0.6, r_=2.0) == "LOSES" + sw and
+          after("WINS", "WINS", sh=room, mt=room) == "WINS, not robust to a slow meter tail" + sw and after("LOWER", "LOWER", mt=math.nan) == "LOWER" + sw and
+          after("UNRESOLVED", "UNRESOLVED", mt=9) == "UNRESOLVED" and after("WINS", "LOSES", mt=9) == "UNRESOLVED (depends on sampling)" and
+          after("WINS", "WINS", False, mt=9).startswith("NO VERDICT"))
+    s, i, rd = fake_session(base, tus, scatter=0.0, noise=0.0)
+    mt = meter_shifts(analyze(s, i, rd, Q_W, True), 0.20)
+    check("by hand: E_net -ln(0.8); E_tot from the path with the larger share of dP", abs(mt["X1000", "T1000", "E_net"] - 0.223144) < 1e-6 and
+          abs(mt["X1000", "T1000", "E_tot"] + math.log(1 - 0.2 * 0.60 / 3.80)) < 1e-4 and
+          abs(mt["X1000", "N1000", "E_tot"] + math.log(1 - 0.2 * 0.38 / 3.58)) < 1e-4)
+    close = fake_session(dict(base, N1000=0.38), dict(tus, N1000=tus["X1000"] * 1.25), scatter=0.0005, noise=0.001, dt=0.2)
+    R, y = main_files(*close, U=0.10)
+    R2_, _ = main_files(*close, U=0.30)
+    check("through the files: a win of 20 % holds with U = 10 %; with 30 % only E_net gets the words", V(R, "X1000", "N1000") == ("WINS", "WINS") and
+          V(R2_, "X1000", "N1000") == ("WINS", "WINS" + sw) and headline(R2_["pairs"]).startswith("NOT"), str(V(R2_, "X1000", "N1000")))
+    check("  U missing, 0 or over 40 % in rules.json is refused", all("A28" in refused(lambda: main_files(*s5, U=z)) for z in (None, 0, 0.5)))
     check("q of the main session is 6 mW (A16)", R["B"] == 0.006 and "A16" in refused(lambda: main_files(*s5, q=0.001)))
 
     print("pilot rules")
@@ -1545,6 +1596,21 @@ def selftest():
     r_ = dict(V=np.array([12.0] * 2), A=np.array([0.15] * 2), Wa=np.array([1.8] * 2), Wb=np.array([1.8] * 2), Weye=np.array([np.nan] * 2), eye=np.array([False, True]))
     check("a frame marked x by eye is not readable, also where both programs agree", list(accept(r_, False)[1]) == [True, False])
 
+    print("addendum 4: lag share (A27) and U (A28) of the pilot")
+    lg = lambda R_, s_=10: [float(x.split()[1]) for x in R_["lag_share_percent"][s_].split(", ")]  # noqa: E731
+    rs = [[fake_pilot2(seed=k, **kw) for k in range(20)] for kw in ({}, dict(tail=0.3, tail_s=20.0))]
+    a_, b_ = (np.array([lg(r) for r in q]) for q in rs)
+    check("always printed, five times, up, down and pooled", all(list(r["lag_share_percent"]) == list(SETTLE) for q in rs for r in q) and a_.shape == (20, 3))
+    check("  a good meter gives about 0, a 30 % tail of 20 s about +9 %", np.abs(a_[:, 2]).max() < 3 and abs(b_[:, 2].mean() - 9) < 2.5 and
+          (b_[:, 2] > a_[:, 2].max()).all(), f"pooled {a_[:, 2].mean():+.1f} and {b_[:, 2].mean():+.1f} %")
+    check("  it decides nothing", all(decision(r) == "go on" for q in rs for r in q))
+    check("  not printed after a failed time check", "lag_share_percent" not in fake_pilot2(late=3.0))
+    R = fake_pilot2(extra={7: 0.004})
+    m_ = [[abs(float(z)) for z in re.search(r"= ([-+.\d]+) \+- ([.\d]+) %", x).groups()] for x in R["P6"]]
+    check("U is the largest |miss| + limit in % of the known answer", abs(100 * R["U"] - max(map(sum, m_))) < 0.11 and max(map(sum, m_)) == sum(m_[1]), f"{100 * R['U']:.1f} %, {m_}")
+    R = fake_pilot2(extra={7: 0.004}, busy={7: (0.6, 0.5)})
+    check("  only from judged loads", R["U"] < sum(m_[1]) / 100 - 0.01)
+
     print("addendum 3, pilot 2: a frame every 0.2 s (A21), files, idle test")
     pts = np.cumsum(np.random.default_rng(2).choice([1 / 30, 2 / 30, 1 / 24], 900)).round(6) + 0.4
     k = first_per_step(pts)
@@ -1598,6 +1664,8 @@ def selftest():
     x = pilot2_files()
     check("files: go on, the known answer uses the mean duty of both cores", "DECISION: go on" in x and x.count("% of 9") + x.count("% of 8") == 3
           and "skew_ms = {'3 DD47': 'mean 0.0500, largest 0.1000'" in x)
+    y = re.search(r"^U = (.*)$", x, re.M)
+    check("  it ends with the values for the main session", f'"sync": false, "U": {round(float(y[1]), 4)}}}' in x.splitlines()[-1])
     check("  clock misread by 3 s: time check failed", "TIME CHECK FAILED" in pilot2_files(3.0))
     check("  mean skew 5 ms in the log of one DD: that one inconclusive, go on; 4 ms is still in step", "DECISION: go on" in
           (x := pilot2_files(means=(5.0, 4.0, 0.1))) and "DD47: inconclusive (cores not in step" in x and x.count("not in step") == 1)
@@ -1668,6 +1736,9 @@ def run_main(d, quiet=False):
     to_pc, vw = video_fit(rows(P("clock.csv")))
     if float(rules["q_W"]) != Q_W:
         raise SystemExit("rules.json: q_W is not the 6 mW of A16")
+    U = num(rules.get("U"))
+    if not 0 < U <= 2 * P6_CAP:                            # A25: |miss| <= L <= 20 % in every pilot that goes on
+        raise SystemExit("rules.json: U, the largest (|miss| + limit) / known answer of pilot 2, is missing or impossible (A28)")
     rr = rows(P("readings.csv"))
     check_frames(d, {r["video"] for r in rr})                                             # A29
     clock_spread(rows(P("clock.csv")), rr)                                                # A8
@@ -1678,7 +1749,7 @@ def run_main(d, quiet=False):
     slots, idles, sync = rows(P("slots.csv")), rows(P("idles.csv")), bool(rules["sync"])
     R, R2 = analyze(slots, idles, rd, Q_W, sync), analyze(slots, idles, fine, Q_W, sync, fine=True)
     edges = edge_check(slots, rd, *accept(rd, sync))
-    guards(R, R2, edges, tail_shifts(R, slots, idles, rows(P("loads.csv"))))
+    guards(R, R2, edges, tail_shifts(R, slots, idles, rows(P("loads.csv"))), meter_shifts(R, U))
     txt = report(R, [f"rules {rules}; PC-to-board clock fit: largest residual {1e3 * worst:.0f} ms; "
                    f"video to PC clock: {1e3 * vw:.0f} ms"], edges, R2)
     write_csv(P("e6_slots.csv"), R["slots"])
@@ -1791,6 +1862,8 @@ def run_pilot(d, quiet=False, segs=None, skew=None):
         f"{k} = {v}\n" for k, v in R.items())
     txt += (f"clock fit residual: PC to board {1e3 * worst:.0f} ms, video to PC {1e3 * vw:.0f} ms; "
             f"readings at most {1e3 * off:.0f} ms after their {'step of 0.2 s' if two else 'whole second'}\nDECISION: {what}\n")
+    if two and what == "go on":
+        txt += "rules.json of the main session: " + json.dumps(dict(q_W=R["q_W"], sync=bool(R["sync"]), U=round(R["U"], 4))) + "\n"
     with open(P("e6_pilot_rules.txt"), "w", newline="\n") as f:
         f.write(txt)
     if not quiet:
