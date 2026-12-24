@@ -1,0 +1,44 @@
+md5 gate PASS (25 files)
+helpers: 44136bf26c4a619379f62dae2aed10e8  libe6.so 19c8b487673a0fb6c8fb3281fdc46f25  e6_load 
+[64222.063] WAIT                  loading the overlay
+x1b overlay loaded: INFO 0x08200808 FCLK0 100.0 MHz
+[64233.216] WAIT                  Close the browser tab. Start the recording.
+[64236.221] IDLE   i0             idle
+[64239.225] RUN    T-1            two cores busy
+   cpu 0 wall 3.0000 cpu_s 2.9547 duty 0.98491 rc 0 x 3141555937
+   cpu 1 wall 3.0000 cpu_s 2.9910 duty 0.99701 rc 0 x 3638535633
+[64242.235] IDLE   i2             idle
+[64245.240] RUN    DD47-2         both cores half busy (47 ms)
+   cpu 0 wall 3.0081 cpu_s 1.4870 duty 0.49435 rc 0 x 3532138977
+   cpu 1 wall 3.0081 cpu_s 1.4839 duty 0.49330 rc 0 x 2337637185
+   skew_ms 4.5742 mean 0.0946 periods 64
+[64248.277] IDLE   i4             idle
+[64251.282] RUN    S-3            one core busy
+   cpu 0 wall 3.0000 cpu_s 2.9997 duty 0.99989 rc 0 x 1761434193
+[64254.292] IDLE   i6             idle
+[64257.297] RUN    DD80-4         both cores half busy (80 ms)
+   cpu 0 wall 3.0401 cpu_s 1.5050 duty 0.49504 rc 0 x 186852049
+   cpu 1 wall 3.0401 cpu_s 1.5156 duty 0.49853 rc 0 x 1567886881
+   skew_ms 0.0067 mean 0.0013 periods 38
+[64260.366] IDLE   i8             idle
+[64263.371] RUN    T-5            two cores busy
+   cpu 0 wall 3.0000 cpu_s 2.9801 duty 0.99336 rc 0 x 779248289
+   cpu 1 wall 3.0000 cpu_s 2.9656 duty 0.98852 rc 0 x 103688529
+[64266.383] IDLE   i10            idle
+[64269.388] RUN    DD41-6         both cores half busy (41 ms)
+   cpu 0 wall 3.0341 cpu_s 1.5115 duty 0.49817 rc 0 x 2744293441
+   cpu 1 wall 3.0341 cpu_s 1.5119 duty 0.49830 rc 0 x 3494354865
+   skew_ms 0.0077 mean 0.0014 periods 74
+[64272.451] IDLE   i12            idle
+[64275.456] RUN    S-7            one core busy
+   cpu 0 wall 3.0000 cpu_s 2.9997 duty 0.99990 rc 0 x 2429596417
+[64278.465] IDLE   i14            idle
+[64281.470] RUN    T-8            two cores busy
+   cpu 0 wall 3.0000 cpu_s 2.9938 duty 0.99795 rc 0 x 3110816977
+   cpu 1 wall 3.0000 cpu_s 2.9687 duty 0.98957 rc 0 x 264088721
+[64284.479] IDLE   i16            idle
+disturbed segments (busy minus duty over 3 %; A24): none
+[64287.484] END                   Pilot finished. Stop the recording.
+segments 17 of 17
+RESULT: PASS (SHORT TEST)
+EXIT 0

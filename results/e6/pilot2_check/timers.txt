@@ -1,0 +1,48 @@
+Thu Dec 24 09:33:26 PM UTC 2026
+== systemctl list-timers
+NEXT                        LEFT          LAST                        PASSED       UNIT                         ACTIVATES
+Thu 2026-12-24 23:06:36 UTC 1h 33min left Thu 2026-12-24 11:57:55 UTC 9h ago       motd-news.timer              motd-news.service
+Thu 2026-12-24 23:28:43 UTC 1h 55min left Thu 2026-12-24 17:14:19 UTC 4h 19min ago ua-timer.timer               ua-timer.service
+Fri 2026-12-25 00:00:00 UTC 2h 26min left n/a                         n/a          dpkg-db-backup.timer         dpkg-db-backup.service
+Fri 2026-12-25 00:00:00 UTC 2h 26min left Thu 2026-12-24 00:00:22 UTC 21h ago      logrotate.timer              logrotate.service
+Fri 2026-12-25 00:25:55 UTC 2h 52min left Thu 2026-12-24 06:17:56 UTC 15h ago      apt-daily.timer              apt-daily.service
+Fri 2026-12-25 03:33:19 UTC 5h 59min left Thu 2026-12-24 03:33:19 UTC 18h ago      systemd-tmpfiles-clean.timer systemd-tmpfiles-clean.service
+Fri 2026-12-25 06:04:50 UTC 8h left       Thu 2026-12-24 06:26:57 UTC 15h ago      apt-daily-upgrade.timer      apt-daily-upgrade.service
+Fri 2026-12-25 11:29:07 UTC 13h left      Thu 2026-12-24 10:42:09 UTC 10h ago      man-db.timer                 man-db.service
+Sun 2026-12-27 03:10:09 UTC 2 days left   Sun 2026-12-20 03:10:37 UTC 4 days ago   e2scrub_all.timer            e2scrub_all.service
+Mon 2026-12-28 01:39:51 UTC 3 days left   Tue 2026-12-22 05:31:00 UTC 2 days ago   fstrim.timer                 fstrim.service
+
+10 timers listed.
+Pass --all to see loaded but inactive timers, too.
+== board files against e6_manifest.txt
+1d620032bf9d840e60496e1b222418b9  e6_manifest.txt
+e6_power.py: OK
+e6_plan.py: OK
+e6_pilot.py: OK
+e6_idle.py: OK
+e6_status.py: OK
+e6_glue.c: OK
+e6_load.c: OK
+build_e6.sh: OK
+run_e6.sh: OK
+run_pilot.sh: OK
+run_idle.sh: OK
+boot_check.sh: OK
+x4_chost.py: OK
+x4_layout.py: OK
+x1b_kacc.py: OK
+x1a_lean.py: OK
+e5_timing.py: OK
+e3d_mlp.py: OK
+golden_model.py: OK
+quantize.py: OK
+data.py: OK
+x4_chost/libx4.so: OK
+accel.bit: OK
+accel.hwh: OK
+e4_data.npz: OK
+== must not exist before the film
+ls: cannot access 'out_pilot': No such file or directory
+ls: cannot access 'out_idle': No such file or directory
+ls: cannot access 'pilot_log.txt': No such file or directory
+ls: cannot access 'idle_log.txt': No such file or directory

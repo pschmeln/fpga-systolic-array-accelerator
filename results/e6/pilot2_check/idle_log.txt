@@ -1,0 +1,29 @@
+md5 gate PASS (25 files)
+helpers: 44136bf26c4a619379f62dae2aed10e8  libe6.so 19c8b487673a0fb6c8fb3281fdc46f25  e6_load 
+[64300.668] WAIT                  loading the overlay
+x1b overlay loaded: INFO 0x08200808 FCLK0 100.0 MHz
+system jobs due within 20 min: []
+[64312.346] WAIT                  Start the display on the PC now
+[64313.349] WAIT                  Close the browser tab. Start the recording.
+[64373.411] IDLE   x1b_1          idle, x1b overlay
+x1b_1: 120.100 s, cores 0.01 / 0.02 % busy
+[64493.512] WAIT                  loading the base overlay. Touch nothing.
+base overlay loaded: 21 IPs, FCLK0 100.0 MHz
+[64516.651] IDLE   base           idle, base overlay
+base: 120.100 s, cores 0.02 / 0.01 % busy
+[64636.752] WAIT                  loading the x1b overlay. Touch nothing.
+x1b overlay loaded: INFO 0x08200808 FCLK0 100.0 MHz
+[64639.114] IDLE   x1b_2          idle, x1b overlay again
+x1b_2: 120.100 s, cores 0.07 / 0.11 % busy
+[64759.215] PROMPT cable in       Plug the micro-USB cable in: small plug into the board, then the big plug into the PC. Hands off. Then press P.
+[64761.421] command from the display: {'cmd': 'PRESENT', 'slot': 'cable in', 'kind': 'PROMPT'}
+[64761.422] IDLE   usb            idle, micro-USB cable plugged in
+usb: 60.060 s, cores 0.00 / 0.03 % busy
+[64821.484] PROMPT cable out      Take the micro-USB cable out: at the PC first, then at the board. Then press P.
+[64823.690] command from the display: {'cmd': 'PRESENT', 'slot': 'cable out', 'kind': 'PROMPT'}
+[64823.690] WAIT                  last check. Touch nothing.
+at the end: x1b overlay loaded: INFO 0x08200808 FCLK0 100.0 MHz
+[64824.756] END                   Idle test finished. Stop the recording. Is the micro-USB cable out?
+parts 4 of 4
+RESULT: PASS
+EXIT 0

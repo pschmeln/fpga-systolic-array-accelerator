@@ -1,0 +1,191 @@
+md5 gate PASS (25 files)
+helpers: 44136bf26c4a619379f62dae2aed10e8  libe6.so 19c8b487673a0fb6c8fb3281fdc46f25  e6_load 
+== E6 dry start 2026-12-24 21:19:12 UTC   21:19:12 up 18:01,  1 user,  load average: 0.12, 0.16, 0.32
+mode dry  *** DRY RUN: no meter, shortened slots, NOT a measurement ***
+parameters {"settle_s": 1.0, "act_win_s": 12.0, "idle_win_s": 2.0, "warmup_s": 2.0, "gap_min_s": 0.0}  seed of the start delays 1798147162
+[64880.574] WAIT                  loading
+md5 gates: {'accel.bit': True, 'accel.hwh': True, 'e4_data.npz': True, 'x4_chost/libx4.so': True}
+overlay: INFO 0x08200808 MMAX 1024 FCLK0 100.0
+golden: board = PC True, scores SHA 14c48cfdac2a5d3f, checksum 0xbdb79d67ffd71015
+checksum control: {'golden accepted': True, 'poison written': True, 'poison rejected': True, 'one wrong score rejected': True, 'stale batch rejected': True, 'two swapped images rejected': True}
+timed jobs of the image due within 27 min: []
+  C1 before the session X1000    PASS  bit-exact 10000/10000 correct 9801 poison left 0 rc>=0 True  1.0 s
+  C1 before the session N1000    PASS  bit-exact 10000/10000 correct 9801 poison left 0 rc>=0 True  1.3 s
+  C1 before the session T1000    PASS  bit-exact 10000/10000 correct 9801 poison left 0 rc>=0 True  0.9 s
+  C1 before the session X1       PASS  bit-exact 10000/10000 correct 9801 poison left 0 rc>=0 True  3.4 s
+  C1 before the session N1       PASS  bit-exact 10000/10000 correct 9801 poison left 0 rc>=0 True  1.4 s
+  C1 before the session K1000    PASS  bit-exact 10000/10000 correct 9801 poison left 0 rc>=0 True  4.0 s
+  C1 before the session L1000    PASS  bit-exact 10000/10000 correct 9801 poison left 0 rc>=0 True  5.6 s
+  C1 before the session X1000c1  PASS  bit-exact 10000/10000 correct 9801 poison left 0 rc>=0 True  1.0 s
+  C1 before the session N1000c1  PASS  bit-exact 10000/10000 correct 9801 poison left 0 rc>=0 True  1.4 s
+overlay: INFO 0x08200808 MMAX 1024 FCLK0 100.0
+[64975.586] WAIT                  Warm-up. Start the recording.
+[64977.591] IDLE   round 1        idle
+[64981.177] RUN    01-X1000       round 1, slot 01-X1000
+[64994.276] IDLE   01-X1000       idle
+      01-X1000: 24 passes in the window, busy 100.0/0.0 %, glue 0.395 %
+[64997.689] RUN    02-N1000       round 1, slot 02-N1000
+[65011.205] IDLE   02-N1000       idle
+      02-N1000: 14 passes in the window, busy 100.0/0.2 %, glue 0.201 %
+[65014.597] RUN    03-SHAM        round 1, slot 03-SHAM
+[65027.611] IDLE   03-SHAM        idle
+      03-SHAM: 0 passes in the window, busy 0.1/0.0 %, glue 0.000 %
+[65031.393] RUN    04-X1          round 1, slot 04-X1
+[65045.865] IDLE   04-X1          idle
+      04-X1: 3 passes in the window, busy 100.0/0.0 %, glue 0.058 %
+[65049.447] RUN    05-N1          round 1, slot 05-N1
+[65062.871] IDLE   05-N1          idle
+      05-N1: 11 passes in the window, busy 100.0/0.1 %, glue 0.163 %
+[65066.769] RUN    06-T1000       round 1, slot 06-T1000
+[65079.922] IDLE   06-T1000       idle
+      06-T1000: 28 passes in the window, busy 97.3/99.2 %, glue 0.381 %
+[65083.374] RUN    07-K1000       round 1, slot 07-K1000
+[65099.387] IDLE   07-K1000       idle
+      07-K1000: 3 passes in the window, busy 100.0/0.0 %, glue 0.076 %
+[65102.539] RUN    08-L1000       round 1, slot 08-L1000
+[65117.686] IDLE   08-L1000       idle
+      08-L1000: 1 passes in the window, busy 100.0/0.0 %, glue 0.045 %
+[65120.709] GAP                   Stop the recording and start a new one now.
+  C1 after round 1 X1000    PASS  bit-exact 10000/10000 correct 9801 poison left 0 rc>=0 True  1.0 s
+  C1 after round 1 N1000    PASS  bit-exact 10000/10000 correct 9801 poison left 0 rc>=0 True  1.3 s
+  C1 after round 1 T1000    PASS  bit-exact 10000/10000 correct 9801 poison left 0 rc>=0 True  0.9 s
+  C1 after round 1 X1       PASS  bit-exact 10000/10000 correct 9801 poison left 0 rc>=0 True  3.4 s
+  C1 after round 1 N1       PASS  bit-exact 10000/10000 correct 9801 poison left 0 rc>=0 True  1.4 s
+  C1 after round 1 K1000    PASS  bit-exact 10000/10000 correct 9801 poison left 0 rc>=0 True  3.8 s
+  C1 after round 1 L1000    PASS  bit-exact 10000/10000 correct 9801 poison left 0 rc>=0 True  5.7 s
+  C1 after round 1 X1000c1  PASS  bit-exact 10000/10000 correct 9801 poison left 0 rc>=0 True  1.0 s
+  C1 after round 1 N1000c1  PASS  bit-exact 10000/10000 correct 9801 poison left 0 rc>=0 True  1.4 s
+overlay: INFO 0x08200808 MMAX 1024 FCLK0 100.0
+timed jobs of the image due within 27 min: []
+[65141.204] IDLE   round 2        idle
+[65144.769] RUN    09-L1000       round 2, slot 09-L1000
+[65159.926] IDLE   09-L1000       idle
+      09-L1000: 1 passes in the window, busy 100.0/0.2 %, glue 0.045 %
+[65163.108] RUN    10-K1000       round 2, slot 10-K1000
+[65179.127] IDLE   10-K1000       idle
+      10-K1000: 3 passes in the window, busy 100.0/0.0 %, glue 0.073 %
+[65182.692] RUN    11-T1000       round 2, slot 11-T1000
+[65195.845] IDLE   11-T1000       idle
+      11-T1000: 28 passes in the window, busy 97.2/99.2 %, glue 0.382 %
+[65199.464] RUN    12-N1          round 2, slot 12-N1
+[65212.888] IDLE   12-N1          idle
+      12-N1: 11 passes in the window, busy 100.0/0.0 %, glue 0.164 %
+[65216.166] RUN    13-X1          round 2, slot 13-X1
+[65230.637] IDLE   13-X1          idle
+      13-X1: 3 passes in the window, busy 100.0/0.0 %, glue 0.058 %
+[65234.265] RUN    14-SHAM        round 2, slot 14-SHAM
+[65247.279] IDLE   14-SHAM        idle
+      14-SHAM: 0 passes in the window, busy 0.1/0.0 %, glue 0.000 %
+[65250.406] RUN    15-N1000       round 2, slot 15-N1000
+[65263.919] IDLE   15-N1000       idle
+      15-N1000: 14 passes in the window, busy 100.0/0.0 %, glue 0.201 %
+[65267.358] RUN    16-X1000       round 2, slot 16-X1000
+[65280.458] IDLE   16-X1000       idle
+      16-X1000: 24 passes in the window, busy 100.0/0.0 %, glue 0.392 %
+[65283.766] RUN    17-X1000c1     round 2, slot 17-X1000c1
+[65297.222] IDLE   17-X1000c1     idle
+      17-X1000c1: 23 passes in the window, busy 0.0/100.0 %, glue 0.401 %
+[65301.004] RUN    18-N1000c1     round 2, slot 18-N1000c1
+[65314.813] IDLE   18-N1000c1     idle
+      18-N1000c1: 13 passes in the window, busy 0.0/100.0 %, glue 0.199 %
+[65317.864] GAP                   Stop the recording and start a new one now.
+  C1 after round 2 X1000    PASS  bit-exact 10000/10000 correct 9801 poison left 0 rc>=0 True  1.0 s
+  C1 after round 2 N1000    PASS  bit-exact 10000/10000 correct 9801 poison left 0 rc>=0 True  1.3 s
+  C1 after round 2 T1000    PASS  bit-exact 10000/10000 correct 9801 poison left 0 rc>=0 True  0.9 s
+  C1 after round 2 X1       PASS  bit-exact 10000/10000 correct 9801 poison left 0 rc>=0 True  3.4 s
+  C1 after round 2 N1       PASS  bit-exact 10000/10000 correct 9801 poison left 0 rc>=0 True  1.4 s
+  C1 after round 2 K1000    PASS  bit-exact 10000/10000 correct 9801 poison left 0 rc>=0 True  3.8 s
+  C1 after round 2 L1000    PASS  bit-exact 10000/10000 correct 9801 poison left 0 rc>=0 True  5.6 s
+  C1 after round 2 X1000c1  PASS  bit-exact 10000/10000 correct 9801 poison left 0 rc>=0 True  1.0 s
+  C1 after round 2 N1000c1  PASS  bit-exact 10000/10000 correct 9801 poison left 0 rc>=0 True  1.4 s
+overlay: INFO 0x08200808 MMAX 1024 FCLK0 100.0
+timed jobs of the image due within 27 min: []
+[65338.278] IDLE   round 3        idle
+[65342.091] RUN    19-N1000       round 3, slot 19-N1000
+[65355.604] IDLE   19-N1000       idle
+      19-N1000: 14 passes in the window, busy 100.0/0.0 %, glue 0.200 %
+[65359.125] RUN    20-X1000       round 3, slot 20-X1000
+[65372.225] IDLE   20-X1000       idle
+      20-X1000: 24 passes in the window, busy 100.0/0.0 %, glue 0.392 %
+[65376.113] RUN    21-L1000       round 3, slot 21-L1000
+[65391.193] IDLE   21-L1000       idle
+      21-L1000: 1 passes in the window, busy 100.0/0.0 %, glue 0.046 %
+[65395.050] RUN    22-N1          round 3, slot 22-N1
+[65408.477] IDLE   22-N1          idle
+      22-N1: 11 passes in the window, busy 100.0/0.0 %, glue 0.163 %
+[65412.388] RUN    23-SHAM        round 3, slot 23-SHAM
+[65425.402] IDLE   23-SHAM        idle
+      23-SHAM: 0 passes in the window, busy 0.2/0.1 %, glue 0.000 %
+[65428.506] RUN    24-K1000       round 3, slot 24-K1000
+[65444.517] IDLE   24-K1000       idle
+      24-K1000: 3 passes in the window, busy 100.0/0.0 %, glue 0.075 %
+[65447.934] RUN    25-X1          round 3, slot 25-X1
+[65462.407] IDLE   25-X1          idle
+      25-X1: 3 passes in the window, busy 100.0/0.0 %, glue 0.058 %
+[65465.421] RUN    26-T1000       round 3, slot 26-T1000
+[65478.573] IDLE   26-T1000       idle
+      26-T1000: 28 passes in the window, busy 97.3/99.2 %, glue 0.382 %
+[65481.625] GAP                   Stop the recording and start a new one now.
+  C1 after round 3 X1000    PASS  bit-exact 10000/10000 correct 9801 poison left 0 rc>=0 True  1.0 s
+  C1 after round 3 N1000    PASS  bit-exact 10000/10000 correct 9801 poison left 0 rc>=0 True  1.3 s
+  C1 after round 3 T1000    PASS  bit-exact 10000/10000 correct 9801 poison left 0 rc>=0 True  0.9 s
+  C1 after round 3 X1       PASS  bit-exact 10000/10000 correct 9801 poison left 0 rc>=0 True  3.4 s
+  C1 after round 3 N1       PASS  bit-exact 10000/10000 correct 9801 poison left 0 rc>=0 True  1.4 s
+  C1 after round 3 K1000    PASS  bit-exact 10000/10000 correct 9801 poison left 0 rc>=0 True  3.8 s
+  C1 after round 3 L1000    PASS  bit-exact 10000/10000 correct 9801 poison left 0 rc>=0 True  5.6 s
+  C1 after round 3 X1000c1  PASS  bit-exact 10000/10000 correct 9801 poison left 0 rc>=0 True  1.0 s
+  C1 after round 3 N1000c1  PASS  bit-exact 10000/10000 correct 9801 poison left 0 rc>=0 True  1.4 s
+overlay: INFO 0x08200808 MMAX 1024 FCLK0 100.0
+timed jobs of the image due within 27 min: []
+[65502.005] IDLE   round 4        idle
+[65505.306] RUN    27-T1000       round 4, slot 27-T1000
+[65518.461] IDLE   27-T1000       idle
+      27-T1000: 28 passes in the window, busy 97.3/99.2 %, glue 0.384 %
+[65521.799] RUN    28-X1          round 4, slot 28-X1
+[65536.271] IDLE   28-X1          idle
+      28-X1: 3 passes in the window, busy 100.0/0.0 %, glue 0.057 %
+[65539.408] RUN    29-K1000       round 4, slot 29-K1000
+[65555.437] IDLE   29-K1000       idle
+      29-K1000: 3 passes in the window, busy 100.0/0.1 %, glue 0.076 %
+[65558.934] RUN    30-SHAM        round 4, slot 30-SHAM
+[65571.948] IDLE   30-SHAM        idle
+      30-SHAM: 0 passes in the window, busy 0.0/0.0 %, glue 0.000 %
+[65575.288] RUN    31-N1          round 4, slot 31-N1
+[65588.715] IDLE   31-N1          idle
+      31-N1: 11 passes in the window, busy 100.0/0.0 %, glue 0.162 %
+[65592.693] RUN    32-L1000       round 4, slot 32-L1000
+[65607.489] IDLE   32-L1000       idle
+      32-L1000: 1 passes in the window, busy 100.0/0.2 %, glue 0.046 %
+[65610.721] RUN    33-X1000       round 4, slot 33-X1000
+[65623.820] IDLE   33-X1000       idle
+      33-X1000: 24 passes in the window, busy 100.0/0.0 %, glue 0.392 %
+[65626.969] RUN    34-N1000       round 4, slot 34-N1000
+[65640.484] IDLE   34-N1000       idle
+      34-N1000: 14 passes in the window, busy 100.0/0.1 %, glue 0.202 %
+[65643.580] GAP                   Stop the recording and start a new one now.
+  C1 after round 4 X1000    PASS  bit-exact 10000/10000 correct 9801 poison left 0 rc>=0 True  0.9 s
+  C1 after round 4 N1000    PASS  bit-exact 10000/10000 correct 9801 poison left 0 rc>=0 True  1.3 s
+  C1 after round 4 T1000    PASS  bit-exact 10000/10000 correct 9801 poison left 0 rc>=0 True  0.9 s
+  C1 after round 4 X1       PASS  bit-exact 10000/10000 correct 9801 poison left 0 rc>=0 True  3.4 s
+  C1 after round 4 N1       PASS  bit-exact 10000/10000 correct 9801 poison left 0 rc>=0 True  1.4 s
+  C1 after round 4 K1000    PASS  bit-exact 10000/10000 correct 9801 poison left 0 rc>=0 True  3.8 s
+  C1 after round 4 L1000    PASS  bit-exact 10000/10000 correct 9801 poison left 0 rc>=0 True  5.6 s
+  C1 after round 4 X1000c1  PASS  bit-exact 10000/10000 correct 9801 poison left 0 rc>=0 True  1.0 s
+  C1 after round 4 N1000c1  PASS  bit-exact 10000/10000 correct 9801 poison left 0 rc>=0 True  1.4 s
+overlay: INFO 0x08200808 MMAX 1024 FCLK0 100.0
+timed jobs of the image due within 27 min: []
+timed jobs of the image due within 27 min: []
+[65664.677] END                   Session finished. Stop the recording.
+slots 34, void 0, passes 459, passes not correct 0
+glue X1000    max 0.395 % of the time (PASS < 0.5 %)
+glue N1000    max 0.202 % of the time (PASS < 0.5 %)
+glue T1000    max 0.384 % of the time (PASS < 0.5 %)
+glue X1       max 0.058 % of the time (PASS < 0.5 %)
+glue N1       max 0.164 % of the time (PASS < 0.5 %)
+glue K1000    max 0.076 % of the time (PASS < 0.5 %)
+glue L1000    max 0.046 % of the time (PASS < 0.5 %)
+glue X1000c1  max 0.401 % of the time (PASS < 0.5 %)
+glue N1000c1  max 0.199 % of the time (PASS < 0.5 %)
+RESULT: PASS (DRY RUN, no power data)
+== end 2026-12-24 21:32:28 UTC
+EXIT 0

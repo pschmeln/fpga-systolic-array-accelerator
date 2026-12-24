@@ -1,0 +1,16 @@
+md5 gate PASS (25 files)
+helpers: 44136bf26c4a619379f62dae2aed10e8  libe6.so 19c8b487673a0fb6c8fb3281fdc46f25  e6_load 
+[62558.012] WAIT                  loading the overlay
+x1b overlay loaded: INFO 0x08200808 FCLK0 100.0 MHz
+system jobs due within 26 min: []
+[62569.761] WAIT                  Start the display on the PC now
+[62870.166] FAIL                  RuntimeError: no display connected within 5 min
+segments 0 of 17
+RESULT: FAIL
+Traceback (most recent call last):
+  File "/home/xilinx/jupyter_notebooks/e6/e6_pilot.py", line 149, in <module>
+    sys.exit(main(sys.argv[1:]))
+  File "/home/xilinx/jupyter_notebooks/e6/e6_pilot.py", line 102, in main
+    raise RuntimeError(f"no display connected within {DISPLAY_S // 60} min")
+RuntimeError: no display connected within 5 min
+EXIT 1

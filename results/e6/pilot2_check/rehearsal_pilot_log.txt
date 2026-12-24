@@ -1,0 +1,46 @@
+md5 gate PASS (25 files)
+helpers: 44136bf26c4a619379f62dae2aed10e8  libe6.so 19c8b487673a0fb6c8fb3281fdc46f25  e6_load 
+[62942.085] WAIT                  loading the overlay
+x1b overlay loaded: INFO 0x08200808 FCLK0 100.0 MHz
+system jobs due within 26 min: []
+[62953.417] WAIT                  Start the display on the PC now
+[62954.922] WAIT                  Close the browser tab. Start the recording.
+[63014.983] IDLE   i0             idle
+[63135.042] RUN    T-1            two cores busy
+   cpu 0 wall 60.0000 cpu_s 59.9273 duty 0.99879 rc 0 x 216496785
+   cpu 1 wall 60.0000 cpu_s 59.9431 duty 0.99905 rc 0 x 1529612769
+[63195.052] IDLE   i2             idle
+[63255.114] RUN    DD47-2         both cores half busy (47 ms)
+   cpu 0 wall 90.0051 cpu_s 44.9052 duty 0.49892 rc 0 x 77316513
+   cpu 1 wall 90.0051 cpu_s 44.9111 duty 0.49898 rc 0 x 2922864641
+   skew_ms 0.3192 mean 0.0017 periods 1915
+[63345.149] IDLE   i4             idle
+[63405.211] RUN    S-3            one core busy
+   cpu 0 wall 60.0000 cpu_s 59.9945 duty 0.99991 rc 0 x 293092209
+[63465.220] IDLE   i6             idle
+[63525.282] RUN    DD80-4         both cores half busy (80 ms)
+   cpu 0 wall 90.0001 cpu_s 44.9442 duty 0.49938 rc 0 x 2094974209
+   cpu 1 wall 90.0001 cpu_s 44.9440 duty 0.49938 rc 0 x 3373531937
+   skew_ms 0.0127 mean 0.0021 periods 1125
+[63615.312] IDLE   i8             idle
+[63675.374] RUN    T-5            two cores busy
+   cpu 0 wall 60.0000 cpu_s 59.9877 duty 0.99979 rc 0 x 1610404241
+   cpu 1 wall 60.0000 cpu_s 59.9888 duty 0.99981 rc 0 x 1702124209
+[63735.384] IDLE   i10            idle
+[63795.446] RUN    DD41-6         both cores half busy (41 ms)
+   cpu 0 wall 90.0361 cpu_s 44.9079 duty 0.49878 rc 0 x 2991839985
+   cpu 1 wall 90.0361 cpu_s 44.9103 duty 0.49880 rc 0 x 2490757521
+   skew_ms 0.0962 mean 0.0015 periods 2196
+[63885.512] IDLE   i12            idle
+[63945.574] RUN    S-7            one core busy
+   cpu 0 wall 60.0000 cpu_s 59.9941 duty 0.99990 rc 0 x 3367019233
+[64005.583] IDLE   i14            idle
+[64065.645] RUN    T-8            two cores busy
+   cpu 0 wall 60.0000 cpu_s 59.9833 duty 0.99972 rc 0 x 1189734561
+   cpu 1 wall 60.0000 cpu_s 59.9894 duty 0.99982 rc 0 x 3393515777
+[64125.655] IDLE   i16            idle
+disturbed segments (limit 3 %): ['segment 14 idle: core 1 5.3 % busy']
+[64185.717] END                   Pilot finished. Stop the recording. A segment was disturbed: tell the Worker.
+segments 17 of 17
+RESULT: PASS
+EXIT 0

@@ -15,7 +15,7 @@ no array or CPU power in this folder: the pilot runs only idle and made-up loads
 | Addendum 3: `analysis_addendum_3_2026-12-24.txt` (A15-A23, idle test): pilot 2 and main session | committed alone, before its code and before pilot 2; **written after pilot 1 was seen, so not blind** |
 | Addendum 4: `analysis_addendum_4_2026-12-24.txt` (A24-A29) | committed alone (bb8a29f), before its code and before pilot 2 is filmed; **written after pilot 1 was seen** |
 | Main-session guards in the analysis: tail guard A10 with A27, time check A22, second reading A23, meter error on a switching load A28 | in the code with self-test cases, before any reading of the main session |
-| Pilot 2 (new load list, both cores pulsed together) | analysis ready; not run |
+| Pilot 2 (new load list, both cores pulsed together) and idle test | analysis and board programs ready, rehearsed on the board without the meter 2026-12-24 (`pilot2_check/`); not filmed |
 | Check of the board before the pilot | done 2026-12-23, `pilot_check/`, all four points pass |
 | Pilot (idle and synthetic loads, filmed meter) | run 2026-12-24; board side passes, film read; **time check failed**, P3 and P6 not evaluated |
 | Readers of the filmed meter: `python/e6_reader_a.py`, `e6_reader_b.py`, `e6_frames.py` | committed (529e461) before any rule was run on their output |
@@ -262,6 +262,36 @@ How the film was read:
 - 14 photos of the meter's pages exist. None was opened: they carry no time, so it cannot be shown that they
   were taken before `boot_check.sh`, after which the MAX page must stay unread.
 
+## Board programs of pilot 2 and the idle test, checked without the meter (2026-12-24, NOT a measurement)
+
+Programs of commits 053ed06 and 01d608b (the second one brings rule A24), files in `pilot2_check/`. No meter was read. The
+finished pilot 1 stays on the board as `out_pilot1`.
+
+- **`run_pilot.sh`:** the 17 loads of A17. In a pulsed load both cores start each busy half from one shared start time
+  (`e6_load duty2`). `segments.csv` has the duty of each core and the largest skew, `pilot_log.txt` also the mean skew.
+- **`run_idle.sh`:** the idle test, its own program, log and display log. It loads the overlays itself between the parts
+  (x1b, base, x1b) and asks for the micro-USB cable on the display; the operator presses P. At the end, and after any
+  error, the x1b overlay is loaded again and its INFO register and clock are checked.
+- Both wait for the board's own timed jobs (26 and 20 minutes ahead) and give up if no display connects within 5 minutes.
+
+| Check on the board | Result | File |
+| --- | --- | --- |
+| md5 gate | 25 of 25 files | every log |
+| Pilot, full length, display connected | 17 of 17 segments, `EXIT 0`; 20.5 min from the display's connection to `END` | `rehearsal_*` |
+| True duty, core 0 / core 1 | S 0.9999 / 0; T 0.9988 to 0.9998; DD47 0.49892 / 0.49898; DD80 0.49938 / 0.49938; DD41 0.49878 / 0.49880 | `rehearsal_segments.csv` |
+| Skew between the cores, mean (limit 4 ms, A26) / largest | DD47 0.0017 / 0.319 ms; DD80 0.0021 / 0.013 ms; DD41 0.0015 / 0.096 ms; 1915, 1125 and 2196 periods | `rehearsal_pilot_log.txt` |
+| Short pilot (3 s segments) with the final program | 17 of 17, `EXIT 0`, none disturbed; mean skew at most 0.095 ms, one late wake-up of 4.6 ms | `short_*` |
+| No display | gives up after 5 min, `EXIT 1`; the next start keeps that attempt under another name | `no_display_pilot_log.txt` |
+| Idle test, full length | parts of 120, 120, 120 and 60 s, no core over 0.11 % busy; overlays x1b, base, x1b, and x1b again at the end; `EXIT 0`. The key P came from a test program, **no cable was plugged in** | `idle_*` |
+| Correctness after the overlay changes: a third dry run of the session program | C1 45 / 45 bit-exact on 10,000 / 10,000, 9,801 correct; C2 459 / 459 passes correct; 34 slots, none void; `EXIT 0` | `dry_*` |
+
+**The rehearsal was disturbed, by a login.** In segment 14 the author logged in to look at the log: core 1 was 5.3 %
+busy, the program said so, and `e6_analyze.py board` on the real files answers "REPEAT". So one short login is enough to
+spoil a pilot; nobody may be logged in while it is filmed. The program of the rehearsal still had the older rule (idle cores only);
+this segment is flagged by both.
+
+PC test: `.venv/bin/python sw/e6/e6_pilot2_test.py` (WSL), 28 of 28.
+
 ## Reading the next film (pilot 2, idle test, main session)
 
 `python/e6_film.py` replaces `e6_frames.py` for every film after pilot 1. It finds the meter in the picture by itself
@@ -310,7 +340,8 @@ Checked on the film of pilot 1 (2026-12-24), without running any rule on it:
 - **Jupyter on the board:** http://pynq:9090, New -> Terminal, `cd
   ~/jupyter_notebooks/e6`, `less e6_log_dry.txt`: one block per slot with passes, CPU
   load of both cores and the share of the check code.
-- **Pilot:** in Jupyter on the board, folder `e6`: `pilot_log.txt` and `out_pilot/segments.csv`.
+- **Pilot:** in Jupyter on the board, folder `e6`: `pilot_log.txt` and `out_pilot/segments.csv` (pilot 1:
+  `pilot_log_pilot1.txt`, `out_pilot1/`; idle test: `idle_log.txt`, `out_idle/`).
 - **Spreadsheet:** `dry_run/slots.csv`, columns `busy0`, `busy1`: 1.0 and 0.0 for core-0
   runs, the reverse for the two core-1 runs, both near 1.0 for T1000.
 
@@ -318,10 +349,11 @@ Checked on the film of pilot 1 (2026-12-24), without running any rule on it:
 
 | | |
 | --- | --- |
-| Board programs | `sw/e6/`: `e6_power.py` (session), `e6_plan.py` (run matrix, limits, time plan; also runs on the PC), `e6_pilot.py`, `e6_status.py`, `e6_glue.c`, `e6_load.c`, `run_*.sh`, `boot_check.sh`, `e6_manifest.txt` (md5 of every file on the board, checked at every start) |
-| PC programs | `sw/e6/e6_display.py`, `sw/e6/e6_session_test.py`, `python/e6_analyze.py` |
+| Board programs | `sw/e6/`: `e6_power.py` (session), `e6_plan.py` (run matrix, limits, time plan; also runs on the PC), `e6_pilot.py` (pilot 2), `e6_idle.py` (idle test), `e6_status.py`, `e6_glue.c`, `e6_load.c`, `run_*.sh`, `boot_check.sh`, `e6_manifest.txt` (md5 of every file on the board, checked at every start) |
+| PC programs | `sw/e6/e6_display.py`, `sw/e6/e6_session_test.py`, `sw/e6/e6_pilot2_test.py`, `python/e6_analyze.py` |
 | Unchanged data path | `libx4.so` of results/x4v (md5 checked, not rebuilt), `sw/x4_chost.py`, `sw/x1b_kacc.py`, `sw/x1a_lean.py`, overlay `overlays/x1b` |
 | `pilot/` | film: `readings.csv`, `clip.csv`, `clock.csv`, `e6_pilot_rules.txt`, `time_check_failures.txt` (two lines: before and after the clock was checked); board side of the pilot: `pilot_log.txt`, `segments.csv`, `events.csv`, `env.txt` (unchanged copies from the board), `display.csv` (log of the PC display), `boot_check_up55034s.txt` (unchanged copy), `boot_kernel_lines.txt`, `board_state.txt`, `operator_notes.txt` |
 | `reader/` | `template_frames.csv` (labels of reader A), `template_crops.png` (their pictures, 8 per row, same order), `reader_a.csv`, `reader_b.csv` (raw output), `eye.csv`, `check_eye.csv`, `clock_eye.csv` (typed by eye), `clock_frames.csv`, `frames_*.jpg` |
 | `dry_run/` | `slots_first_run.csv` and `apt_daily_journal.txt` (the finding above); second run: `e6_log_dry.txt` (ends with the exit status), `slots.csv`, `idles.csv`, `passes.csv`, `checks.csv`, `events.csv`, `env.txt`; `pilot_log_short.txt` (3 s segments, a test of the pilot program) |
+| `pilot2_check/` | board programs of pilot 2 without the meter: `rehearsal_*` (full pilot), `short_*`, `idle_*` (full idle test), `no_display_pilot_log.txt`, `dry_*` (correctness after the overlay change), `timers.txt` |
 | `dry_run_2/` | the same files of the second dry run, plus `loads.csv`, `a5_test_log.txt` and `main_start.txt` |
