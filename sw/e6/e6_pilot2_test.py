@@ -8,7 +8,9 @@
    an error; its idle_test.csv goes through the idle test of python/e6_analyze.py.
 The duty and the skew of a PC say nothing about the board; those are measured there.
 """
+import contextlib
 import csv
+import io
 import json
 import os
 import re
@@ -66,6 +68,10 @@ bad = [["duty2", "1"], ["duty2", "0", "47"], ["duty2", "1", "0"], ["x", "1"], []
 check("bad arguments: exit 2", all(subprocess.run([exe] + a, capture_output=True).returncode == 2 for a in bad))
 
 print("2. the pilot")
+grid = [(b0, b1, d0, d1) for b0 in (0, 0.03, 0.031, 0.5, 0.531, 1) for b1 in (0, 0.03, 0.0301, 0.53, 1) for d0 in (0, 0.5, 1)
+        for d1 in (0, 0.5, 1)]
+check("disturbed by the same rule as the analysis (A24)", P.BUSY_MAX == A.BUSY_MAX and
+      all(bool(P.over_duty("", x[:2], x[2:])) == bool(A.over_duty(x[:2], x[2:])) for x in grid), f"{len(grid)} cases")
 check("load list = addendum 3 (A17) as the analysis checks it, 1170 s", P.SEQ == A.KINDS2 and sum(s for _, s in P.SEQ) == 1170)
 check("looks for timed jobs over the whole run and the wait before it", P.JOB_MIN * 60 >= 300 + 60 + 1170, f"{P.JOB_MIN} min")
 COLS = "seg,kind,t0_mono_s,t1_mono_s,duty0,duty1,busy0,busy1,skew_ms"
@@ -79,12 +85,21 @@ def names(path):
 
 P.HERE = tmp
 P.Status = lambda path: e6_status.Status(path, PORT)
-rc = P.main(["short"])
+buf = io.StringIO()
+with contextlib.redirect_stdout(buf):
+    rc = P.main(["short"])
+print(buf.getvalue())
+with open(os.path.join(tmp, "out_pilot_short", "log.txt"), "w") as f:
+    f.write(buf.getvalue())
 s = table(os.path.join(tmp, "out_pilot_short", "segments.csv"))
 check("short run with the real load: exit 0, 17 segments, names", rc == 0 and [r["kind"] for r in s] == [k for k, _ in A.KINDS2]
       and [int(r["seg"]) for r in s] == list(range(17)) and names(os.path.join(tmp, "out_pilot_short", "events.csv")) == NAMES)
 check("header", open(os.path.join(tmp, "out_pilot_short", "segments.csv")).readline().strip() == COLS)
 ok = True
+sk = [x.split() for x in open(os.path.join(tmp, "out_pilot_short", "log.txt")) if x.split()[:1] == ["skew_ms"]]
+check("log: one line 'skew_ms <largest> mean <mean> periods <n>' per pulsed load, as segments.csv (A26)", len(sk) == 3 and
+      all(len(x) == 6 and (x[2], x[4]) == ("mean", "periods") and float(x[3]) <= float(x[1]) for x in sk) and
+      [float(x[1]) for x in sk] == [float(r["skew_ms"]) for r in s if r["kind"][:2] == "DD"])
 for r in s:
     d0, d1, sk = float(r["duty0"]), float(r["duty1"]), float(r["skew_ms"])
     ok &= {"idle": d0 == d1 == sk == 0, "S": d0 > 0 and d1 == sk == 0, "T": min(d0, d1) > 0 and sk == 0}.get(
@@ -128,15 +143,15 @@ class Quiet:
 
 
 def ticks_for(disturb):
-    """core 1 is busy in idle segment number `disturb`"""
+    """as busy as the made-up load; core 1 4 % more in segment number `disturb`"""
     n = [0]
 
     def ticks():
         n[0] += 1
         seg, end = divmod(n[0] - 1, 2)
         kind = P.SEQ[seg][0]
-        used = P.USED[kind]
-        return [(1000 * end, int(1000 * end * ((c in used) or (0.04 if seg == disturb and c == 1 else 0)))) for c in (0, 1)]
+        d = {"idle": (0, 0), "S": (0.999, 0)}.get(kind, (0.999, 0.999) if kind == "T" else (0.5, 0.5))
+        return [(1000 * end, int(1000 * end * (d[c] + (0.04 if seg == disturb and c == 1 else 0)))) for c in (0, 1)]
     return ticks
 
 
@@ -145,7 +160,7 @@ P.mono = lambda: Clock.t
 P.time = types.SimpleNamespace(sleep=lambda d: setattr(Clock, "t", Clock.t + max(d, 0) + 1e-6))
 P.subprocess = types.SimpleNamespace(run=fake_load)
 P.Status, P.system_jobs = Quiet, lambda m: []
-for disturb in (None, 2):
+for disturb in (None, 2, 7):                                    # 2 is an idle, 7 is DD80
     P.HERE = tempfile.mkdtemp(dir=tmp)
     P.core_ticks = ticks_for(disturb)
     rc = P.main([])
@@ -157,7 +172,8 @@ for disturb in (None, 2):
               all(k == q and abs(x - n) < 1 for (k, x), (q, n) in zip(got, A.KINDS2)))
         check("clean run: END without a warning", end[1] == "END" and "disturbed" not in end[3])
     else:
-        check("a should-be-idle core at 4 %: END says so", end[1] == "END" and "disturbed" in end[3])
+        check(f"another program on 4 % of core 1 in segment {disturb} {P.SEQ[disturb][0]}: END says so (A24)",
+              end[1] == "END" and "disturbed" in end[3])
 P.HERE, P.core_ticks, Quiet.display = tempfile.mkdtemp(dir=tmp), ticks_for(None), False
 t = Clock.t
 try:

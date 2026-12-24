@@ -17,7 +17,6 @@ import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from e6_plan import too_busy  # noqa: E402
 from e6_status import Status, core_ticks, mono, system_jobs  # noqa: E402
 
 SEQ = [("idle", 120), ("T", 60), ("idle", 60), ("DD47", 90), ("idle", 60), ("S", 60), ("idle", 60),
@@ -27,11 +26,18 @@ TEXT = {"S": "one core busy", "T": "two cores busy", "DD47": "both cores half bu
         "DD80": "both cores half busy (80 ms)", "DD41": "both cores half busy (41 ms)"}
 ARGS = {"S": ["spin"], "T": ["spin2"], "DD47": ["duty2", "47"], "DD80": ["duty2", "80"],
         "DD41": ["duty2", "41"]}
-USED = {"idle": (), "S": (0,), "T": (0, 1), "DD47": (0, 1), "DD80": (0, 1), "DD41": (0, 1)}
+BUSY_MAX = 0.03                               # A24; the same number as in python/e6_analyze.py
 DISPLAY_S = 300                               # the display must connect within this time
 LEAD_S = 60
 # minutes without a timed job of the image, looked at before the display is asked for
 JOB_MIN = int((DISPLAY_S + LEAD_S + sum(s for _, s in SEQ)) / 60) + 1
+
+
+def over_duty(where, busy, duty):
+    """addendum 4, A24: cores on which something else than the load ran for over 3 % of the
+    segment. No commas. What it means for the pilot is decided on the PC (e6_analyze.py board)."""
+    return [f"{where}: core {c} {100 * b:.1f} % busy; its load {100 * d:.1f} %"
+            for c, (b, d) in enumerate(zip(busy, duty)) if not b - d <= BUSY_MAX + 1e-9]
 
 
 def parse_load(txt):
@@ -124,10 +130,10 @@ def main(argv):
             t1, k1 = mono(), core_ticks()
             b0, b1 = [(b[1] - a[1]) / max(1, b[0] - a[0]) for a, b in zip(k0, k1)]
             rows.append([i, kind, t0, t1, d0, d1, b0, b1, skew])
-            bad += too_busy(USED[kind], b0, b1, f"segment {i} {kind}")
+            bad += over_duty(f"segment {i} {kind}", (b0, b1), (d0, d1))
             st.poll()                         # a V key press is only logged
         rc = 0
-        print("disturbed segments (limit 3 %):", bad or "none", flush=True)
+        print("disturbed segments (busy minus duty over 3 %; A24):", bad or "none", flush=True)
         st.emit("END", "Pilot finished. Stop the recording."
                 + (" A segment was disturbed: tell the Worker." if bad else ""))
     except BaseException as e:  # noqa: BLE001
