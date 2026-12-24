@@ -1,0 +1,17 @@
+E6 analysis addendum 5
+2026-12-24. Written after pilot 1 was seen, before pilot 2 is filmed. The text is the reviewer's.
+Earlier files stay unedited. Where this file differs from them, this file holds.
+
+A30. The decision before the film is opened (A29) uses segments.csv and pilot_log.txt. A DD load whose
+  cores are not in step (A26) counts like a disturbed one: fewer than two DD loads that are both undisturbed
+  and in step = repeat, and the film is kept and not read.
+A31. There is one repeat of pilot 2 in all, whatever the cause: a disturbed segment or cores out of step
+  (A29, A30), unreadable windows (A7), fewer than 8 checkable load changes (A18), a recording that stopped
+  before END, or a run that broke off after its first segment. An attempt that ended before its first segment does
+  not count. A failed time check, a missed P6 or any other STOP is never turned into a repeat. If the
+  first film was read, its output is published, used for nothing and not combined with the second, and no rule changes
+  in between. If the repeat cannot be judged either, there is no further film that day; another one needs a dated
+  note, before it is filmed, that names the cause and what was changed.
+A32. A28 uses the same share U for one-core and array paths, although P6 tests two-core loads only. This assumes
+  that the meter's error grows at least in proportion to the swing of the load. It is not tested, and is stated
+  as a limitation wherever a verdict of A28 is quoted.
