@@ -27,7 +27,9 @@
 #      results/e3a/.
 #   E  the Presenter's paper/figures/build_all.py, if present: it reads only
 #      results/ (enforced in _common.py) and writes paper/figures/out/. That
-#      folder is snapshotted first, compared after, and always restored.
+#      folder is snapshotted and EMPTIED first, so a file that no script writes
+#      any more shows up as "not rebuilt" and cannot pass as identical. It is
+#      compared after the build and always restored, also if the script is stopped.
 #   F  regression: `make -C tb test` and ./scripts/run_phase1.sh (the
 #      latter is itself a byte-reproducibility gate for python/artifacts and
 #      tb/vectors).
@@ -39,7 +41,8 @@
 # python.exe is missing, those figures are listed as not re-run.
 #
 # Pass criterion: `git status --porcelain -- results tb/vectors python/artifacts`
-# (results/r1 excluded) is empty, and both regressions exit 0.
+# (results/r1 excluded) is empty, every step exits 0, and, where paper/ exists,
+# build_all.py rebuilds every file of paper/figures/out byte for byte.
 # Exit status: 0 = all byte-identical and regressions green; 1 = otherwise.
 # =============================================================================
 set -u
@@ -210,16 +213,22 @@ done
 hdr "E  paper/figures/build_all.py (Presenter's; reads results/ only, writes paper/figures/out/)"
 if [ -f paper/figures/build_all.py ] && [ -n "$WINPY" ]; then
     cp -a paper/figures/out "$TMP/paper_out"
+    put_back () { rm -rf "$REPO/paper/figures/out" && cp -a "$TMP/paper_out" "$REPO/paper/figures/out"; }
+    trap 'put_back; exit 130' INT TERM HUP
+    find paper/figures/out -mindepth 1 -delete
     (cd paper/figures && python.exe build_all.py) > "$OUT/paper_build_all.txt" 2>&1; rc=$?
     sed -i 's/\r$//' "$OUT/paper_build_all.txt"
     echo "  exit $rc"
-    same=0; diffl=()
+    same=0; diffl=(); gone=()
     while IFS= read -r f; do
         rel="${f#$TMP/paper_out/}"
-        if cmp -s "$f" "paper/figures/out/$rel"; then same=$((same+1)); else diffl+=("$rel"); fi
+        if [ ! -e "paper/figures/out/$rel" ]; then gone+=("$rel")
+        elif cmp -s "$f" "paper/figures/out/$rel"; then same=$((same+1)); else diffl+=("$rel"); fi
     done < <(find "$TMP/paper_out" -type f | sort)
     new=$(cd paper/figures/out && find . -type f | sed 's|^\./||' | sort | grep -vxFf <(cd "$TMP/paper_out" && find . -type f | sed 's|^\./||' | sort) | wc -l)
-    echo "  files byte-identical: $same; different: ${#diffl[@]}; new files: $new"
+    echo "  files byte-identical: $same; different: ${#diffl[@]}; not rebuilt: ${#gone[@]}; new files: $new"
+    for f in ${gone[@]+"${gone[@]}"}; do echo "    $f  (no script wrote it)"; done
+    [ "$rc" = 0 ] && [ $((${#diffl[@]} + ${#gone[@]} + new)) = 0 ] || FAIL=1
     for f in "${diffl[@]}"; do
         if [[ "$f" == *.pdf ]] && cmp -s <(grep -av 'CreationDate\|ModDate' "$TMP/paper_out/$f") <(grep -av 'CreationDate\|ModDate' "paper/figures/out/$f"); then
             echo "    $f  (differs only in the PDF CreationDate/ModDate line)"
@@ -227,7 +236,8 @@ if [ -f paper/figures/build_all.py ] && [ -n "$WINPY" ]; then
             echo "    $f"
         fi
     done
-    rm -rf paper/figures/out && cp -a "$TMP/paper_out" paper/figures/out
+    put_back; trap - INT TERM HUP
+    diff -r "$TMP/paper_out" paper/figures/out || { echo "  RESTORE FAILED: copy kept in $TMP/paper_out"; exit 1; }
     echo "  paper/figures/out restored to its state before the run (paper/ is the Presenter's)"
 else
     echo "  NOT RE-RUN (no paper/figures/build_all.py, or no Windows Python with matplotlib)"

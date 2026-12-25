@@ -1,0 +1,13 @@
+R1 rerun with the final paper figure scripts, expectation, committed before the run (2026-12-25)
+===============================================================================================
+Why: the paper's final figure and number scripts are now in paper/figures/ (among them boot_ranges.py, the
+ranges over both boots). The 25 / 25 of the last run were the older figures.
+
+Script change, with this file: step E empties paper/figures/out before the build, so a file that no script
+writes any more is reported as "not rebuilt" (before, it compared equal to its own copy); and a paper file
+that is different, not rebuilt or new now makes the overall verdict FAIL (before, it was only printed).
+Nothing else changed.
+
+Expected: overall PASS, exit 0; git status empty for results/, tb/vectors, python/artifacts; 60/60 mutants;
+step D different as before; step E: exit 0, 26 identical, 0 different, 0 not rebuilt, 0 new. If a file turns
+out to be stale, the verdict is FAIL and it is reported as such.
