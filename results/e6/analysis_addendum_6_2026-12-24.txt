@@ -1,0 +1,28 @@
+E6 analysis addendum 6
+2026-12-24. Written after the film of pilot 2 was read into tables and before any rule was run on
+them. NOT BLIND to single displayed values of pilot 2; no P3, P6 or dP of pilot 2 had been computed. The text
+is the reviewer's. Earlier files stay unedited. Where this file differs from them, this file holds.
+
+A33. Reader A was changed after the film of pilot 2 was opened (commit 699995a), because a reflection left it
+  without a W value in 3031 of 4222 frames, almost all of them under load. The change is accepted and is reported as
+  post-hoc wherever pilot 2 is reported, with the missed fourth condition. Reason: a value enters without the
+  eye only if reader B, whose value rule was not changed, gives the same one. From here on both readers
+  are fixed for pilot 2 and the main session. If a reader fails on a later film, the frames are read by eye;
+  the reader is not changed.
+A34. Clock of pilot 2: all 23 readings are used as typed. The rules are run a second time on a copy of the
+  folder without the reading at 1350.000 s, which shows a display that stood still after END. Both outputs are
+  published. If they differ, the stricter one holds: a stop (also a failed time check) before a repeat before "go on",
+  the longer settling time, the larger U, sync false before true. The one check of the clock readings that A8 and A18
+  allow after a failure has been made with this; a failed time check in either run is final. Main session: clock
+  readings after END are not used, and the part of the film that is read ends at END. This is put into
+  the code before that film is opened.
+A35. The film of pilot 2 was trimmed at its end by the operator before it was copied; the original was not kept. It is
+  used, and is always reported as trimmed. If the untrimmed film turns up, the decoded frames of the tables are
+  compared. If they are the same, nothing is read again and no result changes. If not, the untrimmed film is read once
+  with the unchanged program, both results are published and the stricter one holds, as in A34. Films
+  of the main session are copied untrimmed.
+A36. The rules run only after the operator's 20 check readings of W are in. Where his number differs from the
+  table, he looks at that picture once more, enlarged, without being told the table's number. If he stays with his number,
+  or cannot decide, the frame counts as an error. Errors of the operator and of the 100 check frames are
+  counted together, each frame once; more than 1 = all windows are read by eye first (A29). An "x" is not compared,
+  but is reported.
