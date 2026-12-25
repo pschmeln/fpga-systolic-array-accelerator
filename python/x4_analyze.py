@@ -296,17 +296,17 @@ def analyze(tag):
 
 def write(tag, checks, summary, compare):
     with open(os.path.join(RES, f"x4_summary_{tag}.csv"), "w", newline="") as f:
-        w = csv.writer(f)
+        w = csv.writer(f, lineterminator="\n")
         w.writerow(["M", "item", "median_ms_per_image", "min", "max", "q1", "q3", "iqr_pct", "n", "values", "outliers"])
         for r in summary:
             w.writerow([r["M"], r["item"]] + [f"{r[k]:.6f}" for k in ("median", "min", "max", "q1", "q3")]
                        + [f"{r['iqr_pct']:.2f}", r["n"], r["values"], r["outliers"]])
     with open(os.path.join(RES, f"x4_checks_{tag}.csv"), "w", newline="") as f:
-        w = csv.writer(f)
+        w = csv.writer(f, lineterminator="\n")
         w.writerow(["check", "kind", "result", "detail"])
         w.writerows(checks)
     with open(os.path.join(RES, f"x4_compare_{tag}.csv"), "w", newline="") as f:
-        w = csv.writer(f)
+        w = csv.writer(f, lineterminator="\n")
         keys = list(compare[0])
         w.writerow(keys)
         for r in compare:
@@ -341,7 +341,7 @@ def r1_compare(rec, r1, ck_rec, ck_r1, comp=None):
     same = [k for k in vr if vr[k] == v1.get(k)]
     diff = [f"{k}: {vr[k]} -> {v1.get(k)}" for k in vr if vr[k] != v1.get(k)]
     with open(os.path.join(RES, "x4_r1_compare.csv"), "w", newline="") as f:
-        w = csv.writer(f)
+        w = csv.writer(f, lineterminator="\n")
         w.writerow(["M", "mode", "median_record", "median_r1", "diff_pct", "within_5pct",
                     "wider_iqr_range", "both_in_range", "verdict"])
         w.writerows([(m, md, f"{a:.6f}", f"{b:.6f}", f"{d:+.2f}", p5, rg, pi, s)

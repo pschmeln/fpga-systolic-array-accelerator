@@ -75,7 +75,8 @@ Second-boot data: `results/n4/boot2` (N4 and N2) and `results/n3/boot2`.
 
 Each folder has a README with the commands, versions, failed checks and limits.
 `prediction_*.txt` files were written before the measurement they belong to; from `x4` on they are also
-committed before it, so git shows the order (`x1b` and `e7` were committed together with their results). A few notes name files under
+committed before it, so git shows the order. In the older folders they were committed together with the
+results, so git cannot show it. A few notes name files under
 `docs/`, `review/`, `agents/` or `paper/`: those are private working notes and are not needed here.
 
 ## Run it yourself
@@ -100,8 +101,8 @@ board or Vivado). It redraws the figures only where Windows Python with matplotl
 (WSL).
 
 To rebuild the FPGA design: Vivado 2025.1, `vivado -mode batch -source vivado/e3b_overlay.tcl
--tclargs name x1b`. The built design is in `overlays/x1b`. For the board runs, follow the "Reproduce"
-section of the folder's README.
+-tclargs name x1b`. The built design is in `overlays/x1b`. For the board runs, use the
+commands in the folder's README.
 
 ## Repo layout
 

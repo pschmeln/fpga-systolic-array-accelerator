@@ -1,0 +1,11 @@
+R1 rerun, second part, expectation, committed before the run (2026-12-25)
+=========================================================================
+Why: the PASS of the first run today (commit 12140e2) held in the working folder only. In a fresh
+clone in Linux, step A left 23 CSV files marked as modified and step B was skipped. The 23 files
+differ only in line endings: seven analysis scripts wrote Windows line endings, which git
+normalizes away in the working folder. Fix: those scripts write "\n"; step C (makes the data files) runs before
+step B (needs them); the N4 PC check is added to B. No committed table changes.
+
+Expected, in the working folder and in a fresh clone in the Linux file system: PASS, exit 0,
+git status empty, step B run in both, the N4 PC check with 0 or only time-related differing lines, step D
+different as before, step E not run in the clone (paper/ is not in the repo).

@@ -92,7 +92,7 @@ def main():
 
     for name, data in (("x1a_breakdown.csv", brk), ("x1a_before_after.csv", ba)):
         with open(os.path.join(X1A, name), "w", newline="") as f:
-            csv.writer(f).writerows(data)
+            csv.writer(f, lineterminator="\n").writerows(data)
 
     try:
         import matplotlib

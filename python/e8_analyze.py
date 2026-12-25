@@ -54,7 +54,7 @@ def load():
 
 def write(name, cols, rows):
     with open(os.path.join(RES, name), "w", newline="") as f:
-        w = csv.writer(f)
+        w = csv.writer(f, lineterminator="\n")
         w.writerow(cols)
         w.writerows(rows)
     print(f"\n{name}")

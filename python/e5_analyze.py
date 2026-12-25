@@ -95,7 +95,7 @@ def main():
     for name, data in (("e5_breakdown.csv", out_b), ("e5_spread.csv", out_s),
                        ("e5_job_medians.csv", out_j)):
         with open(os.path.join(RES, name), "w", newline="") as f:
-            csv.writer(f).writerows(data)
+            csv.writer(f, lineterminator="\n").writerows(data)
     print("\nwrote e5_breakdown.csv, e5_spread.csv, e5_job_medians.csv")
 
 

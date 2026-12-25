@@ -16,12 +16,13 @@
 #      Their console output goes to results/r1/raw/ and is diffed against the
 #      committed console logs where one exists (informational: those logs
 #      carry dates and paths).
-#   B  PC-side host-logic checks (sw/pc_sim) for E3d, X1a, X1b, X4, compared
+#   B  PC-side host-logic checks (sw/pc_sim) for E3d, X1a, X1b, X4, N4, compared
 #      against their committed logs (informational, same reason).
 #   C  the exporters that make the board data files (python/e3d_export.py,
 #      python/e4_export.py): sw/*.npz is not committed, so the new file is
 #      compared with the MD5 the READMEs record, and array by array.
-#      The original sw/*.npz is put back afterwards.
+#      The original sw/*.npz is put back afterwards; in a fresh clone the new file stays.
+#      Runs before B, which needs these files.
 #   D  the E3a testbench CSVs (written by `make -C tb axi` into tb/) against
 #      results/e3a/.
 #   E  the Presenter's paper/figures/build_all.py, if present: it reads only
@@ -48,7 +49,7 @@ RESTORE=0
 for a in "$@"; do
     case "$a" in
         --restore) RESTORE=1 ;;
-        -h|--help) sed -n '2,43p' "$0"; exit 0 ;;
+        -h|--help) sed -n '2,44p' "$0"; exit 0 ;;
         *) echo "unknown option: $a" >&2; exit 2 ;;
     esac
 done
@@ -132,27 +133,6 @@ echo
 echo "git status after A (empty = byte-identical):"
 status_now | tee "$OUT/status_after_A.txt"
 
-# ---------------------------------------------------------------- B pc_sim
-hdr "B  PC-side host-logic checks (NumPy/C stand-in for the fabric; not board evidence)"
-run_chk () {   # <label> <committed log> <command...>
-    local label="$1" ref="$2"; shift 2
-    local log="$OUT/$label.txt" rc
-    "$@" > "$log" 2>&1; rc=$?
-    local pass; pass=$(grep -c '^RESULT: PASS' "$log")
-    local n; n=$(diff <(sed 's/\r$//' "$ref" | grep -v '^EXIT\|UTC 20\|^\$ ') <(grep -v 'UTC 20' "$log") | grep -c '^[<>]')
-    printf '  %-20s exit %d, RESULT: PASS lines %d, differing lines vs %s: %d\n' "$label" "$rc" "$pass" "$ref" "$n"
-    [ "$rc" = 0 ] || FAIL=1
-}
-if [ -f sw/e3d_data.npz ] && [ -f sw/e4_data.npz ]; then
-    run_chk e3d_pc_mutation results/e3d/raw/pc_mutation_check_2026-12-18.txt bash sw/pc_sim/e3d_mutation_check.sh
-    run_chk x1a_pc_mutation results/x1a/raw/pc_mutation_check_2026-12-19.txt bash sw/pc_sim/x1a_mutation_check.sh
-    run_chk x1b_pc_mutation results/x1b/raw/pc_mutation_check_2026-12-19.txt bash sw/pc_sim/x1b_mutation_check.sh
-    run_chk x4_pc_check     results/x4/raw/pc_check_2026-12-22.txt env PYTHONPATH=sw:python "$PY" sw/pc_sim/x4_pc_check.py
-    run_chk x4_pc_mutants   results/x4/raw/pc_mutation_check_2026-12-22.txt env PYTHONPATH=sw:python "$PY" sw/pc_sim/x4_pc_check.py --mutants
-else
-    echo "  NOT RE-RUN: sw/e3d_data.npz / sw/e4_data.npz missing (make them with section C first)"
-fi
-
 # ---------------------------------------------------------------- C exporters
 hdr "C  Board data files from the exporters (compared with the READMEs' MD5 and array by array)"
 exp_chk () {   # <label> <script> <npz> <md5 recorded in results/*/README.md>
@@ -181,6 +161,28 @@ exp_chk e4_export  python/e4_export.py  sw/e4_data.npz  a257f2262d5fa19b6528a272
 # N2: zero counts and golden hashes, from the data file above
 run_an n2_zero_share wsl python/n2_zero_share.py
 run_an n2_refs       wsl python/n2_refs.py
+
+# ---------------------------------------------------------------- B pc_sim
+hdr "B  PC-side host-logic checks (NumPy/C stand-in for the fabric; not board evidence)"
+run_chk () {   # <label> <committed log> <command...>
+    local label="$1" ref="$2"; shift 2
+    local log="$OUT/$label.txt" rc
+    "$@" > "$log" 2>&1; rc=$?
+    local pass; pass=$(grep -c '^RESULT: PASS' "$log")
+    local n; n=$(diff <(sed 's/\r$//' "$ref" | grep -v '^EXIT\|UTC 20\|^\$ ') <(grep -v 'UTC 20' "$log") | grep -c '^[<>]')
+    printf '  %-20s exit %d, RESULT: PASS lines %d, differing lines vs %s: %d\n' "$label" "$rc" "$pass" "$ref" "$n"
+    [ "$rc" = 0 ] || FAIL=1
+}
+if [ -f sw/e3d_data.npz ] && [ -f sw/e4_data.npz ]; then
+    run_chk e3d_pc_mutation results/e3d/raw/pc_mutation_check_2026-12-18.txt bash sw/pc_sim/e3d_mutation_check.sh
+    run_chk x1a_pc_mutation results/x1a/raw/pc_mutation_check_2026-12-19.txt bash sw/pc_sim/x1a_mutation_check.sh
+    run_chk x1b_pc_mutation results/x1b/raw/pc_mutation_check_2026-12-19.txt bash sw/pc_sim/x1b_mutation_check.sh
+    run_chk x4_pc_check     results/x4/raw/pc_check_2026-12-22.txt env PYTHONPATH=sw:python "$PY" sw/pc_sim/x4_pc_check.py
+    run_chk x4_pc_mutants   results/x4/raw/pc_mutation_check_2026-12-22.txt env PYTHONPATH=sw:python "$PY" sw/pc_sim/x4_pc_check.py --mutants
+    run_chk n4_pc_check     results/n4/raw/dev/pc_check.txt "$PY" sw/pc_sim/n4_pc_check.py
+else
+    echo "  NOT RE-RUN: sw/e3d_data.npz / sw/e4_data.npz missing (section C failed)"
+fi
 
 # ---------------------------------------------------------------- F regression
 hdr "F  Regression (make -C tb test; scripts/run_phase1.sh)"

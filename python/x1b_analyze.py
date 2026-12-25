@@ -145,7 +145,7 @@ def main():
     for name, data in (("x1b_breakdown.csv", brk), ("x1b_before_after.csv", ba),
                        ("x1b_stage_vs_prediction.csv", stage_rows)):
         with open(os.path.join(X1B, name), "w", newline="") as f:
-            csv.writer(f).writerows(data)
+            csv.writer(f, lineterminator="\n").writerows(data)
     print("wrote x1b_breakdown.csv, x1b_before_after.csv, x1b_stage_vs_prediction.csv")
 
     try:

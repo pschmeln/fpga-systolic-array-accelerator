@@ -63,7 +63,7 @@ def main():
                             images_per_s=f"{1e3 / ms:.0f}",
                             ratio_to_c_neon_1core=f"{ms / neon:.2f}", source=src))
     with open(os.path.join(E7, "e7_compare.csv"), "w", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=list(out[0]))
+        w = csv.DictWriter(f, fieldnames=list(out[0]), lineterminator="\n")
         w.writeheader()
         w.writerows(out)
     for r in out:

@@ -122,7 +122,7 @@ def main(argv):
     for r in V:
         keys += [k for k in r if k not in keys]
     with open(os.path.join(folder, "x4v_visit_table.csv"), "w", newline="") as fh:
-        w = csv.DictWriter(fh, keys)
+        w = csv.DictWriter(fh, keys, lineterminator="\n")
         w.writeheader()
         w.writerows(V)
 
@@ -322,7 +322,7 @@ def main(argv):
             row[f"{c}_n"] = len(vs)
         rows.append(row)
     with open(os.path.join(folder, "x4v_primary.csv"), "w", newline="") as fh:
-        w = csv.DictWriter(fh, list(rows[0].keys()))
+        w = csv.DictWriter(fh, list(rows[0].keys()), lineterminator="\n")
         w.writeheader()
         for r in rows:
             w.writerow({k: (f"{v:.4f}" if isinstance(v, float) else v) for k, v in r.items()})
