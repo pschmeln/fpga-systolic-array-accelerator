@@ -8,7 +8,8 @@ B1 answers two questions before any custom hardware goes on the board:
 1. Does the board boot the official PYNQ v3.1.1 image, and does the stock
    `base` overlay load and respond to LEDs and buttons?
 2. How much power does the whole board draw at idle, measured at its 12 V
-   input? This is the baseline later power numbers (E6) are compared against.
+   input? This was meant as the baseline for later power numbers (E6);
+   E6 was dropped on 2026-12-25 without an energy result (`results/e6/README.md`).
 
 ## Files
 
@@ -87,7 +88,8 @@ What that means:
   same meter (idle vs active, accelerator vs CPU) and should not be quoted as
   an absolute board power with an accuracy claim.
 
-The plan for E6 handles this: (1) cross-check the meter's current reading
+**Update 2026-12-25:** E6 was dropped, so none of the following was used for a result and
+the meter stays uncalibrated. The plan at the time of B1, kept as history: (1) cross-check the meter's current reading
 against a multimeter with a published accuracy spec at idle and under load;
 (2) report energy as active minus idle measured on the same meter in the
 same session, which cancels a constant offset; (3) state the remaining
@@ -98,7 +100,8 @@ uncertainty in the paper.
 - Serial console (micro-USB "PROG UART", COM4) failed with Windows error 121
   and is not yet solved. Not needed for B1: the board was reached over
   Ethernet. It may matter later if the board fails to boot a custom overlay.
-- One idle window of 30 s on one day. E6 repeats idle in each session.
+- One idle window of 30 s on one day. E6, which was to repeat idle in each
+  session, was dropped on 2026-12-25.
 
 ## Reproduce
 

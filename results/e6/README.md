@@ -1,6 +1,11 @@
 # E6: board power and energy per image
 
-**Status: stopped at the pilot. Both pilots failed their time check (pilot 1: rule A8; pilot 2: A18, 1 of 10
+**Status: dropped on 2026-12-25, no energy result; records kept.** Both pilots failed the time check that was fixed
+beforehand, and the author decided not to try a third method. **The main session was never run**, and nothing more will be
+measured. The project claims no energy or power result for the array or the CPU. Everything below is the
+record as it stood; steps written there as still to come will not be done.
+
+**Where it stopped: at the pilot. Both pilots failed their time check (pilot 1: rule A8; pilot 2: A18, 1 of 10
 load changes, 2.05 s against a limit of 2.0 s). The settling time (P3) and the known-answer test (P6) are not evaluated
 for either, and the main session cannot start.** The result of pilot 2 is final (A34), and there is no pilot 3 without a
 new design (A15). See "Pilot 2, result of the rules". There is no energy number and
@@ -22,8 +27,8 @@ no array or CPU power in this folder: the pilots run only idle and made-up loads
 | Check of the board before the pilot | done 2026-12-23, `pilot_check/`, all four points pass |
 | Pilot (idle and synthetic loads, filmed meter) | run 2026-12-24; board side passes, film read; **time check failed**, P3 and P6 not evaluated |
 | Readers of the filmed meter: `python/e6_reader_a.py`, `e6_reader_b.py`, `e6_frames.py` | committed (529e461) before any rule was run on their output |
-| Method addendum (settling, windows, frame filter, reader programs) | after the pilot |
-| Main session | not done |
+| Method addendum (settling, windows, frame filter, reader programs) | not written as a separate document; E6 dropped |
+| Main session | never run; E6 dropped 2026-12-25 |
 | Resistor test of the meter | will not be done (A14): X10 "not tested", absolute W and uJ stay "uncalibrated" |
 
 ## Dry run (correctness only, NOT a measurement)
