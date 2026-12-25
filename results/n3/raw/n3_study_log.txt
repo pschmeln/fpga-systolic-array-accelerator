@@ -1,0 +1,43 @@
+== N3 start 2026-12-25 09:32:15 UTC, uptime:  09:32:15 up 1 day,  6:14,  1 user,  load average: 0.75, 0.88, 0.67
+== boot id b2957b84 (hash)
+== timed jobs:
+NEXT                        LEFT           LAST                        PASSED       UNIT                 
+Fri 2026-12-25 10:40:12 UTC 1h 7min left   Thu 2026-12-24 23:07:11 UTC 10h ago      motd-news.timer      
+Fri 2026-12-25 11:29:07 UTC 1h 56min left  Thu 2026-12-24 10:42:09 UTC 22h ago      man-db.timer         
+Fri 2026-12-25 12:03:11 UTC 2h 30min left  Fri 2026-12-25 00:26:18 UTC 9h ago       apt-daily.timer      
+Fri 2026-12-25 12:45:40 UTC 3h 13min left  Fri 2026-12-25 06:21:15 UTC 3h 11min ago ua-timer.timer       
+Sat 2026-12-26 00:00:00 UTC 14h left       Fri 2026-12-25 00:00:18 UTC 9h ago       dpkg-db-backup.timer 
+Sat 2026-12-26 00:00:00 UTC 14h left       Fri 2026-12-25 00:00:18 UTC 9h ago       logrotate.timer      
+Sat 2026-12-26 03:34:19 UTC 18h left       Fri 2026-12-25 03:34:19 UTC 5h 57min ago systemd-tmpfiles-clea
+Sat 2026-12-26 06:01:00 UTC 20h left       Fri 2026-12-25 06:04:56 UTC 3h 27min ago apt-daily-upgrade.tim
+Sun 2026-12-27 03:10:09 UTC 1 day 17h left Sun 2026-12-20 03:10:37 UTC 5 days ago   e2scrub_all.timer    
+Mon 2026-12-28 01:39:51 UTC 2 days left    Tue 2026-12-22 05:31:00 UTC 3 days ago   fstrim.timer         
+
+10 timers listed.
+Pass --all to see loaded but inactive timers, too.
+== gates EXIT 0
+== session S1 start 09:35:44
+== session S1 EXIT 0 09:47:28
+== session S2 start 09:47:58
+== session S2 EXIT 0 09:59:28
+== session S3 start 09:59:58
+== session S3 EXIT 0 10:11:38
+== session S4 start 10:12:08
+== session S4 EXIT 0 10:23:38
+== jobs that ran meanwhile:
+NEXT                        LEFT           LAST                        PASSED       UNIT                 
+Fri 2026-12-25 10:40:12 UTC 16min left     Thu 2026-12-24 23:07:11 UTC 11h ago      motd-news.timer      
+Fri 2026-12-25 11:29:07 UTC 1h 5min left   Thu 2026-12-24 10:42:09 UTC 23h ago      man-db.timer         
+Fri 2026-12-25 12:03:11 UTC 1h 39min left  Fri 2026-12-25 00:26:18 UTC 9h ago       apt-daily.timer      
+Fri 2026-12-25 12:45:40 UTC 2h 22min left  Fri 2026-12-25 06:21:15 UTC 4h 2min ago  ua-timer.timer       
+Sat 2026-12-26 00:00:00 UTC 13h left       Fri 2026-12-25 00:00:18 UTC 10h ago      dpkg-db-backup.timer 
+Sat 2026-12-26 00:00:00 UTC 13h left       Fri 2026-12-25 00:00:18 UTC 10h ago      logrotate.timer      
+Sat 2026-12-26 03:34:19 UTC 17h left       Fri 2026-12-25 03:34:19 UTC 6h ago       systemd-tmpfiles-clea
+Sat 2026-12-26 06:01:00 UTC 19h left       Fri 2026-12-25 06:04:56 UTC 4h 18min ago apt-daily-upgrade.tim
+Sun 2026-12-27 03:10:09 UTC 1 day 16h left Sun 2026-12-20 03:10:37 UTC 5 days ago   e2scrub_all.timer    
+Mon 2026-12-28 01:39:51 UTC 2 days left    Tue 2026-12-22 05:31:00 UTC 3 days ago   fstrim.timer         
+
+10 timers listed.
+Pass --all to see loaded but inactive timers, too.
+== N3 end 2026-12-25 10:23:38 UTC
+EXIT 0

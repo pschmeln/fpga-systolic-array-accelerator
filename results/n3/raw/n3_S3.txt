@@ -1,0 +1,39 @@
+N3 session S3 start 2026-12-25 10:00:00 UTC pid 25707
+G4 sources bad: []; libx4.so eddd32fd24a1b5daf4fc7efd78a78448; lib_n2.so 0ca4453fe679ed10569af2bc5623b999; libn4.so 6457ad4d771e0c35ec4e132ff7edd39a
+G4 overlay INFO 0x08200808 MMAX 1024 FCLK0 100.0
+ENV date_utc 2026-12-25 10:00:11
+ENV pynq 3.1.1  numpy 1.21.5  python 3.10.4
+ENV kernel 6.6.10-xilinx-v2024.1-g3c0eca68c652  machine armv7l
+ENV cpu_mhz (pynq Clocks.cpu_mhz) 650.0
+ENV fclk0_mhz 100.0
+ENV nproc 2  affinity [0, 1]
+ENV loadavg 0.79 1.07 1.05 1/99 25712
+ENV cpufreq dir cpu0 exists False
+ENV cpu0 online 1 (boot cpu)  governor <No such file or directory>  cur_freq_khz <No such file or directory>
+ENV cpu1 online 1  governor <No such file or directory>  cur_freq_khz <No such file or directory>
+ENV cpuinfo processor	: 0
+ENV cpuinfo model name	: ARMv7 Processor rev 0 (v7l)
+ENV cpuinfo BogoMIPS	: 325.00
+ENV cpuinfo CPU part	: 0xc09
+ENV cpuinfo processor	: 1
+ENV cpuinfo model name	: ARMv7 Processor rev 0 (v7l)
+ENV cpuinfo BogoMIPS	: 325.00
+ENV cpuinfo CPU part	: 0xc09
+ENV timer perf_counter_ns: implementation clock_gettime(CLOCK_MONOTONIC), monotonic True, resolution 1e-09 s
+G4 golden(board) = golden(PC), all 10,000 images
+G4 N3 sources bad: []; libn4.so = record; lib_n2.so = record
+S3 round 0 (warm-up) 66 s calls 30 all bit-exact
+S3 round 1 67 s calls 60 all bit-exact
+S3 round 2 66 s calls 90 all bit-exact
+S3 round 3 66 s calls 120 all bit-exact
+S3 round 4 67 s calls 150 all bit-exact
+S3 round 5 66 s calls 180 all bit-exact
+S3 round 6 66 s calls 210 all bit-exact
+S3 round 7 66 s calls 240 all bit-exact
+S3 round 8 66 s calls 270 all bit-exact
+               total        used        free      shared  buff/cache   available
+Mem:             491         295          74           0         121         183
+Swap:            511          44         467
+
+calls 270  end 2026-12-25 10:11:37 UTC
+RESULT: PASS

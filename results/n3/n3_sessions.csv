@@ -1,0 +1,21 @@
+test,session,M,neon,r_array_core0,r_array_core1,word
+rule,all,100,NP/NP,1.0769,1.0742,faster
+rule,S1,100,NP/NP,1.0774,1.0745,faster
+rule,S2,100,NP/NP,1.0766,1.0742,faster
+rule,S3,100,NP/NP,1.0764,1.0738,faster
+rule,S4,100,NP/NP,1.0770,1.0743,faster
+rule,all,1000,NP/NP,1.0266,1.0209,no clear winner
+rule,S1,1000,NP/NP,1.0270,1.0225,no clear winner
+rule,S2,1000,NP/NP,1.0265,1.0209,no clear winner
+rule,S3,1000,NP/NP,1.0259,1.0202,no clear winner
+rule,S4,1000,NP/NP,1.0266,1.0208,no clear winner
+guard,all,100,NE/NE,1.0983,1.0959,faster
+guard,S1,100,NE/NE,1.0989,1.0959,faster
+guard,S2,100,NE/NE,1.0979,1.0956,faster
+guard,S3,100,NE/NE,1.0983,1.0955,faster
+guard,S4,100,NE/NE,1.0983,1.0960,faster
+guard,all,1000,NE/NE,1.0470,1.0414,no clear winner
+guard,S1,1000,NE/NE,1.0470,1.0427,no clear winner
+guard,S2,1000,NE/NE,1.0467,1.0412,no clear winner
+guard,S3,1000,NE/NE,1.0470,1.0408,no clear winner
+guard,S4,1000,NE/NE,1.0471,1.0414,no clear winner

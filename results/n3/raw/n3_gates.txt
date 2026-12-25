@@ -1,0 +1,59 @@
+G4 sources bad: []; libx4.so eddd32fd24a1b5daf4fc7efd78a78448; lib_n2.so 0ca4453fe679ed10569af2bc5623b999; libn4.so 6457ad4d771e0c35ec4e132ff7edd39a
+G4 overlay INFO 0x08200808 MMAX 1024 FCLK0 100.0
+ENV date_utc 2026-12-25 09:32:30
+ENV pynq 3.1.1  numpy 1.21.5  python 3.10.4
+ENV kernel 6.6.10-xilinx-v2024.1-g3c0eca68c652  machine armv7l
+ENV cpu_mhz (pynq Clocks.cpu_mhz) 650.0
+ENV fclk0_mhz 100.0
+ENV nproc 2  affinity [0, 1]
+ENV loadavg 0.81 0.89 0.68 4/104 22550
+ENV cpufreq dir cpu0 exists False
+ENV cpu0 online 1 (boot cpu)  governor <No such file or directory>  cur_freq_khz <No such file or directory>
+ENV cpu1 online 1  governor <No such file or directory>  cur_freq_khz <No such file or directory>
+ENV cpuinfo processor	: 0
+ENV cpuinfo model name	: ARMv7 Processor rev 0 (v7l)
+ENV cpuinfo BogoMIPS	: 325.00
+ENV cpuinfo CPU part	: 0xc09
+ENV cpuinfo processor	: 1
+ENV cpuinfo model name	: ARMv7 Processor rev 0 (v7l)
+ENV cpuinfo BogoMIPS	: 325.00
+ENV cpuinfo CPU part	: 0xc09
+ENV timer perf_counter_ns: implementation clock_gettime(CLOCK_MONOTONIC), monotonic True, resolution 1e-09 s
+G4 golden(board) = golden(PC), all 10,000 images
+G4 N3 sources bad: []; libn4.so = record; lib_n2.so = record
+G1 H100  array core 0: O core 0 M=100 [0, 17000) + S core 1 M=100 [17000, 30000)  bit-exact 30000/30000  poison 0  correct 29403  PASS
+G1 NE    array core 0: S core 0 M=100 [0, 15000) + S core 1 M=100 [15000, 30000)  bit-exact 30000/30000  poison 0  correct 29403  PASS
+G1 H1000 array core 0: O core 0 M=1000 [0, 16000) + S core 1 M=100 [16000, 30000)  bit-exact 30000/30000  poison 0  correct 29403  PASS
+G1 NP    array core 0: S core 0 M=100 [0, 15300) + S core 1 M=100 [15300, 30000)  bit-exact 30000/30000  poison 0  correct 29403  PASS
+G1 H100p array core 0: O core 0 M=100 [0, 16700) + S core 1 M=100 [16700, 30000)  bit-exact 30000/30000  poison 0  correct 29403  PASS
+G1 N2T   array core 0: T core -1 M=1000 [0, 30000)  bit-exact 30000/30000  poison 0  correct 29403  PASS
+G1 O100  array core 0: O core 0 M=100 [0, 30000)  bit-exact 30000/30000  poison 0  correct 29403  PASS
+G1 O1000 array core 0: O core 0 M=1000 [0, 30000)  bit-exact 30000/30000  poison 0  correct 29403  PASS
+G1 SS    array core 0: S core 1 M=100 [0, 30000)  bit-exact 30000/30000  poison 0  correct 29403  PASS
+G1 H100  array core 1: O core 1 M=100 [0, 16000) + S core 0 M=100 [16000, 30000)  bit-exact 30000/30000  poison 0  correct 29403  PASS
+G1 NE    array core 1: S core 0 M=100 [0, 15000) + S core 1 M=100 [15000, 30000)  bit-exact 30000/30000  poison 0  correct 29403  PASS
+G1 H1000 array core 1: O core 1 M=1000 [0, 16000) + S core 0 M=100 [16000, 30000)  bit-exact 30000/30000  poison 0  correct 29403  PASS
+G1 NP    array core 1: S core 0 M=100 [0, 15300) + S core 1 M=100 [15300, 30000)  bit-exact 30000/30000  poison 0  correct 29403  PASS
+G1 H100p array core 1: O core 1 M=100 [0, 16100) + S core 0 M=100 [16100, 30000)  bit-exact 30000/30000  poison 0  correct 29403  PASS
+G1 N2T   array core 1: T core -1 M=1000 [0, 30000)  bit-exact 30000/30000  poison 0  correct 29403  PASS
+G1 O100  array core 1: O core 1 M=100 [0, 30000)  bit-exact 30000/30000  poison 0  correct 29403  PASS
+G1 O1000 array core 1: O core 1 M=1000 [0, 30000)  bit-exact 30000/30000  poison 0  correct 29403  PASS
+G1 SS    array core 1: S core 0 M=100 [0, 30000)  bit-exact 30000/30000  poison 0  correct 29403  PASS
+G2 H100  array core 0: images never written 0, written twice 0  PASS
+G2 H1000 array core 0: images never written 0, written twice 0  PASS
+G2 H100p array core 0: images never written 0, written twice 0  PASS
+G2 NE    array core 0: images never written 0, written twice 0  PASS
+G2 NP    array core 0: images never written 0, written twice 0  PASS
+G2 H100  array core 1: images never written 0, written twice 0  PASS
+G2 H1000 array core 1: images never written 0, written twice 0  PASS
+G2 H100p array core 1: images never written 0, written twice 0  PASS
+G2 NE    array core 1: images never written 0, written twice 0  PASS
+G2 NP    array core 1: images never written 0, written twice 0  PASS
+G6 c1 missing: second range 100 late: wrong images 100, never written 100, twice 0; CAUGHT by golden, poison, pointer check, write count  PASS
+G6 c2 doubled: second range starts 100 early: wrong images 0, never written 0, twice 100; CAUGHT by pointer check, write count  PASS
+G6 c3 shifted: whole second range 100 early: wrong images 100, never written 100, twice 100; CAUGHT by golden, poison, pointer check, write count  PASS
+G6 c4 swapped inputs: wrong images 30000, never written 0, twice 0; CAUGHT by golden, pointer check  PASS
+G6 c5 second input one pass away: wrong images 13000, never written 0, twice 0; CAUGHT by golden, pointer check  PASS
+G6 c6 second worker never runs: wrong images 13000, never written 13000, twice 0; CAUGHT by golden, poison, pointer check, write count  PASS
+G1 H100 again after the controls  PASS
+RESULT: PASS

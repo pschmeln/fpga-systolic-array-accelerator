@@ -115,6 +115,7 @@ run_an x5_analyze   wsl python/x5_analyze.py   results/x5/raw/x5_analyze.txt
 run_an n2_analyze   wsl python/n2_analyze.py   results/n2/raw/n2_analyze.txt
 run_an n2_full_analyze wsl python/n2_full_analyze.py results/n2/raw/n2_full_analyze.txt
 run_an n4_analyze   wsl python/n4_analyze.py   results/n4/raw/n4_analyze.txt
+run_an n3_analyze   wsl python/n3_analyze.py   results/n3/raw/n3_analyze.txt
 # x4_analyze prints the record and the R1 run in one log; the committed logs are split
 for t in record r1; do
     ref=results/x4/raw/x4_analyze_record.txt; [ $t = r1 ] && ref=results/x4/raw/r1/x4_analyze_r1.txt
@@ -245,6 +246,7 @@ cat <<'EOF'
   results/x5   per-core re-runs (CSV in)    board: sw/x5_run.sh (as root, nohup; analysis re-run in A)
   results/n2   zero-skipping NEON (CSV in)  board: sw/n2_skip/run_n2.sh (as root, nohup; analysis re-run in A)
   results/n4   overlapped C host (CSV in)   board: sw/n4_overlap/run_n4.sh (as root, nohup; analysis re-run in A)
+  results/n3   both cores, both sides (CSV) board: sw/n3_split/run_n3.sh (as root, nohup; analysis re-run in A)
   Board timing numbers vary run to run by design; "reproduce" for them means
   "the analysis of the committed raw CSVs is byte-identical", tested in A.
 EOF

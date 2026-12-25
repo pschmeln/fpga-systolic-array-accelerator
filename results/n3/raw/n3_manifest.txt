@@ -1,0 +1,4 @@
+# N3 manifest: md5 of the PC files, CR stripped (md5, board path). N4's own files: n4_manifest.txt
+32b9735b67cbe783069b577c0b32d9f7  n3_run.py
+605a8cb8da12e88d4d38d23fc7e93519  n3_split/run_n3.sh
+6b20f218dfc573d0224a04dc97633ede  n3_split/run_n3_boot2.sh
