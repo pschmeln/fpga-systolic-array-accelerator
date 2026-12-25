@@ -1,0 +1,22 @@
+N2 addendum: the same comparison on all 10,000 test images
+Written 2026-12-25 AFTER the four sessions S1-S4 were read, BEFORE this extra run.
+It does not change the outcome wording, which the prediction's rule fixed from S1-S4
+("slower": r = 0.926 / 0.910 at M = 100 and 0.934 / 0.914 at M = 1000, core 0 / 1).
+
+Why: S1-S4 time images 0..999, as X4v did. n2_zero_share.csv shows these are a little
+sparser than the full test set: 142.0 against 150.7 non-zero inputs per image. The
+array's time does not depend on that, the skipping kernel's does, so S1-S4 flatter the
+skipping kernel. The core-0 value is within 2 % of the 0.95 limit, so this matters.
+
+Run: sw/n2_full.py, same frozen libraries, classes and checks (n2_run.py), same boot.
+Per core (pinned) and M = 100, 1000: for each of the ten blocks of 1,000 images,
+A D S S D A (odd rounds S D A A D S); 1 warm-up round, 4 rounds. Ratio per block and
+round, then per round the ratio of the summed times over all 10,000 images; reported:
+median and range over the 4 rounds. Every image bit-exact, or the run is void.
+
+Expected: the synthetic sweep gives about 0.08 us per extra non-zero input, so
++0.7 us per image: r about 0.94-0.95 on core 0 and 0.92-0.93 on core 1.
+What it will be used for, whatever comes out: the README states these numbers next to
+the verdict. If r is above 0.95 on either core, it says that the word "slower" holds
+for images 0..999 only and that on all test images the rule would have said "no clear
+winner".
