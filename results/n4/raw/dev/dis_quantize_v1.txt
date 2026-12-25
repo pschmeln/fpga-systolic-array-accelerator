@@ -1,0 +1,157 @@
+     b40:	push	{r4, lr}
+     b42:	cmp	r1, #0
+     b44:	ldr	r4, [pc, #544]	; (d68 <sh_quantize+0x228>)
+     b46:	sub	sp, #136	; 0x88
+     b48:	ldr	r3, [pc, #544]	; (d6c <sh_quantize+0x22c>)
+     b4a:	add	r4, pc
+     b4c:	ldr	r3, [r4, r3]
+     b4e:	ldr	r3, [r3, #0]
+     b50:	str	r3, [sp, #132]	; 0x84
+     b52:	mov.w	r3, #0
+     b56:	ble.w	d18 <sh_quantize+0x1d8>
+     b5a:	subs	r1, #1
+     b5c:	add.w	r4, r2, #16
+     b60:	bic.w	r1, r1, #15
+     b64:	mov	r3, r0
+     b66:	add	r1, r4
+     b68:	add.w	lr, sp, #80	; 0x50
+     b6c:	add	r4, sp, #64	; 0x40
+     b6e:	vldr	d26, [pc, #456]	; d38 <sh_quantize+0x1f8>
+     b72:	vldr	d27, [pc, #460]	; d40 <sh_quantize+0x200>
+     b76:	add.w	ip, sp, #96	; 0x60
+     b7a:	add	r0, sp, #112	; 0x70
+     b7c:	vldr	d24, [pc, #456]	; d48 <sh_quantize+0x208>
+     b80:	vldr	d25, [pc, #460]	; d50 <sh_quantize+0x210>
+     b84:	vldr	d22, [pc, #464]	; d58 <sh_quantize+0x218>
+     b88:	vldr	d23, [pc, #468]	; d60 <sh_quantize+0x220>
+     b8c:	vldr	s12, [r3, #16]
+     b90:	adds	r3, #64	; 0x40
+     b92:	vldr	s14, [r3, #-44]	; 0xffffffd4
+     b96:	vldr	s15, [r3, #-40]	; 0xffffffd8
+     b9a:	vldr	s13, [r3, #-36]	; 0xffffffdc
+     b9e:	vdiv.f32	s11, s12, s0
+     ba2:	vdiv.f32	s12, s14, s0
+     ba6:	vdiv.f32	s14, s15, s0
+     baa:	vdiv.f32	s15, s13, s0
+     bae:	vldr	s10, [r3, #-64]	; 0xffffffc0
+     bb2:	vdiv.f32	s13, s10, s0
+     bb6:	vstr	s11, [sp, #48]	; 0x30
+     bba:	vstr	s12, [sp, #52]	; 0x34
+     bbe:	vstr	s14, [sp, #56]	; 0x38
+     bc2:	vstr	s15, [sp, #60]	; 0x3c
+     bc6:	vldr	s12, [r3, #-32]	; 0xffffffe0
+     bca:	vldr	s14, [r3, #-28]	; 0xffffffe4
+     bce:	vldr	s15, [r3, #-24]	; 0xffffffe8
+     bd2:	vldr	s10, [r3, #-20]	; 0xffffffec
+     bd6:	vdiv.f32	s11, s12, s0
+     bda:	vdiv.f32	s12, s14, s0
+     bde:	vdiv.f32	s14, s15, s0
+     be2:	vdiv.f32	s15, s10, s0
+     be6:	vldr	d16, [sp, #48]	; 0x30
+     bea:	vldr	d17, [sp, #56]	; 0x38
+     bee:	vstr	s11, [sp, #32]
+     bf2:	vstr	s12, [sp, #36]	; 0x24
+     bf6:	vstr	s14, [sp, #40]	; 0x28
+     bfa:	vstr	s15, [sp, #44]	; 0x2c
+     bfe:	vldr	s12, [r3, #-16]
+     c02:	vldr	s14, [r3, #-12]
+     c06:	vldr	s15, [r3, #-8]
+     c0a:	vldr	s10, [r3, #-4]
+     c0e:	vdiv.f32	s11, s12, s0
+     c12:	vdiv.f32	s12, s14, s0
+     c16:	vdiv.f32	s14, s15, s0
+     c1a:	vdiv.f32	s15, s10, s0
+     c1e:	vldr	d20, [sp, #32]
+     c22:	vldr	d21, [sp, #40]	; 0x28
+     c26:	vstr	s11, [sp, #16]
+     c2a:	vstr	s12, [sp, #20]
+     c2e:	vstr	s14, [sp, #24]
+     c32:	vstr	s15, [sp, #28]
+     c36:	vldr	s14, [r3, #-60]	; 0xffffffc4
+     c3a:	vldr	s15, [r3, #-56]	; 0xffffffc8
+     c3e:	vldr	s12, [r3, #-52]	; 0xffffffcc
+     c42:	vstr	s13, [sp]
+     c46:	vdiv.f32	s13, s14, s0
+     c4a:	vdiv.f32	s14, s15, s0
+     c4e:	vdiv.f32	s15, s12, s0
+     c52:	vldr	d18, [sp, #16]
+     c56:	vldr	d19, [sp, #24]
+     c5a:	vstr	s13, [sp, #4]
+     c5e:	vstr	s14, [sp, #8]
+     c62:	vstr	s15, [sp, #12]
+     c66:	vstr	d18, [sp, #112]	; 0x70
+     c6a:	vstr	d19, [sp, #120]	; 0x78
+     c6e:	vld1.32	{d28-d29}, [r0 :64]
+     c72:	vmax.f32	q14, q14, q12
+     c76:	vstr	d16, [sp, #80]	; 0x50
+     c7a:	vstr	d17, [sp, #88]	; 0x58
+     c7e:	vstr	d20, [sp, #96]	; 0x60
+     c82:	vstr	d21, [sp, #104]	; 0x68
+     c86:	vld1.32	{d20-d21}, [lr :64]
+     c8a:	vmax.f32	q10, q10, q12
+     c8e:	vld1.32	{d18-d19}, [ip :64]
+     c92:	vld1.64	{d16-d17}, [sp :64]
+     c96:	vmax.f32	q9, q9, q12
+     c9a:	vmin.f32	q14, q14, q13
+     c9e:	vstr	d16, [sp, #64]	; 0x40
+     ca2:	vstr	d17, [sp, #72]	; 0x48
+     ca6:	vld1.32	{d16-d17}, [r4 :64]
+     caa:	vmax.f32	q8, q8, q12
+     cae:	vmin.f32	q10, q10, q13
+     cb2:	vmin.f32	q9, q9, q13
+     cb6:	vadd.f32	q14, q14, q11
+     cba:	vmin.f32	q8, q8, q13
+     cbe:	vadd.f32	q10, q10, q11
+     cc2:	vadd.f32	q9, q9, q11
+     cc6:	vsub.f32	q14, q14, q11
+     cca:	vadd.f32	q8, q8, q11
+     cce:	vsub.f32	q10, q10, q11
+     cd2:	vsub.f32	q9, q9, q11
+     cd6:	vcvt.s32.f32	q14, q14
+     cda:	vsub.f32	q8, q8, q11
+     cde:	vcvt.s32.f32	q9, q9
+     ce2:	vcvt.s32.f32	q10, q10
+     ce6:	vcvt.s32.f32	q8, q8
+     cea:	vmovn.i32	d28, q14
+     cee:	vmovn.i32	d18, q9
+     cf2:	vmovn.i32	d20, q10
+     cf6:	vorr	d19, d28, d28
+     cfa:	vmovn.i32	d16, q8
+     cfe:	vorr	d17, d20, d20
+     d02:	vmovn.i16	d18, q9
+     d06:	vmovn.i16	d16, q8
+     d0a:	vorr	d17, d18, d18
+     d0e:	vst1.8	{d16-d17}, [r2]!
+     d12:	cmp	r2, r1
+     d14:	bne.w	b8c <sh_quantize+0x4c>
+     d18:	ldr	r2, [pc, #84]	; (d70 <sh_quantize+0x230>)
+     d1a:	ldr	r3, [pc, #80]	; (d6c <sh_quantize+0x22c>)
+     d1c:	add	r2, pc
+     d1e:	ldr	r3, [r2, r3]
+     d20:	ldr	r2, [r3, #0]
+     d22:	ldr	r3, [sp, #132]	; 0x84
+     d24:	eors	r2, r3
+     d26:	mov.w	r3, #0
+     d2a:	bne.n	d30 <sh_quantize+0x1f0>
+     d2c:	add	sp, #136	; 0x88
+     d2e:	pop	{r4, pc}
+     d30:	blx	984 <__stack_chk_fail@plt>
+     d34:	nop.w
+     d38:	.word	0x42fe0000
+     d3c:	.word	0x42fe0000
+     d40:	.word	0x42fe0000
+     d44:	.word	0x42fe0000
+     d48:	.word	0xc2fe0000
+     d4c:	.word	0xc2fe0000
+     d50:	.word	0xc2fe0000
+     d54:	.word	0xc2fe0000
+     d58:	.word	0x4b400000
+     d5c:	.word	0x4b400000
+     d60:	.word	0x4b400000
+     d64:	.word	0x4b400000
+     d68:	.word	0x0001a4b2
+     d6c:	.word	0x0000005c
+     d70:	.word	0x0001a2e0
+     d74:	nop.w
+     d78:	nop.w
+     d7c:	nop.w

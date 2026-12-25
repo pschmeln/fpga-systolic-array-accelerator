@@ -1,0 +1,11 @@
+ms per image, median of 10 visits, 3,000 training images per call
+P dev_sh1_c112.so    CHUNK=112 MUT=0     c0 M=1: 0.28668  c1 M=1: 0.29408  c0 M=100: 0.04509  c1 M=100: 0.04686  c0 M=1000: 0.04485  c1 M=1000: 0.04680   SCORE 0.04590
+O dev_sh1_c112.so    CHUNK=112 MUT=0     c0 M=1: 0.23181  c1 M=1: 0.23262  c0 M=100: 0.03651  c1 M=100: 0.03818  c0 M=1000: 0.03983  c1 M=1000: 0.04182   SCORE 0.03908
+O dev_sh1.so         CHUNK=784 MUT=0     c0 M=1: 0.23272  c1 M=1: 0.23460  c0 M=100: 0.03578  c1 M=100: 0.03751  c0 M=1000: 0.03943  c1 M=1000: 0.04146   SCORE 0.03855
+P dev_sh1_c112.so stages core 0 M=100: quantize 0.02400  l1_fill 0.00449  l1_jobs 0.01013  l1_read 0.00167  l1_post 0.00376  l2_fill 0.00015  l2_jobs 0.00033  l2_read 0.00040  l2_post 0.00031
+P dev_sh1_c112.so stages core 0 M=1000: quantize 0.02399  l1_fill 0.00575  l1_jobs 0.00829  l1_read 0.00178  l1_post 0.00391  l2_fill 0.00029  l2_jobs 0.00023  l2_read 0.00042  l2_post 0.00030
+O dev_sh1_c112.so stages core 0 M=100: prep_rest 0.02351  l1_jobs 0.01026  l1_read 0.00167  l1_post 0.00372  l2_fill 0.00015  l2_jobs 0.00040  l2_read 0.00040  l2_post 0.00031  work_in_jobs 0.00757
+O dev_sh1_c112.so stages core 0 M=1000: prep_rest 0.02682  l1_jobs 0.00830  l1_read 0.00179  l1_post 0.00392  l2_fill 0.00031  l2_jobs 0.00024  l2_read 0.00042  l2_post 0.00030  work_in_jobs 0.00426
+O dev_sh1.so stages core 0 M=100: prep_rest 0.01900  l1_jobs 0.01116  l1_read 0.00167  l1_post 0.00373  l2_fill 0.00016  l2_jobs 0.00061  l2_read 0.00040  l2_post 0.00031  work_in_jobs 0.01047
+O dev_sh1.so stages core 0 M=1000: prep_rest 0.02475  l1_jobs 0.00832  l1_read 0.00179  l1_post 0.00395  l2_fill 0.00029  l2_jobs 0.00024  l2_read 0.00042  l2_post 0.00030  work_in_jobs 0.00535
+RESULT: PASS

@@ -1,0 +1,76 @@
+G4 sources bad: []; libx4.so eddd32fd24a1b5daf4fc7efd78a78448; lib_n2.so 0ca4453fe679ed10569af2bc5623b999; libn4.so 203b7fb529b57a0663e7cc9a4aea1f16
+G4 overlay INFO 0x08200808 MMAX 1024 FCLK0 100.0
+ENV date_utc 2026-12-25 07:41:24
+ENV pynq 3.1.1  numpy 1.21.5  python 3.10.4
+ENV kernel 6.6.10-xilinx-v2024.1-g3c0eca68c652  machine armv7l
+ENV cpu_mhz (pynq Clocks.cpu_mhz) 650.0
+ENV fclk0_mhz 100.0
+ENV nproc 2  affinity [0, 1]
+ENV loadavg 0.44 0.59 0.53 3/107 19471
+ENV cpufreq dir cpu0 exists False
+ENV cpu0 online 1 (boot cpu)  governor <No such file or directory>  cur_freq_khz <No such file or directory>
+ENV cpu1 online 1  governor <No such file or directory>  cur_freq_khz <No such file or directory>
+ENV cpuinfo processor	: 0
+ENV cpuinfo model name	: ARMv7 Processor rev 0 (v7l)
+ENV cpuinfo BogoMIPS	: 325.00
+ENV cpuinfo CPU part	: 0xc09
+ENV cpuinfo processor	: 1
+ENV cpuinfo model name	: ARMv7 Processor rev 0 (v7l)
+ENV cpuinfo BogoMIPS	: 325.00
+ENV cpuinfo CPU part	: 0xc09
+ENV timer perf_counter_ns: implementation clock_gettime(CLOCK_MONOTONIC), monotonic True, resolution 1e-09 s
+G4 golden(board) = golden(PC), all 10,000 images
+library CHUNK=784 MUT=0
+G1 P M=1     bit-exact 10000/10000  poison 0  correct 9801  PASS
+G1 O M=1     bit-exact 10000/10000  poison 0  correct 9801  PASS
+G1 D M=1     bit-exact 10000/10000  poison 0  correct 9801  PASS
+G1 S M=1     bit-exact 10000/10000  poison 0  correct 9801  PASS
+G1 P M=100   bit-exact 10000/10000  poison 0  correct 9801  PASS
+G1 O M=100   bit-exact 10000/10000  poison 0  correct 9801  PASS
+G1 D M=100   bit-exact 10000/10000  poison 0  correct 9801  PASS
+G1 S M=100   bit-exact 10000/10000  poison 0  correct 9801  PASS
+G1 P M=1000  bit-exact 10000/10000  poison 0  correct 9801  PASS
+G1 O M=1000  bit-exact 10000/10000  poison 0  correct 9801  PASS
+G1 D M=1000  bit-exact 10000/10000  poison 0  correct 9801  PASS
+G1 S M=1000  bit-exact 10000/10000  poison 0  correct 9801  PASS
+G2 P M=1    batches 200 edge images bit-exact 200/200  PASS
+G2 O M=1    batches 200 edge images bit-exact 200/200  PASS
+G2 D M=1    batches 200 edge images bit-exact 200/200  PASS
+G2 S M=1    batches 200 edge images bit-exact 200/200  PASS
+G2 P M=7    batches 28  edge images bit-exact 196/196  PASS
+G2 O M=7    batches 28  edge images bit-exact 196/196  PASS
+G2 D M=7    batches 28  edge images bit-exact 196/196  PASS
+G2 S M=7    batches 28  edge images bit-exact 196/196  PASS
+G2 P M=33   batches 5   edge images bit-exact 165/165  PASS
+G2 O M=33   batches 5   edge images bit-exact 165/165  PASS
+G2 D M=33   batches 5   edge images bit-exact 165/165  PASS
+G2 S M=33   batches 5   edge images bit-exact 165/165  PASS
+G2 P M=33   batches 6   edge images bit-exact 198/198  PASS
+G2 O M=33   batches 6   edge images bit-exact 198/198  PASS
+G2 D M=33   batches 6   edge images bit-exact 198/198  PASS
+G2 S M=33   batches 6   edge images bit-exact 198/198  PASS
+G2 P M=100  batches 1   edge images bit-exact 100/100  PASS
+G2 O M=100  batches 1   edge images bit-exact 100/100  PASS
+G2 D M=100  batches 1   edge images bit-exact 100/100  PASS
+G2 S M=100  batches 1   edge images bit-exact 100/100  PASS
+G2 P M=100  batches 2   edge images bit-exact 200/200  PASS
+G2 O M=100  batches 2   edge images bit-exact 200/200  PASS
+G2 D M=100  batches 2   edge images bit-exact 200/200  PASS
+G2 S M=100  batches 2   edge images bit-exact 200/200  PASS
+G2 P M=200  batches 1   edge images bit-exact 200/200  PASS
+G2 O M=200  batches 1   edge images bit-exact 200/200  PASS
+G2 D M=200  batches 1   edge images bit-exact 200/200  PASS
+G2 S M=200  batches 1   edge images bit-exact 200/200  PASS
+G6 O M=1     100000 jobs, failed checks [], bit-exact 10000/10000; IN_WAIT jobs 99981, OUT_WAIT jobs 0 (recorded)  PASS
+G6 O M=100   1000 jobs, failed checks [], bit-exact 10000/10000; IN_WAIT jobs 1000, OUT_WAIT jobs 0 (recorded)  PASS
+G6 O M=1000  100 jobs, failed checks [], bit-exact 10000/10000; IN_WAIT jobs 100, OUT_WAIT jobs 0 (recorded)  PASS
+G7 m1 (CHUNK=784 MUT=1): wrong images of 3000 at M=1, 100, 1000: [3000, 3000, 3000]  CAUGHT  PASS
+G7 m2 (CHUNK=784 MUT=2): wrong images of 3000 at M=1, 100, 1000: [2999, 0, 0]  CAUGHT  PASS
+G7 m3 (CHUNK=784 MUT=3): wrong images of 3000 at M=1, 100, 1000: [3000, 3000, 3000]  CAUGHT  PASS
+G7 m4 (CHUNK=784 MUT=4): wrong images of 3000 at M=1, 100, 1000: [3000, 30, 3]  CAUGHT  PASS
+G7 m5 (CHUNK=784 MUT=5): wrong images of 3000 at M=1, 100, 1000: [2979, 2979, 1984]  CAUGHT  PASS
+G7 m7 (CHUNK=784 MUT=7): wrong images of 3000 at M=1, 100, 1000: [2998, 2800, 1000]  CAUGHT  PASS
+G7 m6 (cacheable inputs, never flushed): wrong images of 3000 at M=1, 100, 1000: [3000, 3000, 3000]  PASS
+recorded only, no barriers: wrong images of 3000 at M=1, 100, 1000: [0, 0, 0]
+G1 O again after the controls  PASS
+RESULT: PASS

@@ -1,0 +1,8 @@
+ms per image (1,000 training images), median of 30 visits: quantize, relu+requant, rescale, sum
+  dev_sh1.so       core 0  0.02396  0.00392  0.00028   0.02822
+  dev_sh1.so       core 1  0.02565  0.00399  0.00029   0.02995
+  dev_sh1.so       SCORE 0.02909
+  dev_sh2.so       core 0  0.02548  0.00392  0.00028   0.02969
+  dev_sh2.so       core 1  0.02794  0.00400  0.00029   0.03223
+  dev_sh2.so       SCORE 0.03096
+RESULT: PASS
