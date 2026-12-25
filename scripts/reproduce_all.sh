@@ -48,7 +48,7 @@ RESTORE=0
 for a in "$@"; do
     case "$a" in
         --restore) RESTORE=1 ;;
-        -h|--help) sed -n '2,46p' "$0"; exit 0 ;;
+        -h|--help) sed -n '2,43p' "$0"; exit 0 ;;
         *) echo "unknown option: $a" >&2; exit 2 ;;
     esac
 done
