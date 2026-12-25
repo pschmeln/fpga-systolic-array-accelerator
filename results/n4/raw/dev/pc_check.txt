@@ -1,0 +1,59 @@
+chunk 112 P test M=1    n=1    bit-exact 1/1 poison 0 jobs ok model errors 0  PASS
+chunk 112 P edge M=1    n=1    bit-exact 1/1 poison 0 jobs ok model errors 0  PASS
+chunk 112 O test M=1    n=1    bit-exact 1/1 poison 0 jobs ok model errors 0  PASS
+chunk 112 O edge M=1    n=1    bit-exact 1/1 poison 0 jobs ok model errors 0  PASS
+chunk 112 P test M=1    n=2    bit-exact 2/2 poison 0 jobs ok model errors 0  PASS
+chunk 112 P edge M=1    n=2    bit-exact 2/2 poison 0 jobs ok model errors 0  PASS
+chunk 112 O test M=1    n=2    bit-exact 2/2 poison 0 jobs ok model errors 0  PASS
+chunk 112 O edge M=1    n=2    bit-exact 2/2 poison 0 jobs ok model errors 0  PASS
+chunk 112 P test M=1    n=25   bit-exact 25/25 poison 0 jobs ok model errors 0  PASS
+chunk 112 P edge M=1    n=25   bit-exact 25/25 poison 0 jobs ok model errors 0  PASS
+chunk 112 O test M=1    n=25   bit-exact 25/25 poison 0 jobs ok model errors 0  PASS
+chunk 112 O edge M=1    n=25   bit-exact 25/25 poison 0 jobs ok model errors 0  PASS
+chunk 112 P test M=7    n=196  bit-exact 196/196 poison 0 jobs ok model errors 0  PASS
+chunk 112 P edge M=7    n=196  bit-exact 196/196 poison 0 jobs ok model errors 0  PASS
+chunk 112 O test M=7    n=196  bit-exact 196/196 poison 0 jobs ok model errors 0  PASS
+chunk 112 O edge M=7    n=196  bit-exact 196/196 poison 0 jobs ok model errors 0  PASS
+chunk 112 P test M=100  n=100  bit-exact 100/100 poison 0 jobs ok model errors 0  PASS
+chunk 112 P edge M=100  n=100  bit-exact 100/100 poison 0 jobs ok model errors 0  PASS
+chunk 112 O test M=100  n=100  bit-exact 100/100 poison 0 jobs ok model errors 0  PASS
+chunk 112 O edge M=100  n=100  bit-exact 100/100 poison 0 jobs ok model errors 0  PASS
+chunk 112 P test M=100  n=1000 bit-exact 1000/1000 poison 0 jobs ok model errors 0  PASS
+chunk 112 P edge M=100  n=200  bit-exact 200/200 poison 0 jobs ok model errors 0  PASS
+chunk 112 O test M=100  n=1000 bit-exact 1000/1000 poison 0 jobs ok model errors 0  PASS
+chunk 112 O edge M=100  n=200  bit-exact 200/200 poison 0 jobs ok model errors 0  PASS
+chunk 112 P test M=1000 n=1000 bit-exact 1000/1000 poison 0 jobs ok model errors 0  PASS
+chunk 112 O test M=1000 n=1000 bit-exact 1000/1000 poison 0 jobs ok model errors 0  PASS
+chunk 784 P test M=1    n=1    bit-exact 1/1 poison 0 jobs ok model errors 0  PASS
+chunk 784 P edge M=1    n=1    bit-exact 1/1 poison 0 jobs ok model errors 0  PASS
+chunk 784 O test M=1    n=1    bit-exact 1/1 poison 0 jobs ok model errors 0  PASS
+chunk 784 O edge M=1    n=1    bit-exact 1/1 poison 0 jobs ok model errors 0  PASS
+chunk 784 P test M=1    n=2    bit-exact 2/2 poison 0 jobs ok model errors 0  PASS
+chunk 784 P edge M=1    n=2    bit-exact 2/2 poison 0 jobs ok model errors 0  PASS
+chunk 784 O test M=1    n=2    bit-exact 2/2 poison 0 jobs ok model errors 0  PASS
+chunk 784 O edge M=1    n=2    bit-exact 2/2 poison 0 jobs ok model errors 0  PASS
+chunk 784 P test M=1    n=25   bit-exact 25/25 poison 0 jobs ok model errors 0  PASS
+chunk 784 P edge M=1    n=25   bit-exact 25/25 poison 0 jobs ok model errors 0  PASS
+chunk 784 O test M=1    n=25   bit-exact 25/25 poison 0 jobs ok model errors 0  PASS
+chunk 784 O edge M=1    n=25   bit-exact 25/25 poison 0 jobs ok model errors 0  PASS
+chunk 784 P test M=7    n=196  bit-exact 196/196 poison 0 jobs ok model errors 0  PASS
+chunk 784 P edge M=7    n=196  bit-exact 196/196 poison 0 jobs ok model errors 0  PASS
+chunk 784 O test M=7    n=196  bit-exact 196/196 poison 0 jobs ok model errors 0  PASS
+chunk 784 O edge M=7    n=196  bit-exact 196/196 poison 0 jobs ok model errors 0  PASS
+chunk 784 P test M=100  n=100  bit-exact 100/100 poison 0 jobs ok model errors 0  PASS
+chunk 784 P edge M=100  n=100  bit-exact 100/100 poison 0 jobs ok model errors 0  PASS
+chunk 784 O test M=100  n=100  bit-exact 100/100 poison 0 jobs ok model errors 0  PASS
+chunk 784 O edge M=100  n=100  bit-exact 100/100 poison 0 jobs ok model errors 0  PASS
+chunk 784 P test M=100  n=1000 bit-exact 1000/1000 poison 0 jobs ok model errors 0  PASS
+chunk 784 P edge M=100  n=200  bit-exact 200/200 poison 0 jobs ok model errors 0  PASS
+chunk 784 O test M=100  n=1000 bit-exact 1000/1000 poison 0 jobs ok model errors 0  PASS
+chunk 784 O edge M=100  n=200  bit-exact 200/200 poison 0 jobs ok model errors 0  PASS
+chunk 784 P test M=1000 n=1000 bit-exact 1000/1000 poison 0 jobs ok model errors 0  PASS
+chunk 784 O test M=1000 n=1000 bit-exact 1000/1000 poison 0 jobs ok model errors 0  PASS
+mutant m1: wrong images M=1 200/200, M=100 1000/1000  CAUGHT
+mutant m2: wrong images M=1 47/200, M=100 0/1000  CAUGHT
+mutant m3: wrong images M=1 200/200, M=100 1000/1000  CAUGHT
+mutant m4: wrong images M=1 200/200, M=100 10/1000  CAUGHT
+mutant m5: wrong images M=1 197/200, M=100 979/1000  CAUGHT
+mutant m7: wrong images M=1 198/200, M=100 800/1000  CAUGHT
+RESULT: PASS

@@ -10,7 +10,7 @@
 #
 # What it re-runs (PC only; nothing here talks to the board or starts Vivado):
 #   A  analysis scripts, from the committed board CSVs in results/:
-#      e5, x1a, x1b, e7, e8 (+ figures), x4, x4v, x5, n2. Each overwrites its own
+#      e5, x1a, x1b, e7, e8 (+ figures), x4, x4v, x5, n2, n4. Each overwrites its own
 #      committed outputs in place; `git status` afterwards is the verdict.
 #      Their console output goes to results/r1/raw/ and is diffed against the
 #      committed console logs where one exists (informational: those logs
@@ -114,6 +114,7 @@ run_an x4v_analyze  wsl python/x4v_analyze.py  results/x4v/raw/x4v_analyze.txt
 run_an x5_analyze   wsl python/x5_analyze.py   results/x5/raw/x5_analyze.txt
 run_an n2_analyze   wsl python/n2_analyze.py   results/n2/raw/n2_analyze.txt
 run_an n2_full_analyze wsl python/n2_full_analyze.py results/n2/raw/n2_full_analyze.txt
+run_an n4_analyze   wsl python/n4_analyze.py   results/n4/raw/n4_analyze.txt
 # x4_analyze prints the record and the R1 run in one log; the committed logs are split
 for t in record r1; do
     ref=results/x4/raw/x4_analyze_record.txt; [ $t = r1 ] && ref=results/x4/raw/r1/x4_analyze_r1.txt
@@ -243,6 +244,7 @@ cat <<'EOF'
   results/x4v  variance study (CSV in)      board: sw/x4_chost/run_x4v.sh (as root, nohup)
   results/x5   per-core re-runs (CSV in)    board: sw/x5_run.sh (as root, nohup; analysis re-run in A)
   results/n2   zero-skipping NEON (CSV in)  board: sw/n2_skip/run_n2.sh (as root, nohup; analysis re-run in A)
+  results/n4   overlapped C host (CSV in)   board: sw/n4_overlap/run_n4.sh (as root, nohup; analysis re-run in A)
   Board timing numbers vary run to run by design; "reproduce" for them means
   "the analysis of the committed raw CSVs is byte-identical", tested in A.
 EOF
