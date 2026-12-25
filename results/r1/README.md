@@ -1,6 +1,50 @@
 # R1: one script re-runs every PC-side step behind results/
 
-## Verdict (current, 2026-12-25, commit `7a93fa6`)
+## Verdict (current, 2026-12-25, commit `68bd521`)
+
+**`R1 overall: PASS`, exit 0, in the working folder, with the paper's final figure and number scripts.**
+
+| Step (in run order) | Result |
+| --- | --- |
+| A, 17 analysis runs (first and second boots of N2, N4, N3 included) | all exit 0, `git status` empty afterwards |
+| C, board data files | both have the MD5 of the READMEs; `n2_zero_share.csv` and `n2_refs.csv` identical |
+| B, host-logic checks on the PC | 6 / 6 exit 0; the E3d and X1a logs differ only as described below |
+| F, regression | `make -C tb test` EXIT 0, all 60 real bugs on the list killed; `scripts/run_phase1.sh` EXIT 0, byte-identical |
+| D, E3a testbench CSVs | **differ, as expected** (F2 below). Not part of the pass criterion |
+| E, paper figures, tables and number files | 26 / 26 identical, 0 not rebuilt, 0 new. This includes `boot_ranges.csv`, the ranges over both boots |
+| G, not re-run | everything that needs the board or Vivado; `results/e6` is dropped, records only |
+
+**Step E is stricter than in the earlier runs.** It now empties the output folder before the build, so a file that no
+script writes any more is reported as not rebuilt; before, it was compared with its own copy and passed. A
+paper file that is different, not rebuilt or new now makes the overall verdict FAIL; before, it was only printed. The
+block was tried with a stub build: a stale file, a changed file and a crashing build each gave FAIL.
+
+Log: `raw/reproduce_all_2026-12-25c.txt`. Expectation, committed before the run: `prediction_2026-12-25c.txt`
+(b4a93ab); every point held. Not repeated for this version: the fresh clone (only step E changed, and `paper/` is not in
+the repo). It passed at `7a93fa6`, next section. **The run shows that tables and figures follow from the committed raw
+timings. It does not repeat any board measurement.**
+
+## Known surviving mutant
+
+"60 of 60" means the 60 bugs on the list in `scripts/mutation_test.py`, not every possible bug. One that is not on the
+list passes. Tried in a throw-away clone, log and script in `raw/async_clr_survivor_2026-12-25.txt`; RTL,
+testbenches and list are unchanged.
+
+| Change in `rtl/mac_cell.v` | Three testbenches, rules of `mutation_test.py` | `make lint` (part of `make test`) |
+| --- | --- | --- |
+| only `clr` asynchronous (`posedge clk or posedge clr`) | **survives** | **passes** |
+| `rst_n` asynchronous in one of the two registers' blocks, or `clr` and `rst_n` both in the compute block | survives | stops the build: Verilator `SYNCASYNCNET` |
+
+- **Why it survives:** the testbenches raise `clr` half a clock before the edge and look at the outputs one cycle later. They
+  check that the register is cleared, not when.
+- **Not equivalent:** the cell behaves differently as soon as `clr` rises between clock edges.
+- **Effect on the measured design:** none. `rtl/systolic_axi.v` ties `clr` to 0, so the added event never happens.
+- **Option, not applied:** one line in `tb/tb_mac_cell.cpp`, directly after the first `clr` cycle,
+  `check_eq(h.psum_out, 12345 + 77 * -55, "clr waits for the clock edge");`. In the clone it killed both variants with an
+  asynchronous `clr`, and the unmodified design still passed (65,595 checks instead of 65,594). The two variants with only
+  `rst_n` changed still get past the testbenches and are stopped by lint alone.
+
+## Earlier run the same day, commit `7a93fa6` (working folder and fresh clone)
 
 **`R1 overall: PASS`, exit 0, in the working folder and in a fresh clone in the Linux file system.** The
 script now also re-runs the N2, N4 and N3 analyses, for the first boot and for the second
@@ -170,7 +214,9 @@ changes recorded evidence, so it was not done.
 | File | What it holds |
 | --- | --- |
 | `prediction_2026-12-22b.txt` | F1 prediction, committed alone (41ddc9a) before the script change |
-| `prediction_2026-12-25b.txt`, `raw/reproduce_all_2026-12-25b.txt`, `..._fresh_clone.txt` | Current run of record: expectation and full consoles, `EXIT 0`; `...25.txt` and `...25a.txt` are the first run of that day. The per-step logs, regressions and `status_*.txt` below are from this run |
+| `prediction_2026-12-25b.txt`, `raw/reproduce_all_2026-12-25b.txt`, `..._fresh_clone.txt` | Second run of that day, working folder and fresh clone, `EXIT 0`; `...25.txt` and `...25a.txt` are the first |
+| `prediction_2026-12-25c.txt`, `raw/reproduce_all_2026-12-25c.txt` | **Current run of record**: expectation and full console, `EXIT 0`. The per-step logs, regressions and `status_*.txt` below are from this run |
+| `raw/async_clr_survivor_2026-12-25.txt` | The surviving mutant: log and script |
 | `raw/reproduce_all_2026-12-22b.txt` | Second run (after F1, commit ae53cfd): `R1 overall: PASS`, `EXIT 0`. `final.diff` is written only on a mismatch, so it is gone (the first run's copy is in git at 5eea7a8) |
 | `raw/f1_pdf_dates_2026-12-22.txt` | F1 evidence: two regenerations compared, `diff -a` of each old vs new PDF |
 | `raw/f2_e3a_stall_rows_2026-12-22.txt` | F2 evidence: 352fcf5 worktree runs, first differing row, the experiment patch and its result, P1 comparison |

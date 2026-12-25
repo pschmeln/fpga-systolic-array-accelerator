@@ -52,7 +52,7 @@ Second-boot data: `results/n4/boot2` (N4 and N2) and `results/n3/boot2`.
 | What | Result | Where |
 | --- | --- | --- |
 | MNIST on the board | 10,000 / 10,000 images bit-exact, 98.01 % correct, the same as the float32 model | [`results/e4`](results/e4/README.md), [`results/p1`](results/p1/README.md) |
-| RTL tests | all 65,536 int8 pairs in the MAC cell; array 49 cases, 6,000 checks; 60 of 60 injected bugs caught | [`results/r1`](results/r1/README.md) |
+| RTL tests | all 65,536 int8 pairs in the MAC cell; array 49 cases, 6,000 checks; all 60 bugs on the list in `scripts/mutation_test.py` caught. Not on the list and not caught: an asynchronous `clr` in the MAC cell (that input is tied to 0 in the full design) | [`results/r1`](results/r1/README.md#known-surviving-mutant) |
 | Cycle model | a one-tile job takes 4M + 23 cycles for M rows: exact on all jobs without other memory traffic, 14 batch sizes, 5 shapes. With heavy memory traffic up to 2.9 % of the jobs wait longer | [`results/e8`](results/e8/README.md) |
 | Full design, post-route | 3,409 LUT, 5,229 FF, 64 DSP, 10.5 block RAM, 100 MHz met with 0.977 ns to spare | [`results/x1b/vivado`](results/x1b/vivado) |
 | Array alone, post-route | 64 DSP, 704 FF, 21 LUT, about 257 MHz, limited by the DSP block | [`results/e1`](results/e1/README.md) |

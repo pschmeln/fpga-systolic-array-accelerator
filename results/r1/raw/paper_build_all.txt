@@ -15,6 +15,15 @@ tab_main: wrote out/cut_numbers.csv
 tab_where: wrote out/tab_where.tex
 fig_model: wrote out/fig_model.pdf, .png
 fig_model: wrote out/fig_model.tex
+  S0/A M=100: {'slower'}
+  S/P M=100: {'no clear winner'}
+  S/O M=100: {'faster'}
+  NP/H100: faster / faster
+  S0/A M=1000: {'slower'}
+  S/P M=1000: {'no clear winner'}
+  S/O M=1000: {'faster'}
+  NP/H1000: no clear winner / no clear winner
+boot_ranges: wrote out/boot_ranges.csv
 1 batch_busy_cycles 19230.0
 1 array_ms_per_image 0.1923
 1 util_busy_batch_pct 4.128965158606344

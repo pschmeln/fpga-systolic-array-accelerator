@@ -1,0 +1,135 @@
+Asynchronous clear / reset in rtl/mac_cell.v: do the testbenches notice? 2026-12-25, commit 5717e37,
+throw-away clone, Verilator 5.032, no file of the repo changed. The script that ran is printed at the end.
+
+5717e37 R1: --help prints the whole header again
+##### 1. mutation_test.py rules (3 testbenches, lint not fatal)
+=== mutation testing: can the testbenches actually fail? ===
+
+[baseline] unmutated design must PASS before anything else
+  ok  mac    PASS: tb_mac_cell -- 65594 checks, 0 failures
+  ok  array  PASS: tb_systolic_array -- 49 cases, 6000 checks, 0 failures
+  ok  axi    PASS: tb_systolic_axi OUT_W=64 -- 133 jobs, 286453 checks, 0 failures
+
+  SURVIVED  clr async   <-- TESTBENCH BLIND SPOT
+  SURVIVED  rst_n async, compute block only   <-- TESTBENCH BLIND SPOT
+  SURVIVED  clr and rst_n async, compute block   <-- TESTBENCH BLIND SPOT
+  SURVIVED  rst_n async, weight block only   <-- TESTBENCH BLIND SPOT
+
+-----------------------------------------------
+killed: 0/4 real mutants   survived: 4   did-not-build: 0   equivalent (expected to survive): 0
+RESULT: FAIL -- a testbench passed a broken design
+exit 1
+##### 2. make lint mac array axi, unmodified flags (lint fatal)
+--- variant none
+make exit 0
+PASS: tb_mac_cell -- 65594 checks, 0 failures
+PASS: tb_systolic_array -- 49 cases, 6000 checks, 0 failures
+PASS: tb_systolic_axi OUT_W=256 -- 133 jobs, 202366 checks, 0 failures
+PASS: tb_systolic_axi OUT_W=64 -- 133 jobs, 286453 checks, 0 failures
+--- variant clr
+181c181
+<     always @(posedge clk) begin
+---
+>     always @(posedge clk or posedge clr) begin
+make exit 0
+PASS: tb_mac_cell -- 65594 checks, 0 failures
+PASS: tb_systolic_array -- 49 cases, 6000 checks, 0 failures
+PASS: tb_systolic_axi OUT_W=256 -- 133 jobs, 202366 checks, 0 failures
+PASS: tb_systolic_axi OUT_W=64 -- 133 jobs, 286453 checks, 0 failures
+--- variant both
+181c181
+<     always @(posedge clk) begin
+---
+>     always @(posedge clk or posedge clr or negedge rst_n) begin
+make exit 2
+%Error: Exiting due to 1 warning(s)
+%Warning-SYNCASYNCNET: ../rtl/systolic_array.v:92:36: Signal flopped as both synchronous and async: 'rst_n'
+--- variant all
+172c172
+<     always @(posedge clk) begin
+---
+>     always @(posedge clk or negedge rst_n) begin
+181c181
+<     always @(posedge clk) begin
+---
+>     always @(posedge clk or posedge clr or negedge rst_n) begin
+make exit 2
+%Error: Exiting due to 1 warning(s)
+%Warning-SYNCASYNCNET: ../rtl/systolic_array.v:92:36: Signal flopped as both synchronous and async: 'rst_n'
+##### 3. one added line in tb_mac_cell.cpp: outputs during the clr cycle, before the edge
+=== mutation testing: can the testbenches actually fail? ===
+
+[baseline] unmutated design must PASS before anything else
+  ok  mac    PASS: tb_mac_cell -- 65595 checks, 0 failures
+  ok  array  PASS: tb_systolic_array -- 49 cases, 6000 checks, 0 failures
+  ok  axi    PASS: tb_systolic_axi OUT_W=64 -- 133 jobs, 286453 checks, 0 failures
+
+  killed    clr async
+            caught by: mac
+  SURVIVED  rst_n async, compute block only   <-- TESTBENCH BLIND SPOT
+  killed    clr and rst_n async, compute block
+            caught by: mac
+  SURVIVED  rst_n async, weight block only   <-- TESTBENCH BLIND SPOT
+
+ tb/tb_mac_cell.cpp | 1 +
+ 1 file changed, 1 insertion(+)
+PASS: tb_mac_cell -- 65595 checks, 0 failures
+PASS: tb_systolic_array -- 49 cases, 6000 checks, 0 failures
+PASS: tb_mac_cell -- 65594 checks, 0 failures
+PASS: tb_systolic_array -- 49 cases, 6000 checks, 0 failures
+PASS: tb_systolic_axi OUT_W=64 -- 133 jobs, 286453 checks, 0 failures
+PASS: tb_systolic_axi OUT_W=256 -- 133 jobs, 202366 checks, 0 failures
+
+##### 4. make lint with only rst_n asynchronous
+-- rst_n async, compute block only
+%Warning-SYNCASYNCNET: ../rtl/systolic_array.v:92:36: Signal flopped as both synchronous and async: 'rst_n'
+%Error: Exiting due to 1 warning(s)
+-- rst_n async, weight block only
+%Warning-SYNCASYNCNET: ../rtl/systolic_array.v:92:36: Signal flopped as both synchronous and async: 'rst_n'
+%Error: Exiting due to 1 warning(s)
+
+##### script of sections 1 to 3
+set -u
+D=$(mktemp -d /tmp/clr_XXXX); cd $D
+git clone -q /mnt/c/fpga/ai-accelerator r; cd r; git log --oneline -1
+PY=/mnt/c/fpga/ai-accelerator/.venv/bin/python
+cat > t.py <<'P'
+import sys; sys.path.insert(0,'scripts')
+import mutation_test as m
+A="    always @(posedge clk) begin\n        if (!rst_n || clr) begin"
+W="    always @(posedge clk) begin\n        if (!rst_n)\n"
+m.MUTATIONS=[
+ ("clr async", "mac_cell.v", A, A.replace("posedge clk","posedge clk or posedge clr")),
+ ("rst_n async, compute block only","mac_cell.v",A,A.replace("posedge clk","posedge clk or negedge rst_n")),
+ ("clr and rst_n async, compute block","mac_cell.v",A,A.replace("posedge clk","posedge clk or posedge clr or negedge rst_n")),
+ ("rst_n async, weight block only","mac_cell.v",W,W.replace("posedge clk","posedge clk or negedge rst_n")),
+]
+sys.exit(m.main())
+P
+echo "##### 1. mutation_test.py rules (3 testbenches, lint not fatal)"; $PY t.py; echo "exit $?"
+echo "##### 2. make lint mac array axi, unmodified flags (lint fatal)"
+cp rtl/mac_cell.v orig.v
+try () { cp orig.v rtl/mac_cell.v; $PY - "$1" <<'P'
+import sys
+p='rtl/mac_cell.v'; s=open(p).read(); a="    always @(posedge clk) begin\n        if (!rst_n || clr) begin"; w="    always @(posedge clk) begin\n        if (!rst_n)\n"
+k=sys.argv[1]
+if k=='clr': n=s.replace(a,a.replace("posedge clk","posedge clk or posedge clr"))
+if k=='both': n=s.replace(a,a.replace("posedge clk","posedge clk or posedge clr or negedge rst_n"))
+if k=='all': n=s.replace(a,a.replace("posedge clk","posedge clk or posedge clr or negedge rst_n")).replace(w,w.replace("posedge clk","posedge clk or negedge rst_n"))
+if k=='none': n=s
+assert k=='none' or n!=s; open(p,'w').write(n)
+P
+echo "--- variant $1"; diff orig.v rtl/mac_cell.v; make -C tb clean >/dev/null; make -C tb lint mac array axi PYTHON=$PY > log_$1 2>&1; echo "make exit $?"; grep -E "^PASS|^FAIL|%Warning-|%Error" log_$1 | sort -u | head -8; }
+for v in none clr both all; do try $v; done
+echo "##### 3. one added line in tb_mac_cell.cpp: outputs during the clr cycle, before the edge"
+cp orig.v rtl/mac_cell.v
+$PY - <<'P'
+p='tb/tb_mac_cell.cpp'; s=open(p).read()
+a="    h.cycle(0, 0, true, false, 0, /*clr=*/true);\n"
+assert s.count(a)==1
+s=s.replace(a,a+'    check_eq(h.psum_out, 12345 + 77 * -55, "clr waits for the clock edge");\n'); open(p,'w').write(s)
+P
+$PY t.py | head -14
+git diff --stat; make -C tb clean >/dev/null; make -C tb mac array 2>&1 | grep -E "^PASS|FAIL"
+grep -E "^PASS" log_none
+rm -rf $D
