@@ -1,0 +1,13 @@
+R1 rerun, expectation, written and committed before the run (2026-12-25)
+=======================================================================
+Script: scripts/reproduce_all.sh, extended by the N2, N4 and N3 second-boot analyses.
+
+1. Every checked file under results/ (except results/r1), tb/vectors and python/artifacts comes
+   out byte-identical, the 5 PDF figures included. The N2, N3 and N4 analyses read committed
+   CSVs, use no random numbers and write no dates.
+2. The 4 new steps exit 0. Their consoles match the committed logs except for lines that name a path.
+3. Both regressions exit 0, 60/60 real mutants killed.
+4. Step D (E3a testbench CSVs) still differs, for the reason in README.md F2 (informational).
+5. The paper figures: no expectation of identity; the paper changed since Dec 22.
+6. Overall PASS, exit 0, in 20 to 30 minutes.
+A difference is reported and explained. No committed measurement is overwritten to make it pass.

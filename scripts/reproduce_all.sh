@@ -10,7 +10,8 @@
 #
 # What it re-runs (PC only; nothing here talks to the board or starts Vivado):
 #   A  analysis scripts, from the committed board CSVs in results/:
-#      e5, x1a, x1b, e7, e8 (+ figures), x4, x4v, x5, n2, n4. Each overwrites its own
+#      e5, x1a, x1b, e7, e8 (+ figures), x4, x4v, x5, n2, n4, n3, and the second
+#      boot of n2, n4 and n3 (results/n4/boot2, results/n3/boot2). Each overwrites its own
 #      committed outputs in place; `git status` afterwards is the verdict.
 #      Their console output goes to results/r1/raw/ and is diffed against the
 #      committed console logs where one exists (informational: those logs
@@ -47,7 +48,7 @@ RESTORE=0
 for a in "$@"; do
     case "$a" in
         --restore) RESTORE=1 ;;
-        -h|--help) sed -n '2,45p' "$0"; exit 0 ;;
+        -h|--help) sed -n '2,46p' "$0"; exit 0 ;;
         *) echo "unknown option: $a" >&2; exit 2 ;;
     esac
 done
@@ -83,15 +84,15 @@ fi
 echo "clean"
 
 # ---------------------------------------------------------------- A analyses
-# run_an <label> <interp: wsl|win> <script> [committed console log]
+# run_an <label> <interp: wsl|win> <script, may carry arguments> [committed console log]
 run_an () {
     local label="$1" interp="$2" script="$3" ref="${4:-}" log="$OUT/$1.txt" rc
     if [ "$interp" = win ]; then
         if [ -z "$WINPY" ]; then echo "  $label: NOT RE-RUN (needs Windows Python + matplotlib)"; return; fi
-        python.exe "$script" > "$log" 2>&1; rc=$?
+        python.exe $script > "$log" 2>&1; rc=$?
         sed -i 's/\r$//' "$log"
     else
-        "$PY" "$script" > "$log" 2>&1; rc=$?
+        "$PY" $script > "$log" 2>&1; rc=$?
     fi
     printf '  %-16s %-4s exit %d' "$label" "$interp" "$rc"
     [ "$rc" = 0 ] || FAIL=1
@@ -116,6 +117,11 @@ run_an n2_analyze   wsl python/n2_analyze.py   results/n2/raw/n2_analyze.txt
 run_an n2_full_analyze wsl python/n2_full_analyze.py results/n2/raw/n2_full_analyze.txt
 run_an n4_analyze   wsl python/n4_analyze.py   results/n4/raw/n4_analyze.txt
 run_an n3_analyze   wsl python/n3_analyze.py   results/n3/raw/n3_analyze.txt
+# second boot (one session, tag B2); n2_full_analyze reads what n2_analyze writes, so it comes after it
+run_an n4_boot2      wsl "python/n4_analyze.py results/n4/boot2 B2"   results/n4/boot2/raw/n4_analyze.txt
+run_an n2_boot2      wsl "python/n2_analyze.py results/n4/boot2 B2"   results/n4/boot2/raw/n2_analyze.txt
+run_an n2_full_boot2 wsl "python/n2_full_analyze.py results/n4/boot2" results/n4/boot2/raw/n2_full_analyze.txt
+run_an n3_boot2      wsl "python/n3_analyze.py results/n3/boot2 B2"   results/n3/boot2/raw/n3_analyze.txt
 # x4_analyze prints the record and the R1 run in one log; the committed logs are split
 for t in record r1; do
     ref=results/x4/raw/x4_analyze_record.txt; [ $t = r1 ] && ref=results/x4/raw/r1/x4_analyze_r1.txt
@@ -247,6 +253,10 @@ cat <<'EOF'
   results/n2   zero-skipping NEON (CSV in)  board: sw/n2_skip/run_n2.sh (as root, nohup; analysis re-run in A)
   results/n4   overlapped C host (CSV in)   board: sw/n4_overlap/run_n4.sh (as root, nohup; analysis re-run in A)
   results/n3   both cores, both sides (CSV) board: sw/n3_split/run_n3.sh (as root, nohup; analysis re-run in A)
+  results/n4/boot2  second boot, N4 + N2    board: sw/n4_overlap/run_boot2.sh, after a restart (analysis re-run in A)
+  results/n3/boot2  second boot, N3         board: sw/n3_split/run_n3_boot2.sh, same boot   (analysis re-run in A)
+  results/e6   power: dropped, records only  no result to reproduce: both pilots failed the time check, no main
+                                            session. The films are not in the repo; nothing in results/e6 is re-run
   Board timing numbers vary run to run by design; "reproduce" for them means
   "the analysis of the committed raw CSVs is byte-identical", tested in A.
 EOF
