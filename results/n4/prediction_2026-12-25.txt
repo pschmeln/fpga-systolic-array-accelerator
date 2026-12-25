@@ -1,0 +1,181 @@
+N4 prediction: an overlapped C host, and one compiled object for the shared stages
+Written 2026-12-25 BEFORE any N4 code, build or timing exists. Committed alone.
+Not edited after the commit; later notes go in results/n4/README.md.
+
+=========================================================================
+0. WHY, AND WHAT MUST BE SAID ABOUT IT
+=========================================================================
+THIS ITEM WAS ADDED AFTER THE ARRAY SYSTEM HAD LOST. N2 (results/n2, commit 7d8c511)
+measured the C host + array as slower than one core of NEON C that skips zero inputs
+(NEON time / array system time 0.91-0.94). An internal review of N2 then named two causes
+on the host side:
+  a) the host only polls while the array works (about 8.5 of 46.5 us per image);
+  b) quantize, ReLU + requantize and rescale have the same C source in all programs, but
+     gcc's code for them differs in speed by 0.8-1.9 us per image, and in N2 only the
+     skipping kernel's copy had been repaired.
+N4 removes both. It is a second try for the side that lost, and the README and any text
+that uses it must say so. N2's files, numbers and wording stay as they are; N4 is
+reported next to N2, whatever it shows, never instead of it. After N4 neither side is
+tuned again.
+
+Known before writing (N2, one boot, core 0 / core 1, ms per image):
+  C host + array  M=100 0.0469 / 0.0498, M=1000 0.0465 / 0.0496, M=1 0.288 / 0.296
+  skipping NEON   0.0434 / 0.0453 (M=100, 1000), M=1 0.0456 / 0.0476
+  dense NEON      0.0797 / 0.0862, 0.0792 / 0.0857
+  quantize: host 0.0257 / 0.0284, skipping 0.0240 / 0.0256, dense 0.0229 / 0.0248
+
+=========================================================================
+1. WHAT IS BUILT (one design, fixed now)
+=========================================================================
+Overlay x1b, RTL, DMA layout ("rep8") and register sequence unchanged. One host core.
+
+1a. SHARED OBJECT  sw/n4_overlap/n4_shared.c, compiled once: quantize, ReLU + requantize,
+    rescale + argmax. Same arithmetic and C statements as E7 (one IEEE divide per pixel,
+    zero pixels included). Every N4 program is linked into one library, so all of them
+    call the same machine code at the same address. No program keeps a copy of its own.
+    A faster algorithm for quantize (for example not dividing zeros) is NOT tried: it would
+    help both sides and move the ratio further from 1, in the direction it already has.
+1b. PROGRAMS (all bit-exact, all linked to 1a)
+      P  polling C host: X4's fill, register sequence and read-out; waits idle, as X4
+      O  overlapped C host (below)
+      D  dense NEON: E7's products (mm1 / mm2, source unchanged)
+      S  skipping NEON: N2's frozen list and products (source unchanged)
+    Next to them, unchanged binaries: A = X4's host and D0 = E7's dense NEON (both from the
+    record's libx4.so), S0 = N2's frozen lib_n2.so.
+1c. OVERLAP. Two complete sets of DMA buffers; batch k uses set k mod 2. While the array
+    runs a job of batch k (both layers), the host works on batch k+1: first quantize, in
+    chunks, then the layer-1 fill, one k-tile (8 inputs x M) at a time, looking at the DMA
+    status between chunks. It never looks further ahead than one batch, and never starts a
+    batch's jobs before the batch before it is completely finished. What is not done when
+    batch k ends is finished then, before batch k+1 starts. The last batch of a call has
+    no successor, so its waits stay idle; that loss is inside the measured time.
+    Barriers as in X4: one before the first job of each layer (all fills have reached
+    memory), one after its last job (before the read-out).
+    Not done, on purpose: starting batch k+1's jobs before batch k is read out (would only
+    help at M = 1); two threads.
+
+DEVELOPMENT LIMIT. Training images only (the 1,000 of N2). Array and NEON programs are
+never timed in the same development run, and no ratio between them is formed before the
+freeze.
+  Shared object: at most TWO versions (as written; one more that changes only how gcc
+    schedules it, if the disassembly shows the store-to-load stall N2 found). Chosen by
+    the smaller mean time of quantize + ReLU/requantize + rescale over core 0 / 1, the object
+    alone. It is then the same for every program, so neither side gains by the choice.
+  Overlapped host: at most TWO versions, differing only in the quantize chunk: 112 or 784
+    pixels. Chosen by the smaller mean of the median time over {core 0, 1} x {M = 100,
+    1000}; within 0.5 % the smaller chunk.
+  Dense and skipping NEON: no version. Their products had their development in E7 (three
+    documented runs) and N2 (three versions); they only get the shared object.
+  Bugs may be fixed until the freeze; each is listed in the README.
+FREEZE: code, runner, analyzer and second-boot script are committed before the first run
+in which an array program and a NEON program are both timed. Not changed afterwards.
+
+=========================================================================
+2. CORRECTNESS GATES (any FAIL = not built, stop, report)
+=========================================================================
+  G1 all 10,000 test images in one call, programs P, O, D, S, at M = 1, 100, 1000: xq, acc1,
+     a1q, acc2, scores, class equal to the golden model run on the board, which equals the
+     PC golden tensors; 9,801 correct.
+  G2 N2's 200 edge images, P, O, D, S, at M = 1, 7, 33, 100, 200 (one batch, two batches,
+     odd and even numbers of batches).
+  G3 every timed call, all programs, all 10,000 images: the same six tensors; output
+     arrays and all DMA output buffers poisoned before the call, no poison left after it.
+  G4 provenance per session: sources = PC manifest, libx4.so and lib_n2.so = the records'
+     md5, overlay and data md5s, FCLK0 100 MHz, golden board = PC.
+  G5 one shared copy: in the disassembly P, O, D and S call the shared functions, and the
+     only divide instructions of the N4 programs' code paths are in the shared quantize.
+  G6 one counted call of O (M = 1, 100, 1000): every job's STATUS, cycle identity, transfer
+     length, DMA error bits, address read-back and "MM2S idle before start" correct.
+  G7 NEGATIVE CONTROLS, each must be caught by G1's images or G2's:
+       m1 stale input: the jobs of a batch read the other buffer set
+       m2 one input buffer instead of two: the next batch is filled into the buffer the
+          DMA is still reading (must be caught at M = 1; at M >= 100 the fill is not
+          expected to start before the jobs are over, so it may not show there)
+       m3 swapped output: the read-out takes the other set's output buffer
+       m4 fill before quantize is complete (last chunk of the next batch comes late)
+       m5 ordering: the jobs start before one k-tile of the fill has been written
+       m6 missing cache flush: input buffers allocated cacheable and never flushed
+       m7 the prepared state is not reset: the batch after next is taken as ready
+     The build without barriers is run too, but only recorded: X4 showed that
+     bit-exactness does not test the barriers on this chip.
+EXPECTATIONS (recorded, never loosened): everything in sections 4 and 5; Python's outer
+clock within 1 % of the C time at M >= 100; other core idle.
+
+=========================================================================
+3. MEASUREMENT (fixed now)
+=========================================================================
+Whole call = all 10,000 test images, in order, first pixel in to last class out: ONE
+interval on CLOCK_MONOTONIC around the loop over the batches, for P, O, D and S alike. So
+overlap across batches is inside the interval, and so are the first batch (nothing
+prepared) and the last (nothing to prepare). A, D0, S0 are frozen and report the sum of
+their per-batch times, as before.
+Batch sizes and batches per call: M = 1 (10,000), M = 100 (100), M = 1000 (10).
+LATENCY PER BATCH, reported separately: from the first pixel of a batch being quantized to
+its last class; for O that start lies inside the previous batch's array time. Two clock
+reads per batch, in P, O, D and S alike.
+Visit (one process, thread pinned to core c, no load on the other core): for M = 100 and
+1000 every program twice, order and mirror image:
+  even rounds  A P O S D S0 D0 | D0 S0 D S O P A
+  odd rounds   S O P A D0 D S0 | S0 D D0 A P O S
+then once per round at M = 1 (A P O S D S0 D0, reversed in odd rounds), then one staged
+call each of P, O, D, S at M = 1000 (for O: also the time of overlapped work and of idle
+polling).
+Session: new process, provenance, 1 warm-up round, 8 rounds, core order alternating.
+4 sessions = 32 visits per core and M. Detached, no connection to the board meanwhile.
+Nothing excluded except the warm-up. One crash may be re-run once; hard limit 150 min.
+Not measured: two-core NEON (N2 has it; the host here uses one core).
+
+=========================================================================
+4. OUTCOME RULE (N2's, fixed now; wording only)
+=========================================================================
+r = time of the faster NEON program / time of the array system O, paired inside one visit
+(mean of the two calls each); above 1 = the array system is faster. The faster NEON
+program is the faster of D and S by median, per core and M. Per core and M: median of r
+over all visits.
+  above 1.05 on both cores            "faster"
+  below 0.95 on both cores            "slower"
+  anything else                       "no clear winner"
+Applied at M = 100 and M = 1000; the overall word is that word if both M and every single
+session give it, otherwise "no clear winner". M = 1 is reported without a word.
+Guard: the same rule is applied with S0 (N2's own binary) as the NEON side; if that gives
+another word, the overall word is "no clear winner". So the array cannot win by the shared
+object making the NEON side worse.
+Always reported next to it: P in place of O, and N2's result.
+
+EFFECT OF EACH CHANGE, paired in the same visits (above 1 = faster than before):
+  shared object   A / P for the host, S0 / S and D0 / D for NEON
+  overlap         P / O
+  chain           S0 / A (N2 again)  ->  S / P (shared object only)  ->  S / O (both)
+
+=========================================================================
+5. PREDICTIONS (core 0 / core 1, M >= 100 unless stated)
+=========================================================================
+Reasoning: the shared quantize should run like N2's repaired copy (24.0 / 25.6 us), so P
+gains 1.7 / 2.8 us on A. The waits are 8.5 us per image and there are 31 us of
+next-batch work, so the wait can be hidden completely except in the last batch: 99 % at
+M = 100, 90 % at M = 1000. I take off 12 % for status reads, chunk ends and both sides
+competing for the memory.
+  P1 A / P 1.03 / 1.05 (1.00-1.08). S0 / S 1.00 (0.98-1.03). D0 / D 0.99 (0.96-1.02).
+  P2 S / P 0.97 (0.93-1.01): the shared object alone gives no array win.
+  P3 O 0.0376 / 0.0396 ms at M = 100 and 0.0384 / 0.0404 at M = 1000 (range 0.036-0.043).
+     P / O 1.19 (1.10-1.24) at M = 100, slightly less at M = 1000.
+  P4 r = S / O 1.16 (1.06-1.22) at M = 100, 1.14 (1.04-1.20) at M = 1000.
+     Expected wording: "FASTER", about 75 % sure; "no clear winner" about 22 %; "slower" 3 %.
+  P5 M = 1: O 0.24 ms (0.22-0.27), P 0.28; skipping NEON still 4.5-6x faster.
+  P6 latency per batch: O 1.1-1.4x P's at M = 100 and 1000.
+  P7 chunk: 784 pixels chosen.
+  P8 spread of the session medians of r <= 3 %.
+  P9 S0 / A repeats N2's all-images values (0.938 / 0.922, 0.944 / 0.923) within 0.015.
+
+=========================================================================
+6. SECOND BOOT (prepared now, NOT run: a reboot needs the operator's permission)
+=========================================================================
+sw/n4_overlap/run_boot2.sh, once, at least 10 min after a reboot, frozen code: one N4 session
+(8 rounds) and one repeat of N2 (gates, one session of n2_run.py, n2_full.py), in new folders. The
+script refuses to run in a boot that has already been measured.
+RULE. N4: section 4's rule on that one session. N2: N2's rule on that one session
+(images 0-999); the all-images value is reported. For each of the two, if the second boot
+gives the same word as the first, the word stands for two boots; if not, the overall
+wording becomes "no clear winner". No third boot decides. A correctness failure voids the
+run and is reported; one crash may be re-run once.
+Until it has been run, every N4 statement says "one boot".
