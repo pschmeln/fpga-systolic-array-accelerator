@@ -1,6 +1,8 @@
 """N2, analyses added AFTER the outcome was known; they do not change it.
 
-    python python/n2_full_analyze.py          (after python/n2_analyze.py)
+    python python/n2_full_analyze.py              (after python/n2_analyze.py)
+    python python/n2_full_analyze.py <folder>     another folder, e.g. results/n4/boot2, after
+                                                  python python/n2_analyze.py <folder> <tag>
 
 1. n2_full.csv: the addendum run on all 10,000 images (n2_calls_FULL.csv).
 2. n2_equalised.csv: how much of S/A comes from stages both sides share. Quantize,
@@ -12,11 +14,13 @@
 """
 import csv
 import os
+import sys
 from collections import defaultdict
 
 import numpy as np
 
-DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "results", "n2")
+DIR = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                                         "..", "results", "n2")
 calls = list(csv.DictReader(open(os.path.join(DIR, "n2_calls_FULL.csv"))))
 ok = sum(r["bit_exact"] == r["n"] and r["poison"] == "0" and r["dma_poison"] == "0" for r in calls)
 print(f"{ok} of {len(calls)} calls bit-exact")

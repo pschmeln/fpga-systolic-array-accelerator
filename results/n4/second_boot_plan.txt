@@ -1,0 +1,56 @@
+Second boot: written plan for N2, N4 and N3 (2026-12-25, before any second boot)
+================================================================================
+Nothing here has been run. A reboot is made only by the operator. The rules are those of
+results/n4/prediction_2026-12-25.txt section 6 and results/n3/prediction_2026-12-25.txt
+section 6. sw/n4_overlap/run_boot2.sh is frozen (its md5 is in sw/n4_manifest.txt) and is not
+edited; the four gaps the internal review found in it are closed here in writing.
+
+Time on the board: 20 min wait after the boot, about 40 min for run_boot2.sh (N4 23, N2 17),
+about 17 min for run_n3_boot2.sh: about 80 min in all, 57 of them running. A crash re-run adds the crashed part.
+
+BEFORE the reboot
+ 1. n2, n3 and n4 folders are complete on the board; n4_b2, n2_b2, n3_b2 do not exist.
+AFTER the reboot
+ 2. Wait until the board has been up 20 min (the script asks for 10; systemd's clean-up of
+    temporary files runs about 15 min after a boot and should be over).
+ 3. RECORD THE TIMERS (gap 4), in the n4 folder, before the start:
+      { date -u; uptime; systemctl list-timers --all --no-pager; } > n4_boot2_timers_before.txt
+    If a job is due within the next hour, that is noted, not avoided, and nothing is excluded.
+ 4. As root, from the n4 folder:
+      nohup bash n4_overlap/run_boot2.sh > n4_boot2_log.txt 2>&1 &
+    Log out. NOBODY LOGS IN until it must be over (45 min). Then the log ends with "EXIT n".
+      systemctl list-timers --all --no-pager > n4_boot2_timers_after.txt
+ 5. COMPARE THE LIBRARIES (gap 3). The script compiles again and only prints the md5s:
+      md5sum ../n4_b2/n4_overlap/libn4.so ../n2_b2/n2_skip/lib_n2.so
+    Expected 6457ad4d771e0c35ec4e132ff7edd39a and 0ca4453fe679ed10569af2bc5623b999.
+    Equal: "second boot". Different: the run counts, but it must be called "a new build and a
+    second boot", and the difference is reported before the result is read.
+ 6. N3, from the n3 folder, in the same boot, only after step 4 has ended with EXIT 0:
+      nohup bash n3_split/run_n3_boot2.sh > n3_boot2_log.txt 2>&1 &
+    It compiles nothing (first boot's binaries, md5s checked), records the timers itself and
+    refuses if run_boot2.sh was not started or has not ended in this boot. Nobody logs in for
+    20 min.
+
+ONE RE-RUN AFTER A CRASH (gap 2). A crash is an exit code other than 0 and 3, a hang, or a
+power loss of the running script. "FAIL" of a gate or exit 3 is a correctness failure: no
+re-run, the run is void and reported. A result nobody likes is not a crash.
+ a. The time table and values of the crashed run are not opened before the decision; only the
+    exit codes in the log are read.
+ b. Keep everything, delete nothing. As root, in the folder above n4:
+      mv n4_b2 n4_b2_crash1; mv n2_b2 n2_b2_crash1
+      mv n4/n4_boot2_log.txt n4/n4_boot2_log_crash1.txt
+    (For N3: mv n3_b2 n3_b2_crash1; mv n3/n3_boot2_log.txt n3/n3_boot2_log_crash1.txt)
+ c. Start the same script once more, whole, same boot. If the board had to be started again, it is
+    still "the second boot run", and the README says that the first try crashed.
+ d. The complete re-run counts, both parts of it. The crashed files are committed next to it.
+ e. A second crash ends it: no result from a second boot, all statements stay "one boot".
+
+ANALYSIS (PC). Copy n4_calls_B2.csv, n2_calls_B2.csv, n2_calls_FULL.csv and the logs to
+results/n4/boot2, n3_calls_B2.csv and its logs to results/n3/boot2. Then (gap 1: the third
+script takes a folder since 2026-12-25; without it it reads the first boot, as before):
+      python python/n4_analyze.py results/n4/boot2 B2
+      python python/n2_analyze.py results/n4/boot2 B2
+      python python/n2_full_analyze.py results/n4/boot2
+      python python/n3_analyze.py results/n3/boot2 B2
+Same board, same compiler, same code: this tests the boot only. It is not an independent
+reproduction.
