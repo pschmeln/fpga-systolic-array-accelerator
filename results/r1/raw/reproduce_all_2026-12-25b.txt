@@ -1,0 +1,93 @@
+
+=== R1 reproduce_all: environment ===
+date (UTC): 2026-12-25 15:51:40
+commit:     7a93fa6434a0bfaf99394edadd36751bba00fdf3
+WSL python: 3.14.4 numpy 2.5.5
+Win python: 3.13.3 numpy 2.2.6 matplotlib 3.10.3
+verilator:  Verilator 5.032 2025-01-01 rev (Debian 5.032-1)
+
+=== Preflight: the checked files must be clean before anything runs ===
+clean
+
+=== A  Analysis scripts (inputs: committed board CSVs) ===
+  e5_analyze       wsl  exit 0   console vs results/e5/raw/e5_analyze_2026-12-19.txt: 0 differing lines
+  x1a_analyze      win  exit 0
+  x1b_analyze      win  exit 0   console vs results/x1b/raw/x1b_analyze_2026-12-19.txt: 0 differing lines
+  e7_analyze       win  exit 0
+  e8_analyze       wsl  exit 0   console vs results/e8/raw/e8_analyze_2026-12-19.txt: 0 differing lines
+  e8_plot          win  exit 0
+  x4_analyze       wsl  exit 0
+  x4v_analyze      wsl  exit 0   console vs results/x4v/raw/x4v_analyze.txt: 2 differing lines
+  x5_analyze       wsl  exit 0   console vs results/x5/raw/x5_analyze.txt: 0 differing lines
+  n2_analyze       wsl  exit 0   console vs results/n2/raw/n2_analyze.txt: 0 differing lines
+  n2_full_analyze  wsl  exit 0   console vs results/n2/raw/n2_full_analyze.txt: 0 differing lines
+  n4_analyze       wsl  exit 0   console vs results/n4/raw/n4_analyze.txt: 0 differing lines
+  n3_analyze       wsl  exit 0   console vs results/n3/raw/n3_analyze.txt: 0 differing lines
+  n4_boot2         wsl  exit 0   console vs results/n4/boot2/raw/n4_analyze.txt: 0 differing lines
+  n2_boot2         wsl  exit 0   console vs results/n4/boot2/raw/n2_analyze.txt: 0 differing lines
+  n2_full_boot2    wsl  exit 0   console vs results/n4/boot2/raw/n2_full_analyze.txt: 0 differing lines
+  n3_boot2         wsl  exit 0   console vs results/n3/boot2/raw/n3_analyze.txt: 0 differing lines
+  x4_analyze record console vs results/x4/raw/x4_analyze_record.txt: 0 lines of it missing from the new log
+  x4_analyze r1     console vs results/x4/raw/r1/x4_analyze_r1.txt: 0 lines of it missing from the new log
+
+git status after A (empty = byte-identical):
+
+=== C  Board data files from the exporters (compared with the READMEs' MD5 and array by array) ===
+  e3d_export exit 0; md5 new 2bbb734660527b2113c1609fde20363b, recorded 2bbb734660527b2113c1609fde20363b (same); arrays vs existing copy: 32 arrays, all identical (values, dtype, shape)
+  e4_export  exit 0; md5 new a257f2262d5fa19b6528a272e272e4b5, recorded a257f2262d5fa19b6528a272e272e4b5 (same); arrays vs existing copy: 22 arrays, all identical (values, dtype, shape)
+  n2_zero_share    wsl  exit 0
+  n2_refs          wsl  exit 0
+
+=== B  PC-side host-logic checks (NumPy/C stand-in for the fabric; not board evidence) ===
+  e3d_pc_mutation      exit 0, RESULT: PASS lines 2, differing lines vs results/e3d/raw/pc_mutation_check_2026-12-18.txt: 17
+  x1a_pc_mutation      exit 0, RESULT: PASS lines 1, differing lines vs results/x1a/raw/pc_mutation_check_2026-12-19.txt: 5
+  x1b_pc_mutation      exit 0, RESULT: PASS lines 1, differing lines vs results/x1b/raw/pc_mutation_check_2026-12-19.txt: 0
+  x4_pc_check          exit 0, RESULT: PASS lines 1, differing lines vs results/x4/raw/pc_check_2026-12-22.txt: 0
+  x4_pc_mutants        exit 0, RESULT: PASS lines 1, differing lines vs results/x4/raw/pc_mutation_check_2026-12-22.txt: 0
+  n4_pc_check          exit 0, RESULT: PASS lines 1, differing lines vs results/n4/raw/dev/pc_check.txt: 0
+
+=== F  Regression (make -C tb test; scripts/run_phase1.sh) ===
+  make -C tb test        EXIT 0   (killed: 60/60 real mutants)
+  ./scripts/run_phase1.sh EXIT 0   (PASS: every file under python/artifacts tb/vectors reproduced byte-for-byte)
+
+=== D  E3a testbench CSVs (tb/axi_cycles_w*.csv from the run above vs results/e3a/) ===
+  axi_cycles_w64.csv: DIFFERENT: 108 committed rows vs 134 now; rows of the committed file missing now: 108
+  axi_cycles_w256.csv: DIFFERENT: 108 committed rows vs 134 now; rows of the committed file missing now: 108
+
+=== E  paper/figures/build_all.py (Presenter's; reads results/ only, writes paper/figures/out/) ===
+  exit 0
+  files byte-identical: 25; different: 0; new files: 0
+  paper/figures/out restored to its state before the run (paper/ is the Presenter's)
+
+=== G  Not re-run: needs the board or Vivado ===
+  results/b1   board boot + meter reading   board: raw/b1_check.py cells in Jupyter; meter read by hand
+  results/b2   overlay load, FCLK0          Vivado: vivado -mode batch -source vivado/e3b_overlay.tcl; board: sw/b2_gpio_test.py, sw/b2_clock_regs.py
+  results/e1   synth + impl reports         Vivado: the Tcl named in results/e1/README.md
+  results/e3b  block design build           Vivado: vivado -mode batch -source vivado/e3b_overlay.tcl
+  results/x1b/vivado  x1b overlay build     Vivado: vivado -mode batch -source vivado/e3b_overlay.tcl -tclargs name x1b
+  results/e3c  one tile via DMA             board: python3 e3c_one_tile.py (after sw/e3b_load_check.py)
+  results/e3d  both layers                  board: python3 e3d_mlp.py
+  results/e4   10,000 images                board: python3 e4_mlp.py
+  results/e5   per-stage timing (CSV in)    board: python3 e5_timing.py          (analysis re-run in A)
+  results/e7   C/NEON baseline (CSV in)     board: bash e7_cpu/run_e7.sh <log>     (analysis re-run in A)
+  results/e8   utilization sweep (CSV in)   board: python3 e8_sweep.py full       (analysis re-run in A)
+  results/x1a  lean driver (CSV in)         board: python3 x1a_lean.py; python3 x1a_sync_check.py
+  results/x1b  k-accumulation (CSV in)      board: python3 x1b_kacc.py
+  results/x4   C host driver (CSV in)       board: bash x4_chost/run_x4.sh <log> [reverse]
+  results/x4v  variance study (CSV in)      board: sw/x4_chost/run_x4v.sh (as root, nohup)
+  results/x5   per-core re-runs (CSV in)    board: sw/x5_run.sh (as root, nohup; analysis re-run in A)
+  results/n2   zero-skipping NEON (CSV in)  board: sw/n2_skip/run_n2.sh (as root, nohup; analysis re-run in A)
+  results/n4   overlapped C host (CSV in)   board: sw/n4_overlap/run_n4.sh (as root, nohup; analysis re-run in A)
+  results/n3   both cores, both sides (CSV) board: sw/n3_split/run_n3.sh (as root, nohup; analysis re-run in A)
+  results/n4/boot2  second boot, N4 + N2    board: sw/n4_overlap/run_boot2.sh, after a restart (analysis re-run in A)
+  results/n3/boot2  second boot, N3         board: sw/n3_split/run_n3_boot2.sh, same boot   (analysis re-run in A)
+  results/e6   power: dropped, records only  no result to reproduce: both pilots failed the time check, no main
+                                            session. The films are not in the repo; nothing in results/e6 is re-run
+  Board timing numbers vary run to run by design; "reproduce" for them means
+  "the analysis of the committed raw CSVs is byte-identical", tested in A.
+
+=== Verdict: git status --porcelain -- results tb/vectors python/artifacts (results/r1 excluded) ===
+byte-identical: every re-run output matches the committed file
+
+R1 overall: PASS
+EXIT 0

@@ -95,7 +95,8 @@ make -C tb wave-axi                  # look at the wrapper in GTKWave
 bash scripts/reproduce_all.sh        # re-runs every PC-side analysis behind results/
 ```
 
-The first run downloads MNIST. `reproduce_all.sh` recomputes the result tables from the
+The first run downloads MNIST. `run_phase1.sh` and `make -C tb test` took about 9 minutes each here,
+`reproduce_all.sh` about 25. `reproduce_all.sh` recomputes the result tables from the
 committed raw timings, compares them byte for byte and lists what it cannot re-run (anything that needs the
 board or Vivado). It redraws the figures only where Windows Python with matplotlib is reachable
 (WSL).
