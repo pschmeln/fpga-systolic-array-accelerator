@@ -3,12 +3,14 @@ Film of pilot 2 (not in the repository: too large, and it has a sound track)
   SHA-256 7330dbfed55248cb106228a24b1b7cbb849dc5cc1e8965408b4685cbf63398e1
   recording date in the file: 2026-12-24 20:56:30 (UTC-5); the container was written at 21:46:35
 
-The container is 27 min younger than the last frame, and it ends with one packet marked "discard". In the
-other two films the container has the time of the recording. So this film was probably saved again after the
-recording, for example with its end cut off. What was cut, if anything, is not known. The film runs without a
-gap over everything that is judged: the filmed clock was read by program in a frame about every 5 s; between
-60 and 1231 s (all 17 segments) it could read 202 of them, 198 within 0.12 s of a straight line; the other 4
-were looked at by eye and lie on the line too (misreads by the program).
+The film was trimmed at the end by the operator, original not kept (his statement, 23:38 local; see
+../operator_notes.txt). This fits the file: the container is 27 min younger than the last frame, and it ends with
+one packet marked "discard"; in the other two films the container has the time of the recording. What the cut
+part showed is not known; it lies at least 171 s after END (1230.5 s of the film). The film runs without a gap
+over everything that is judged: the filmed clock was read by program in a frame about every 5 s
+(clock_5s_ocr.csv, 279 frames, an empty cell = not read); between 60 and 1231 s (all 17 segments) it could read
+202 of them, 198 within 0.12 s of a line of slope 1 through the median. The other 4 were looked at by eye and lie on
+the line too (misreads by the program); no table of that look was kept.
 
 Clock: clock_eye.csv was typed by eye after the values of the program had been seen (not independent).
 Reading 22 (21:19:00.3) is 0.5 s behind the others. It is typed as shown. It comes 119 s after END: the
@@ -21,4 +23,5 @@ typed by the AI agent that ran the programs, not by a person. check_eye.csv was 
 values for these frames were looked at. The operator's 20 frames are open.
 
 reader_a_first_version.csv: reader A before its change (see the head of python/e6_reader_a.py), used for nothing.
+The change was made after this film was opened (post-hoc); it is accepted in addendum 6, A33.
 No rule had been run when these files were committed.

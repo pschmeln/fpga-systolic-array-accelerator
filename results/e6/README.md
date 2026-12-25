@@ -16,7 +16,8 @@ no array or CPU power in this folder: the pilot runs only idle and made-up loads
 | Addendum 4: `analysis_addendum_4_2026-12-24.txt` (A24-A29) | committed alone (bb8a29f), before its code and before pilot 2 is filmed; **written after pilot 1 was seen** |
 | Addendum 5: `analysis_addendum_5_2026-12-24.txt` (A30-A32) | committed alone (54d0f89), before pilot 2 is filmed and before the code of A30 (A31, A32 are not code); **written after pilot 1 was seen** |
 | Main-session guards in the analysis: tail guard A10 with A27, time check A22, second reading A23, meter error on a switching load A28 | in the code with self-test cases, before any reading of the main session |
-| Pilot 2 (new load list, both cores pulsed together) and idle test | run 2026-12-24 local time; **board side passes, `DECISION: NOT disturbed: the film may be read`**; films not yet opened, no meter value read, no rule run |
+| Pilot 2 (new load list, both cores pulsed together) and idle test | run 2026-12-24 local time; **board side passes, `DECISION: NOT disturbed: the film may be read`**; films read into tables, no rule of pilot 2 run (see "films read" below) |
+| Addendum 6: `analysis_addendum_6_2026-12-24.txt` (A33-A36) | committed alone (3aab7ba), after the film of pilot 2 was read into tables and before any rule was run on them; **not blind to single displayed values of pilot 2** |
 | Check of the board before the pilot | done 2026-12-23, `pilot_check/`, all four points pass |
 | Pilot (idle and synthetic loads, filmed meter) | run 2026-12-24; board side passes, film read; **time check failed**, P3 and P6 not evaluated |
 | Readers of the filmed meter: `python/e6_reader_a.py`, `e6_reader_b.py`, `e6_frames.py` | committed (529e461) before any rule was run on their output |
@@ -318,8 +319,9 @@ not used. The X1b overlay is loaded again on the board (`idle_test/board_state.t
 
 ## Pilot 2 and idle test, films read (no rule of pilot 2 run yet)
 
-Tables only. P3, P6 and the power steps of pilot 2 have not been computed: the operator's statements (nobody touched
-anything, the filming device did not move, the meter's page did not change) come first.
+Tables only. P3, P6 and the power steps of pilot 2 have not been computed. The operator's statements are in (nobody touched
+anything, the filming device did not move, the meter's page did not change; the film was trimmed at its end):
+`pilot2/operator_notes.txt`, `idle_test/operator_notes.txt`. The rules wait for his 20 check readings (A36).
 
 | | Pilot 2 | Idle test |
 | --- | --- | --- |
@@ -332,15 +334,19 @@ anything, the filming device did not move, the meter's page did not change) come
 
 - **All by-eye readings here were typed by the AI agent that ran the programs, not by a person.** The operator's own 20 frames of
   pilot 2 are open (`operator_20.png`); he had been told the rough level before.
-- **Reader A was changed after the film of pilot 2 was opened** (commit 699995a). A white reflection behind the first digit
+- **Reader A was changed after the film of pilot 2 was opened: a post-hoc change** (commit 699995a, accepted in addendum 6, A33). A white reflection behind the first digit
   of W left it without a value in 3031 of 4222 frames. It now takes a smooth background out of cell and template; its limits are the same.
   Four conditions were set before its effect on pilot 2 was looked at. Met: no wrong value on the template frames; the film of pilot 1
   gives 2878 values equal to the committed table and 0 different; 0 errors in the check frames, typed before the change. Missed by one
   frame: of 2785 W values the old version gave, 1 differs, in a frame that shows two values on top of each other (it counts as not readable).
-- **The film of pilot 2 was probably saved again after the recording**: its container is 27 min younger than its last frame. It has
-  no gap in the judged part.
+  Under load the old version gave a value in at most 0.8 % of the frames, in idle in 69.7 %. The four
+  conditions are recorded only in the commit message, written after the change. The title of 699995a is too strong: raw reader
+  files of pilot 2 existed; `readings.csv` did not.
+- **The film of pilot 2 was trimmed at the end by the operator, original not kept** (his statement, 23:38 local; A35). Its
+  container is 27 min younger than its last frame. It has no gap in the judged part, and it runs on for 171 s after `END`.
 - **One clock reading comes from a display that stood still**, 119 s after `END`. It is kept as typed. It moves the time axis by at most
   0.08 s over the segments; the time check (A18) allows -0.2 to +2.0 s.
+  The rules will be run with it and a second time without it; the stricter result holds (A34).
 - In pilot 2 the meter was found at the same place in all 23 sampled pictures (moved by less than 1 pixel).
 
 **Idle test result** (descriptive, enters no rule; displayed values, uncalibrated; mean of each part without its first 30 s;

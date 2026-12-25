@@ -1,0 +1,10 @@
+Operator's report for the idle test (the finished one, attempt 2) of 2026-12-24. These are statements of the person at the
+board, not measurements. Times are local (UTC-5). They were given before any rule was run on pilot 2.
+
+22:25. The operator was asked to confirm these sentences and answered "Every line, it's all true":
+  During the finished idle test only the USB cable was touched.
+  The filming device (a tablet) did not move or stop during the recording.
+  The meter stayed on the page with V, A and W. Nobody pressed its buttons or opened its MAX page.
+
+23:38. The operator said that he had trimmed a film at its end. The question and the answer were about the film
+of pilot 2 (IMG_0299.MOV), not about the film of this test (IMG_0301.MOV).

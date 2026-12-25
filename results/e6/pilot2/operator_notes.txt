@@ -1,0 +1,14 @@
+Operator's report for pilot 2 of 2026-12-24. These are statements of the person at the
+board, not measurements. Times are local (UTC-5). They were given before any rule was run on pilot 2.
+
+22:25. The operator was asked to confirm these sentences and answered "Every line, it's all true":
+  During the pilot nobody touched the board, the cables, the table or the filming device (a tablet).
+  The filming device did not move or stop during the recording.
+  The meter stayed on the page with V, A and W. Nobody pressed its buttons or opened its MAX page.
+
+23:38. Asked about the film IMG_0299.MOV, whose container is younger than its last frame:
+  "I trimmed it, the original is gone. Treat it as the original, I only cut off the last couple
+  minutes because I left it running way too long."
+The film is therefore always reported as trimmed at the end by the operator, original not kept (addendum 6, A35).
+
+Open: the operator's 20 check readings of W (A36).
