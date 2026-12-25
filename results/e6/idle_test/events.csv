@@ -1,0 +1,16 @@
+mono_s,realtime_s,kind,slot,text,until_mono_s
+85727.625402,1798168009.456068,WAIT,,loading the overlay,
+85739.388626,1798168021.219202,WAIT,,Start the display on the PC now,
+85739.390315,1798168021.220888,WAIT,,Close the browser tab. Start the recording.,85799.39
+85799.452068,1798168081.282643,IDLE,x1b_1,idle; x1b overlay,85919.452
+85919.551536,1798168201.382105,WAIT,,loading the base overlay. Touch nothing.,
+85942.063638,1798168223.894210,IDLE,base,idle; base overlay,86062.064
+86062.165120,1798168343.995690,WAIT,,loading the x1b overlay. Touch nothing.,
+86064.512344,1798168346.342925,IDLE,x1b_2,idle; x1b overlay again,86184.512
+86184.561670,1798168466.392241,PROMPT,cable in,Plug the micro-USB cable in: small plug into the board; then the big plug into the PC. Hands off. Then press P.,86484.562
+86233.669620,1798168515.500190,CMD_PRESENT,cable in,shown state PROMPT,
+86233.670877,1798168515.501446,IDLE,usb,idle; micro-USB cable plugged in,86293.671
+86293.732515,1798168575.563086,PROMPT,cable out,Take the micro-USB cable out: at the PC first; then at the board. Then press P.,86593.732
+86327.814895,1798168609.645465,CMD_PRESENT,cable out,shown state PROMPT,
+86327.815346,1798168609.645911,WAIT,,last check. Touch nothing.,
+86328.891501,1798168610.722081,END,,Idle test finished. Stop the recording. Is the micro-USB cable out?,

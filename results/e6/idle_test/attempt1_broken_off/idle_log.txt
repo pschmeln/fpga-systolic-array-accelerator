@@ -1,0 +1,30 @@
+md5 gate PASS (25 files)
+helpers: 44136bf26c4a619379f62dae2aed10e8  libe6.so 19c8b487673a0fb6c8fb3281fdc46f25  e6_load 
+[84618.863] WAIT                  loading the overlay
+x1b overlay loaded: INFO 0x08200808 FCLK0 100.0 MHz
+system jobs due within 20 min: []
+[84630.697] WAIT                  Start the display on the PC now
+[84630.698] WAIT                  Close the browser tab. Start the recording.
+[84690.760] IDLE   x1b_1          idle, x1b overlay
+x1b_1: 120.100 s, cores 0.05 / 0.02 % busy
+[84810.861] WAIT                  loading the base overlay. Touch nothing.
+base overlay loaded: 21 IPs, FCLK0 100.0 MHz
+[84833.418] IDLE   base           idle, base overlay
+base: 120.100 s, cores 0.03 / 0.02 % busy
+[84953.520] WAIT                  loading the x1b overlay. Touch nothing.
+x1b overlay loaded: INFO 0x08200808 FCLK0 100.0 MHz
+[84955.841] IDLE   x1b_2          idle, x1b overlay again
+x1b_2: 120.069 s, cores 0.02 / 0.02 % busy
+[85075.912] PROMPT cable in       Plug the micro-USB cable in: small plug into the board, then the big plug into the PC. Hands off. Then press P.
+[85375.962] FAIL                  RuntimeError: the P key was not pressed in time. Take the micro-USB cable out
+parts 3 of 4
+RESULT: FAIL
+Traceback (most recent call last):
+  File "/home/xilinx/jupyter_notebooks/e6/e6_idle.py", line 147, in <module>
+    sys.exit(main(sys.argv[1:]))
+  File "/home/xilinx/jupyter_notebooks/e6/e6_idle.py", line 117, in main
+    wait_key(st, PLUG, "cable in", key_s)
+  File "/home/xilinx/jupyter_notebooks/e6/e6_idle.py", line 67, in wait_key
+    raise RuntimeError("the P key was not pressed in time. Take the micro-USB cable out")
+RuntimeError: the P key was not pressed in time. Take the micro-USB cable out
+EXIT 1

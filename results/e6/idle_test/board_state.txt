@@ -1,0 +1,22 @@
+Idle test, both attempts, state around the runs. Board journal read over the network
+2026-12-25 03:17-03:20 UTC, read-only. Times are UTC (local time = UTC - 5 h). Addresses are left out.
+
+Attempt 1 (attempt1_broken_off/): started 02:48:19. x1b_1, base and x1b_2 ran; then nobody pressed P within
+  5 min and the program stopped (FAIL, EXIT 1). The operator reports that the cable was never in.
+  Kept as a record. It is NOT the idle test and must not be mixed with attempt 2.
+Attempt 2 (this folder): started 03:06:48, 4 of 4 parts, EXIT 0.
+  part    from      to
+  x1b_1   03:08:01  03:10:01   a cron entry (e2scrub_all) at 03:10:01, in the last second at most
+  base    03:10:23  03:12:24
+  x1b_2   03:12:26  03:14:26
+  usb     03:15:15  03:16:15
+  No other journal entry inside a part. 03:16:33 network address renewed, after the last part.
+  No network login during either attempt.
+
+Micro-USB cable, from the Windows device list of the PC (last arrival / last removal of the board's
+USB serial converter): in at 03:15:08, out at 03:16:36. So the cable was in during the whole part usb,
+and is out.
+
+Overlay left on the board: X1b. idle_log.txt "at the end: x1b overlay loaded: INFO 0x08200808 FCLK0 100.0 MHz";
+the kernel log has accel.bin as the last file written (03:16:50); FPGA manager "operating"; PYNQ's state
+file names e6/accel.bit. The registers were not read again over the network.

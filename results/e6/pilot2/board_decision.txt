@@ -1,0 +1,6 @@
+E6 pilot 2, board side only, before the film is opened (A24, A26, A29, A30)
+flagged = []
+skew_ms = {'3 DD47': 'mean 0.0033, largest 1.8271', '7 DD80': 'mean 0.0039, largest 1.2979', '11 DD41': 'mean 0.0019, largest 1.1766'}
+not in step = []
+DECISION: NOT disturbed: the film may be read
+

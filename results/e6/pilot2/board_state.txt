@@ -1,0 +1,13 @@
+Pilot 2, board state around the run, read over the network 2026-12-25 03:17-03:20 UTC, read-only,
+after pilot 2 and both idle tests had ended. Times are UTC (local time = UTC - 5 h).
+Addresses are left out; kernel lines about loading the overlay are summarised.
+
+Boot: up since 2026-12-24 03:18:02, the same boot as pilot 1, the rehearsal and both idle tests.
+
+System journal, 01:50 to 02:20:
+  01:52:24  one network login, read-only check of the timers, closed in the same second
+  01:56:15  run_pilot.sh started (once)
+  01:56:29  X1b overlay written
+  01:57:30 to 02:17:01  the 17 recorded segments: NO entry in the journal (no job, no login)
+  02:17:02  hourly cron job, after END (02:17:01.2)
+No further network login until 03:17, after the second idle test.

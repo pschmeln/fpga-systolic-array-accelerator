@@ -1,0 +1,11 @@
+pc_unix_s,board_mono_s,kind,slot,repeat,text
+1798166912.5544,84630.697240,WAIT,,1,loading the overlay
+1798166912.5546,84630.697768,WAIT,,0,Start the display on the PC now
+1798166912.5547,84630.698600,WAIT,,0,Close the browser tab. Start the recording.
+1798166972.6303,84690.760530,IDLE,x1b_1,0,idle; x1b overlay
+1798167092.7008,84810.861724,WAIT,,0,loading the base overlay. Touch nothing.
+1798167115.2571,84833.418821,IDLE,base,0,idle; base overlay
+1798167235.3694,84953.520326,WAIT,,0,loading the x1b overlay. Touch nothing.
+1798167237.7142,84955.842022,IDLE,x1b_2,0,idle; x1b overlay again
+1798167357.7427,85075.912136,PROMPT,cable in,0,Plug the micro-USB cable in: small plug into the board; then the big plug into the PC. Hands off. Then press P.
+1798167657.8354,85375.962589,FAIL,,0,RuntimeError: the P key was not pressed in time. Take the micro-USB cable out
