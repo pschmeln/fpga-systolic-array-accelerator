@@ -1,9 +1,10 @@
 # E6: board power and energy per image
 
-**Status: in progress, stopped at the pilot. The pilot failed its time check (rule A8), so
-the settling time (P3) and the known-answer test (P6) are not evaluated and the main session
-cannot start.** The film has been read; see "Pilot, meter side". There is no energy number and
-no array or CPU power in this folder: the pilot runs only idle and made-up loads.
+**Status: stopped at the pilot. Both pilots failed their time check (pilot 1: rule A8; pilot 2: A18, 1 of 10
+load changes, 2.05 s against a limit of 2.0 s). The settling time (P3) and the known-answer test (P6) are not evaluated
+for either, and the main session cannot start.** The result of pilot 2 is final (A34), and there is no pilot 3 without a
+new design (A15). See "Pilot 2, result of the rules". There is no energy number and
+no array or CPU power in this folder: the pilots run only idle and made-up loads.
 
 | Step | State |
 | --- | --- |
@@ -16,7 +17,7 @@ no array or CPU power in this folder: the pilot runs only idle and made-up loads
 | Addendum 4: `analysis_addendum_4_2026-12-24.txt` (A24-A29) | committed alone (bb8a29f), before its code and before pilot 2 is filmed; **written after pilot 1 was seen** |
 | Addendum 5: `analysis_addendum_5_2026-12-24.txt` (A30-A32) | committed alone (54d0f89), before pilot 2 is filmed and before the code of A30 (A31, A32 are not code); **written after pilot 1 was seen** |
 | Main-session guards in the analysis: tail guard A10 with A27, time check A22, second reading A23, meter error on a switching load A28 | in the code with self-test cases, before any reading of the main session |
-| Pilot 2 (new load list, both cores pulsed together) and idle test | run 2026-12-24 local time; **board side passes, `DECISION: NOT disturbed: the film may be read`**; films read into tables, no rule of pilot 2 run (see "films read" below) |
+| Pilot 2 (new load list, both cores pulsed together) and idle test | run 2026-12-24 local time; **board side passes, `DECISION: NOT disturbed: the film may be read`**; films read into tables; rules run 2026-12-25: **TIME CHECK FAILED**, P3 and P6 not evaluated, final |
 | Addendum 6: `analysis_addendum_6_2026-12-24.txt` (A33-A36) | committed alone (3aab7ba), after the film of pilot 2 was read into tables and before any rule was run on them; **not blind to single displayed values of pilot 2** |
 | Check of the board before the pilot | done 2026-12-23, `pilot_check/`, all four points pass |
 | Pilot (idle and synthetic loads, filmed meter) | run 2026-12-24; board side passes, film read; **time check failed**, P3 and P6 not evaluated |
@@ -317,7 +318,31 @@ the micro-USB cable in at 03:15:08 and out at 03:16:36 UTC, so for the whole par
 the cable was not plugged in and P was not pressed within 5 minutes (`EXIT 1`); it is kept in `idle_test/attempt1_broken_off/` and is
 not used. The X1b overlay is loaded again on the board (`idle_test/board_state.txt`).
 
-## Pilot 2 and idle test, films read (no rule of pilot 2 run yet)
+## Pilot 2, result of the rules (2026-12-25): TIME CHECK FAILED, final
+
+The rules were run once on the full folder and once on a copy without the clock reading at 1350 s (A34). Nothing was changed or
+run again. Both outputs are here:
+
+| | All 23 clock readings | Without the reading at 1350 s |
+| --- | --- | --- |
+| Output | `pilot2/e6_pilot_rules.txt` | `pilot2/e6_pilot_rules_without_1350.txt` |
+| Time check (A18): delay of each judged load change, allowed -0.2 to +2.0 s | 0.60 to 1.24 s, and **2.05 s at change 6** | 0.67 to 1.21 s, and **2.05 s at change 6** |
+| `DECISION` | TIME CHECK FAILED | TIME CHECK FAILED |
+| P3 (settling time), P6 (known answer), U, line for `rules.json` | not evaluated, none | not evaluated, none |
+| q, windows (active / idle), sync | 0.006 W, 60 / 40 s, False | the same |
+| Clock fit, video to PC, largest residual | 421 ms | 87 ms |
+
+- **The two runs agree, so neither is the stricter one.** The failure does not depend on the stalled clock reading.
+- The `DECISION` line says "check the clock readings once, then run again". That was not done: A34 had already used up that one
+  check, so a failed time check in either run is final. By A31 it is not turned into a repeat.
+- **What the table shows at change 6** (one core busy to idle, `readings.csv`; looked at after the failure, changes nothing): one reading per second. 1.894 W at
+  510.03 s, about where the board logs the change; not readable at 511.03 s (reader A no value, reader B 1.807, by eye x); 1.802 W at 512.03 s and low from there on.
+  So the accepted readings place the step only somewhere in these 2 s, and the rule counts the first accepted low one, 2.05 s. With
+  one reading per second, one unreadable picture right after a change is enough to break the limit. The failure is therefore no
+  evidence that the clock is wrong, and no evidence that it is right. The rule is kept as written.
+- The windows and q printed above are not released for use: they come from a pilot that failed.
+
+## Pilot 2 and idle test, films read (written before the rules were run)
 
 Tables only. P3, P6 and the power steps of pilot 2 have not been computed. The operator's statements are in (nobody touched
 anything, the filming device did not move, the meter's page did not change; the film was trimmed at its end):
@@ -459,6 +484,6 @@ Checked on the film of pilot 1 (2026-12-24), without running any rule on it:
 | `reader/` | `template_frames.csv` (labels of reader A), `template_crops.png` (their pictures, 8 per row, same order), `reader_a.csv`, `reader_b.csv` (raw output), `eye.csv`, `check_eye.csv`, `clock_eye.csv` (typed by eye), `clock_frames.csv`, `frames_*.jpg` |
 | `dry_run/` | `slots_first_run.csv` and `apt_daily_journal.txt` (the finding above); second run: `e6_log_dry.txt` (ends with the exit status), `slots.csv`, `idles.csv`, `passes.csv`, `checks.csv`, `events.csv`, `env.txt`; `pilot_log_short.txt` (3 s segments, a test of the pilot program) |
 | `pilot2_check/` | board programs of pilot 2 without the meter: `rehearsal_*` (full pilot), `short_*`, `idle_*` (full idle test), `no_display_pilot_log.txt`, `dry_*` (correctness after the overlay change), `timers.txt` |
-| `pilot2/` | board side of pilot 2: unchanged copies `pilot_log.txt`, `segments.csv`, `events.csv`, `env.txt`; `display.csv` (log of the PC display); `board_decision.txt` (output of `e6_analyze.py board`), `board_state.txt`; film: `readings.csv`, `clip.csv`, `clock.csv`, `check_frames.csv`, `reader/` (raw output of both readers, by-eye files, `film.txt`, `readable_share.txt`, pictures) |
+| `pilot2/` | board side of pilot 2: unchanged copies `pilot_log.txt`, `segments.csv`, `events.csv`, `env.txt`; `display.csv` (log of the PC display); `board_decision.txt` (output of `e6_analyze.py board`), `board_state.txt`; rules: `e6_pilot_rules.txt`, `time_check_failures.txt` and both again as `*_without_1350.txt`; film: `readings.csv`, `clip.csv`, `clock.csv`, `check_frames.csv`, `reader/` (raw output of both readers, by-eye files, `film.txt`, `readable_share.txt`, pictures) |
 | `idle_test/` | the same for the idle test (`idle_test.csv`, `idle_log.txt`, result `e6_idle_test.txt`); `attempt1_broken_off/`: the first attempt, not used |
 | `dry_run_2/` | the same files of the second dry run, plus `loads.csv`, `a5_test_log.txt` and `main_start.txt` |
