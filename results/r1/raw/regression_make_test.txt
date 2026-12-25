@@ -2,24 +2,24 @@ make: Entering directory '/mnt/c/fpga/ai-accelerator/tb'
   lint N=4
 - V e r i l a t i o n   R e p o r t: Verilator 5.032 2025-01-01 rev (Debian 5.032-1)
 - Verilator: Built from 0.040 MB sources in 3 modules, into 0.093 MB in 5 C++ files needing 0.000 MB
-- Verilator: Walltime 0.025 s (elab=0.001, cvt=0.005, bld=0.000); cpu 0.009 s on 1 threads; alloced 8.969 MB
+- Verilator: Walltime 0.018 s (elab=0.001, cvt=0.005, bld=0.000); cpu 0.009 s on 1 threads; alloced 8.973 MB
 - V e r i l a t i o n   R e p o r t: Verilator 5.032 2025-01-01 rev (Debian 5.032-1)
 - Verilator: Built from 0.095 MB sources in 4 modules, into 0.153 MB in 5 C++ files needing 0.000 MB
-- Verilator: Walltime 0.037 s (elab=0.002, cvt=0.008, bld=0.000); cpu 0.015 s on 1 threads; alloced 9.852 MB
+- Verilator: Walltime 0.034 s (elab=0.002, cvt=0.008, bld=0.000); cpu 0.015 s on 1 threads; alloced 9.855 MB
   lint N=8
 - V e r i l a t i o n   R e p o r t: Verilator 5.032 2025-01-01 rev (Debian 5.032-1)
 - Verilator: Built from 0.040 MB sources in 3 modules, into 0.307 MB in 5 C++ files needing 0.000 MB
-- Verilator: Walltime 0.038 s (elab=0.002, cvt=0.016, bld=0.000); cpu 0.023 s on 1 threads; alloced 12.449 MB
+- Verilator: Walltime 0.031 s (elab=0.002, cvt=0.015, bld=0.000); cpu 0.022 s on 1 threads; alloced 12.449 MB
 - V e r i l a t i o n   R e p o r t: Verilator 5.032 2025-01-01 rev (Debian 5.032-1)
 - Verilator: Built from 0.095 MB sources in 4 modules, into 0.438 MB in 5 C++ files needing 0.000 MB
-- Verilator: Walltime 0.056 s (elab=0.004, cvt=0.021, bld=0.000); cpu 0.032 s on 1 threads; alloced 13.500 MB
+- Verilator: Walltime 0.043 s (elab=0.003, cvt=0.021, bld=0.000); cpu 0.031 s on 1 threads; alloced 13.500 MB
   lint N=16
 - V e r i l a t i o n   R e p o r t: Verilator 5.032 2025-01-01 rev (Debian 5.032-1)
 - Verilator: Built from 0.040 MB sources in 3 modules, into 1.180 MB in 6 C++ files needing 0.000 MB
-- Verilator: Walltime 0.125 s (elab=0.008, cvt=0.083, bld=0.000); cpu 0.103 s on 1 threads; alloced 25.520 MB
+- Verilator: Walltime 0.094 s (elab=0.008, cvt=0.068, bld=0.000); cpu 0.086 s on 1 threads; alloced 25.520 MB
 - V e r i l a t i o n   R e p o r t: Verilator 5.032 2025-01-01 rev (Debian 5.032-1)
 - Verilator: Built from 0.095 MB sources in 4 modules, into 1.565 MB in 6 C++ files needing 0.000 MB
-- Verilator: Walltime 0.168 s (elab=0.010, cvt=0.106, bld=0.000); cpu 0.139 s on 1 threads; alloced 27.012 MB
+- Verilator: Walltime 0.111 s (elab=0.009, cvt=0.078, bld=0.000); cpu 0.101 s on 1 threads; alloced 27.016 MB
   RTL elaborates clean at N=4, 8, 16 (array and AXI wrapper)
 ./obj_mac/Vmac_cell
 === tb_mac_cell: int8 MAC processing element ===

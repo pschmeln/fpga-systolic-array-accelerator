@@ -1,16 +1,16 @@
 == unmodified (expect PASS)
-CSV first100_M100,1,100,100,800,800,0,0,338400,338400,0.023,0.23,100/100,100/100,PASS
-CSV edge_M15,1,15,15,800,800,0,0,66400,66400,0.011,0.71,15/15,15/15,PASS
+CSV first100_M100,1,100,100,800,800,0,0,338400,338400,0.057,0.57,100/100,100/100,PASS
+CSV edge_M15,1,15,15,800,800,0,0,66400,66400,0.011,0.74,15/15,15/15,PASS
 RESULT: PASS
 == mutation 1: s/out\[:, pos\] = (v + rnd) >> np_/out[:, pos] = v >> np_/
 CSV first100_M100,1,100,100,800,800,0,0,338400,338400,0.021,0.21,0/100,100/100,FAIL {'a1q driver!=golden': 100, 'acc2 driver!=golden': 100, 'scores driver!=golden': 100}
-CSV edge_M15,1,15,15,800,800,0,0,66400,66400,0.011,0.75,0/15,12/15,FAIL {'a1q driver!=golden': 15, 'acc2 driver!=golden': 15, 'scores driver!=golden': 15, 'pred driver!=golden': 3}
+CSV edge_M15,1,15,15,800,800,0,0,66400,66400,0.011,0.73,0/15,12/15,FAIL {'a1q driver!=golden': 15, 'acc2 driver!=golden': 15, 'scores driver!=golden': 15, 'pred driver!=golden': 3}
 RESULT: FAIL
 == mutation 2: s/(((a << nn) \* m0\[:, ~pos\]) + (1 << 30)) >> 31/((a << nn) * m0[:, ~pos]) >> 31/
-CSV first100_M100,1,100,100,800,800,0,0,338400,338400,0.023,0.23,100/100,100/100,PASS
-CSV edge_M15,1,15,15,800,800,0,0,66400,66400,0.010,0.69,15/15,15/15,PASS
+CSV first100_M100,1,100,100,800,800,0,0,338400,338400,0.019,0.19,100/100,100/100,PASS
+CSV edge_M15,1,15,15,800,800,0,0,66400,66400,0.011,0.72,15/15,15/15,PASS
 RESULT: PASS
 == mutation 3: s/for k0 in range(0, Kp, N):/for k0 in range(0, Kp - N, N):/
-CSV first100_M100,1,100,100,790,790,0,0,334170,334170,0.024,0.24,1/100,97/100,FAIL {'acc2 driver!=golden': 99, 'scores driver!=golden': 99, 'pred driver!=golden': 3}
-CSV edge_M15,1,15,15,790,790,0,0,65570,65570,0.011,0.73,2/15,12/15,FAIL {'acc1 driver!=golden': 3, 'a1q driver!=golden': 3, 'acc2 driver!=golden': 13, 'scores driver!=golden': 13, 'pred driver!=golden': 3}
+CSV first100_M100,1,100,100,790,790,0,0,334170,334170,0.021,0.21,1/100,97/100,FAIL {'acc2 driver!=golden': 99, 'scores driver!=golden': 99, 'pred driver!=golden': 3}
+CSV edge_M15,1,15,15,790,790,0,0,65570,65570,0.010,0.69,2/15,12/15,FAIL {'acc1 driver!=golden': 3, 'a1q driver!=golden': 3, 'acc2 driver!=golden': 13, 'scores driver!=golden': 13, 'pred driver!=golden': 3}
 RESULT: FAIL

@@ -1,0 +1,145 @@
+G3: 702 of 702 calls bit-exact with 9,801 correct and no poison left (7,020,000 images)
+other core busy: 4 of 624 calls with >= 1 jiffy (10 ms), largest 17
+Python's outer clock above the C time, M >= 100: median 0.109 %, largest 0.184 %  (within 1 %)
+
+ms per image, median over visits
+core    M  visits          A         P         O         D         S        D0        S0
+   0    1      8     0.28758   0.28661   0.23263   0.10159   0.04683   0.09410   0.04600
+   0  100      8     0.04678   0.04505   0.03550   0.08236   0.04285   0.07982   0.04373
+   0 1000      8     0.04643   0.04478   0.03745   0.08184   0.04280   0.07935   0.04369
+   1    1      8     0.29585   0.29396   0.23446   0.11411   0.04884   0.10583   0.04802
+   1  100      8     0.04962   0.04680   0.03723   0.08974   0.04466   0.08639   0.04553
+   1 1000      8     0.04946   0.04671   0.03939   0.08925   0.04462   0.08601   0.04551
+
+ratios: median [range over visits] sessions [range of the session medians]
+  S/O: NEON skipping / overlapped host
+      core 0 M=1     0.2013  [0.2012, 0.2015]  sessions [0.2013, 0.2013]
+      core 0 M=100   1.2072  [1.2065, 1.2080]  sessions [1.2072, 1.2072]
+      core 0 M=1000  1.1431  [1.1395, 1.1442]  sessions [1.1431, 1.1431]
+      core 1 M=1     0.2083  [0.2083, 0.2085]  sessions [0.2083, 0.2083]
+      core 1 M=100   1.1995  [1.1992, 1.1999]  sessions [1.1995, 1.1995]
+      core 1 M=1000  1.1326  [1.1318, 1.1334]  sessions [1.1326, 1.1326]
+  S0/O: N2's own skipping binary / overlapped host (guard)
+      core 0 M=1     0.1977  [0.1976, 0.1979]  sessions [0.1977, 0.1977]
+      core 0 M=100   1.2322  [1.2311, 1.2326]  sessions [1.2322, 1.2322]
+      core 0 M=1000  1.1666  [1.1624, 1.1681]  sessions [1.1666, 1.1666]
+      core 1 M=1     0.2048  [0.2047, 0.2048]  sessions [0.2048, 0.2048]
+      core 1 M=100   1.2226  [1.2219, 1.2234]  sessions [1.2226, 1.2226]
+      core 1 M=1000  1.1552  [1.1549, 1.1559]  sessions [1.1552, 1.1552]
+  D/O: NEON dense / overlapped host
+      core 0 M=1     0.4367  [0.4365, 0.4368]  sessions [0.4367, 0.4367]
+      core 0 M=100   2.3200  [2.3192, 2.3218]  sessions [2.3200, 2.3200]
+      core 0 M=1000  2.1859  [2.1777, 2.1874]  sessions [2.1859, 2.1859]
+      core 1 M=1     0.4867  [0.4865, 0.4867]  sessions [0.4867, 0.4867]
+      core 1 M=100   2.4100  [2.4090, 2.4118]  sessions [2.4100, 2.4100]
+      core 1 M=1000  2.2656  [2.2651, 2.2667]  sessions [2.2656, 2.2656]
+  D0/O: E7's own dense binary / overlapped host
+      core 0 M=1     0.4045  [0.4043, 0.4046]  sessions [0.4045, 0.4045]
+      core 0 M=100   2.2491  [2.2467, 2.2508]  sessions [2.2491, 2.2491]
+      core 0 M=1000  2.1195  [2.1122, 2.1214]  sessions [2.1195, 2.1195]
+      core 1 M=1     0.4514  [0.4512, 0.4515]  sessions [0.4514, 0.4514]
+      core 1 M=100   2.3199  [2.3192, 2.3217]  sessions [2.3199, 2.3199]
+      core 1 M=1000  2.1833  [2.1830, 2.1841]  sessions [2.1833, 2.1833]
+  S/P: NEON skipping / polling host, both with the shared object
+      core 0 M=1     0.1634  [0.1633, 0.1635]  sessions [0.1634, 0.1634]
+      core 0 M=100   0.9512  [0.9506, 0.9515]  sessions [0.9512, 0.9512]
+      core 0 M=1000  0.9557  [0.9531, 0.9565]  sessions [0.9557, 0.9557]
+      core 1 M=1     0.1661  [0.1661, 0.1663]  sessions [0.1661, 0.1661]
+      core 1 M=100   0.9542  [0.9540, 0.9548]  sessions [0.9542, 0.9542]
+      core 1 M=1000  0.9551  [0.9547, 0.9556]  sessions [0.9551, 0.9551]
+  S0/A: N2 repeated
+      core 0 M=1     0.1599  [0.1595, 0.1601]  sessions [0.1599, 0.1599]
+      core 0 M=100   0.9350  [0.9189, 0.9356]  sessions [0.9350, 0.9350]
+      core 0 M=1000  0.9409  [0.9369, 0.9417]  sessions [0.9409, 0.9409]
+      core 1 M=1     0.1623  [0.1622, 0.1624]  sessions [0.1623, 0.1623]
+      core 1 M=100   0.9173  [0.9171, 0.9181]  sessions [0.9173, 0.9173]
+      core 1 M=1000  0.9201  [0.9195, 0.9205]  sessions [0.9201, 0.9201]
+  D0/A: X4v / N2 dense ratio repeated
+      core 0 M=1     0.3272  [0.3263, 0.3273]  sessions [0.3272, 0.3272]
+      core 0 M=100   1.7066  [1.6778, 1.7077]  sessions [1.7066, 1.7066]
+      core 0 M=1000  1.7094  [1.7024, 1.7095]  sessions [1.7094, 1.7094]
+      core 1 M=1     0.3577  [0.3576, 0.3578]  sessions [0.3577, 0.3577]
+      core 1 M=100   1.7412  [1.7404, 1.7416]  sessions [1.7412, 1.7412]
+      core 1 M=1000  1.7390  [1.7377, 1.7396]  sessions [1.7390, 1.7390]
+  P/O: effect of the overlap
+      core 0 M=1     1.2321  [1.2317, 1.2324]  sessions [1.2321, 1.2321]
+      core 0 M=100   1.2694  [1.2680, 1.2698]  sessions [1.2694, 1.2694]
+      core 0 M=1000  1.1961  [1.1949, 1.1972]  sessions [1.1961, 1.1961]
+      core 1 M=1     1.2538  [1.2534, 1.2540]  sessions [1.2538, 1.2538]
+      core 1 M=100   1.2570  [1.2567, 1.2576]  sessions [1.2570, 1.2570]
+      core 1 M=1000  1.1859  [1.1849, 1.1866]  sessions [1.1859, 1.1859]
+  A/P: effect of the shared object on the host
+      core 0 M=1     1.0033  [1.0031, 1.0065]  sessions [1.0033, 1.0033]
+      core 0 M=100   1.0383  [1.0380, 1.0560]  sessions [1.0383, 1.0383]
+      core 0 M=1000  1.0366  [1.0363, 1.0378]  sessions [1.0366, 1.0366]
+      core 1 M=1     1.0064  [1.0063, 1.0066]  sessions [1.0064, 1.0064]
+      core 1 M=100   1.0600  [1.0595, 1.0615]  sessions [1.0600, 1.0600]
+      core 1 M=1000  1.0590  [1.0584, 1.0593]  sessions [1.0590, 1.0590]
+  S0/S: effect of the shared object on skipping NEON
+      core 0 M=1     0.9822  [0.9808, 0.9829]  sessions [0.9822, 0.9822]
+      core 0 M=100   1.0206  [1.0201, 1.0215]  sessions [1.0206, 1.0206]
+      core 0 M=1000  1.0206  [1.0201, 1.0214]  sessions [1.0206, 1.0206]
+      core 1 M=1     0.9831  [0.9820, 0.9835]  sessions [0.9831, 0.9831]
+      core 1 M=100   1.0193  [1.0188, 1.0197]  sessions [1.0193, 1.0193]
+      core 1 M=1000  1.0200  [1.0194, 1.0207]  sessions [1.0200, 1.0200]
+  D0/D: effect of the shared object on dense NEON
+      core 0 M=1     0.9263  [0.9261, 0.9267]  sessions [0.9263, 0.9263]
+      core 0 M=100   0.9693  [0.9686, 0.9701]  sessions [0.9693, 0.9693]
+      core 0 M=1000  0.9697  [0.9692, 0.9702]  sessions [0.9697, 0.9697]
+      core 1 M=1     0.9274  [0.9272, 0.9276]  sessions [0.9274, 0.9274]
+      core 1 M=100   0.9627  [0.9619, 0.9628]  sessions [0.9627, 0.9627]
+      core 1 M=1000  0.9637  [0.9635, 0.9638]  sessions [0.9637, 0.9637]
+  A/O: both changes, host
+      core 0 M=1     1.2362  [1.2358, 1.2401]  sessions [1.2362, 1.2362]
+      core 0 M=100   1.3181  [1.3169, 1.3399]  sessions [1.3181, 1.3181]
+      core 0 M=1000  1.2403  [1.2394, 1.2410]  sessions [1.2403, 1.2403]
+      core 1 M=1     1.2618  [1.2617, 1.2619]  sessions [1.2618, 1.2618]
+      core 1 M=100   1.3322  [1.3319, 1.3340]  sessions [1.3322, 1.3322]
+      core 1 M=1000  1.2558  [1.2549, 1.2563]  sessions [1.2558, 1.2558]
+
+OUTCOME RULE (NEON / overlapped array system; > 1.05 on both cores faster, < 0.95 on both slower)
+  rule  M=1     NEON S/S    r core 0 0.2013  core 1 0.2083  -> slower  (reported only)
+  rule  M=100   NEON S/S    r core 0 1.2072  core 1 1.1995  -> faster
+  rule  M=1000  NEON S/S    r core 0 1.1431  core 1 1.1326  -> faster
+  guard M=1     NEON S0/S0  r core 0 0.1977  core 1 0.2048  -> slower  (reported only)
+  guard M=100   NEON S0/S0  r core 0 1.2322  core 1 1.2226  -> faster
+  guard M=1000  NEON S0/S0  r core 0 1.1666  core 1 1.1552  -> faster
+  rule, every session and both M: ['faster']
+  guard, every session and both M: ['faster']
+OUTCOME: faster
+
+stages at M = 1000, ms per image (median); work_in_jobs is inside l1_jobs + l2_jobs
+  core 0 P: quantize 0.02394  l1_fill 0.00571  l1_jobs 0.00829  l1_read 0.00173  l1_post 0.00391  l2_fill 0.00029  l2_jobs 0.00023  l2_read 0.00042  l2_post 0.00028
+  core 0 O: prep_rest 0.02299  l1_jobs 0.00833  l1_read 0.00177  l1_post 0.00393  l2_fill 0.00029  l2_jobs 0.00025  l2_read 0.00042  l2_post 0.00028  work_in_jobs 0.00722  jobs_minus_work 0.00136
+  core 0 D: quantize 0.02390  l1_post 0.00392  l2_post 0.00027  l1 0.05292  l2 0.00093
+  core 0 S: quantize 0.02390  l1_post 0.00393  l2_post 0.00027  l1 0.01381  l2 0.00092
+  core 1 P: quantize 0.02557  l1_fill 0.00592  l1_jobs 0.00829  l1_read 0.00173  l1_post 0.00398  l2_fill 0.00031  l2_jobs 0.00023  l2_read 0.00042  l2_post 0.00028
+  core 1 O: prep_rest 0.02476  l1_jobs 0.00842  l1_read 0.00178  l1_post 0.00400  l2_fill 0.00031  l2_jobs 0.00025  l2_read 0.00043  l2_post 0.00028  work_in_jobs 0.00732  jobs_minus_work 0.00134
+  core 1 D: quantize 0.02554  l1_post 0.00399  l2_post 0.00027  l1 0.05858  l2 0.00095
+  core 1 S: quantize 0.02556  l1_post 0.00400  l2_post 0.00028  l1 0.01386  l2 0.00094
+
+latency per batch, ms, first pixel started to last class out (median over calls of: first batch, median, largest)
+  core 0 M=1     D: first    0.2210  median    0.0993  largest    0.2751
+  core 0 M=1     O: first    0.3209  median    0.4593  largest    0.6237
+  core 0 M=1     P: first    0.2986  median    0.2840  largest    0.4386
+  core 0 M=1     S: first    0.0698  median    0.0451  largest    0.2090
+  core 0 M=100   D: first    8.3537  median    8.2306  largest    8.4004
+  core 0 M=100   O: first    4.7557  median    5.3543  largest    5.5431
+  core 0 M=100   P: first    4.5167  median    4.4803  largest    4.6457
+  core 0 M=100   S: first    4.3468  median    4.2576  largest    4.6360
+  core 0 M=1000  D: first   81.9663  median   81.8047  largest   82.0460
+  core 0 M=1000  O: first   45.0337  median   51.9054  largest   52.0823
+  core 0 M=1000  P: first   44.7893  median   44.7751  largest   44.9180
+  core 0 M=1000  S: first   42.3624  median   42.7286  largest   43.6990
+  core 1 M=1     D: first    0.2278  median    0.1117  largest    0.3744
+  core 1 M=1     O: first    0.3259  median    0.4630  largest    0.6981
+  core 1 M=1     P: first    0.3053  median    0.2913  largest    0.5274
+  core 1 M=1     S: first    0.0720  median    0.0470  largest    0.2114
+  core 1 M=100   D: first    9.0697  median    8.9695  largest    9.1731
+  core 1 M=100   O: first    4.8706  median    5.4425  largest    5.6909
+  core 1 M=100   P: first    4.6756  median    4.6541  largest    4.8998
+  core 1 M=100   S: first    4.4157  median    4.4394  largest    4.8288
+  core 1 M=1000  D: first   89.3506  median   89.2076  largest   89.4203
+  core 1 M=1000  O: first   46.8920  median   53.9608  largest   54.1258
+  core 1 M=1000  P: first   46.7225  median   46.7028  largest   46.8203
+  core 1 M=1000  S: first   44.1262  median   44.5126  largest   45.5230

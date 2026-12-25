@@ -6,6 +6,15 @@ fig_breakdown: wrote out/fig_breakdown.tex
 fig_utilization: wrote out/fig_utilization.pdf, .png
 fig_utilization: wrote out/fig_utilization.tex
 tab_baselines: wrote out/tab_baselines.tex
+tab_stages: wrote out/tab_stages.tex
+tab_stages: wrote out/stage_numbers.csv
+tab_overlap: wrote out/tab_overlap.tex
+tab_overlap: wrote out/overlap_numbers.csv
+tab_main: wrote out/tab_main.tex
+tab_main: wrote out/cut_numbers.csv
+tab_where: wrote out/tab_where.tex
+fig_model: wrote out/fig_model.pdf, .png
+fig_model: wrote out/fig_model.tex
 1 batch_busy_cycles 19230.0
 1 array_ms_per_image 0.1923
 1 util_busy_batch_pct 4.128965158606344
@@ -131,6 +140,10 @@ tab_baselines: wrote out/tab_baselines.tex
 1000 paired_x1b_over_neon1_r1 3.973511680482291
 1000 paired_x1b_over_neon2_record 8.168749845308517
 1000 paired_x1b_over_neon2_r1 7.779755338187345
+1 x4_array_share_pct_record 65.54197025482844
+1 x4_array_share_pct_r1 67.03445372060838
+100 x4_array_share_pct_record 20.457062317527434
+100 x4_array_share_pct_r1 21.278957731138203
 U-idle_R_100_min 1.7346
 U-idle_R_100_max 1.7477
 U-idle_R_100_spread_pct 0.7552173411737642
@@ -188,3 +201,117 @@ record_vs_core1_x4_100_pct -0.32912560958477943
 record_vs_core1_e7_100_pct -0.47096122036389687
 record_vs_core1_x4_1000_pct -0.16912297656437314
 record_vs_core1_e7_1000_pct -0.029028587352819546
+cpu_metrics 31
+cpu_inside 19
+cpu_within_2pct 29
+max_outside_pct_excl_numpy_M1 3.154597
+numpy_M1_outside_pct 10.725797
+core1_over_core0_min 1.005224
+core1_over_core0_max 1.143629
+e7_neon_1_lo 0.101046
+e7_neon_1_hi 0.116144
+e7_neon_1_printed 0.101-0.116
+e7_neon_1_width_pct 14.941709716366804
+e7_neon_1_lo_core0_hi_core1 1
+e7_neon_100_lo 0.081599
+e7_neon_100_hi 0.091798
+e7_neon_100_printed 0.0816-0.0918
+e7_neon_100_width_pct 12.49892768293729
+e7_neon_100_lo_core0_hi_core1 1
+e7_neon_1000_lo 0.081405
+e7_neon_1000_hi 0.088989
+e7_neon_1000_printed 0.0814-0.0890
+e7_neon_1000_width_pct 9.316381057674581
+e7_neon_1000_lo_core0_hi_core1 1
+x1a_lean_1_lo 11.471825
+x1a_lean_1_hi 11.818558
+x1a_lean_1_printed 11.5-11.8
+x1a_lean_1_width_pct 3.0224746280561168
+x1a_lean_1_lo_core0_hi_core1 1
+x1a_lean_100_lo 0.561947
+x1a_lean_100_hi 0.580047
+x1a_lean_100_printed 0.562-0.580
+x1a_lean_100_width_pct 3.2209443239309055
+x1a_lean_100_lo_core0_hi_core1 1
+x1a_lean_1000_lo 0.491179
+x1a_lean_1000_hi 0.513543
+x1a_lean_1000_printed 0.491-0.514
+x1a_lean_1000_width_pct 4.553126253361809
+x1a_lean_1000_lo_core0_hi_core1 1
+x1b_x1b_1_lo 3.97186
+x1b_x1b_1_hi 4.155478
+x1b_x1b_1_printed 3.97-4.16
+x1b_x1b_1_width_pct 4.6229726123277155
+x1b_x1b_1_lo_core0_hi_core1 1
+x1b_x1b_100_lo 0.317029
+x1b_x1b_100_hi 0.32923
+x1b_x1b_100_printed 0.317-0.329
+x1b_x1b_100_width_pct 3.8485438240665735
+x1b_x1b_100_lo_core0_hi_core1 1
+x1b_x1b_1000_lo 0.309718
+x1b_x1b_1000_hi 0.323184
+x1b_x1b_1000_printed 0.310-0.323
+x1b_x1b_1000_width_pct 4.347826086956533
+x1b_x1b_1000_lo_core0_hi_core1 1
+e7_scalar_1_lo 0.342382
+e7_scalar_1_hi 0.34656
+e7_scalar_1_printed 0.342-0.347
+e7_scalar_1_width_pct 1.2202744303146658
+e7_scalar_1_lo_core0_hi_core1 1
+e7_scalar_100_lo 0.337332
+e7_scalar_100_hi 0.349702
+e7_scalar_100_printed 0.337-0.350
+e7_scalar_100_width_pct 3.66701054154364
+e7_scalar_100_lo_core0_hi_core1 1
+e7_scalar_1000_lo 0.336776
+e7_scalar_1000_hi 0.340579
+e7_scalar_1000_printed 0.337-0.341
+e7_scalar_1000_width_pct 1.12923723780792
+e7_scalar_1000_lo_core0_hi_core1 1
+e7_autovec_1_lo 0.363655
+e7_autovec_1_hi 0.383204
+e7_autovec_1_printed 0.364-0.383
+e7_autovec_1_width_pct 5.375699495400856
+e7_autovec_1_lo_core0_hi_core1 1
+e7_autovec_100_lo 0.356564
+e7_autovec_100_hi 0.378008
+e7_autovec_100_printed 0.357-0.378
+e7_autovec_100_width_pct 6.014067600767329
+e7_autovec_100_lo_core0_hi_core1 1
+e7_autovec_1000_lo 0.356216
+e7_autovec_1000_hi 0.369017
+e7_autovec_1000_printed 0.356-0.369
+e7_autovec_1000_width_pct 3.593606126619806
+e7_autovec_1000_lo_core0_hi_core1 1
+C56_e5plain_over_lean_1_min 113.554464725192
+C56_e5plain_over_lean_1_max 119.57209669741437
+C56_e5plain_over_lean_100_min 26.660110167587092
+C56_e5plain_over_lean_100_max 27.60172882542277
+C56_e5plain_over_lean_1000_min 5.97238486588327
+C56_e5plain_over_lean_1000_max 6.0111285715120255
+C64_x1a_over_x1b_1_min 2.794574249814455
+C64_x1a_over_x1b_1_max 2.896677878877906
+C64_x1a_over_x1b_100_min 1.7562190565865807
+C64_x1a_over_x1b_100_max 1.7802497691699257
+C64_x1a_over_x1b_1000_min 1.5784564281162088
+C64_x1a_over_x1b_1000_max 1.6002137248524835
+C88_autovec_over_scalar_1_min 1.0617478233957947
+C88_autovec_over_scalar_1_max 1.1097262201937945
+C88_autovec_over_scalar_100_min 1.0570120830517116
+C88_autovec_over_scalar_100_max 1.0809432030700425
+C88_autovec_over_scalar_1000_min 1.049889360051485
+C88_autovec_over_scalar_1000_max 1.0840607472654036
+C88_core0_100_x1b_max 0.317333
+C88_core0_100_c_min 0.337332
+C88_core0_1000_x1b_max 0.310682
+C88_core0_1000_c_min 0.336776
+C88_core1_100_x1b_max 0.32923
+C88_core1_100_c_min 0.34931
+C88_core1_1000_x1b_max 0.323184
+C88_core1_1000_c_min 0.340361
+C88_array_faster_on_each_core 1
+C62_sessions 5
+C62_jobs_waited_min 4
+C62_jobs_waited_max 20
+C62_in_wait_cycles_min 15
+C62_in_wait_cycles_max 149

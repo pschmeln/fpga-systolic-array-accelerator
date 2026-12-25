@@ -1,5 +1,28 @@
 # R1: one script re-runs every PC-side step behind results/
 
+## Verdict (current, 2026-12-25, commit `12140e2`)
+
+**`R1 overall: PASS`, exit 0.** The script now also re-runs the N2, N4 and N3 analyses, for
+the first boot and for the second (`results/n4/boot2`, `results/n3/boot2`). Every checked file under
+`results/`, `tb/vectors` and `python/artifacts` came out byte-identical. The consoles of all nine
+N2 / N4 / N3 / X5 analyses match the committed logs with 0 differing lines.
+
+| Step | Result |
+| --- | --- |
+| A, 17 analysis scripts | all exit 0, `git status` empty afterwards |
+| B, host-logic checks on the PC | 5 / 5 exit 0. The E3d log differs from the committed one in wall times and a header, the X1a log in 5 lines of a separate script (see the table below) |
+| C, board data files | both have the MD5 of the READMEs; `n2_zero_share.csv` and `n2_refs.csv` identical |
+| D, E3a testbench CSVs | **differ, as expected** (F2 below; the testbench has grown). Not part of the pass criterion |
+| E, paper figures | 25 / 25 files identical; the folder was put back |
+| F, regression | `make -C tb test` EXIT 0, 60/60 real mutants killed; `scripts/run_phase1.sh` EXIT 0, byte-identical |
+| G, not re-run | everything that needs the board or Vivado; `results/e6` is dropped, records only |
+
+Log: `raw/reproduce_all_2026-12-25.txt` (15:09 to 15:31 UTC). Expectation, committed alone before the run:
+`prediction_2026-12-25.txt` (5c1c079); all points held. **This shows that the tables follow from the
+committed raw timings. It does not repeat any board measurement.** The per-step logs in `raw/` are from this run.
+
+## Tools and first run
+
 Date: 2026-12-22. Commit tested: `325e7f9` (the script and this folder were
 added in the next commit; see `git log -- results/r1`). Script:
 `scripts/reproduce_all.sh`. Tools: WSL2 Ubuntu, Python 3.14.4 / NumPy 2.5.5
@@ -7,15 +30,14 @@ added in the next commit; see `git log -- results/r1`). Script:
 matplotlib 3.10.3 for the scripts that draw figures (called from WSL as
 `python.exe`). No board and no Vivado were used.
 
-## Verdict (current, after F1 and F2: Dec 22, commit `ae53cfd`)
+## Second verdict (after F1 and F2: Dec 22, commit `ae53cfd`, kept as history)
 
 **`R1 overall: PASS`, exit 0.** Every checked file under `results/`,
 `tb/vectors` and `python/artifacts` re-runs byte-for-byte, including the 5
 PDF figures. Both regressions exit 0 (60/60 real mutants killed;
 run_phase1's own gate PASS). The Presenter's `paper/figures/build_all.py`
 gives 14/14 byte-identical files. Raw log:
-`raw/reproduce_all_2026-12-22b.txt` (ends in `EXIT 0`). The per-step logs
-in `raw/` are from this run. The only remaining difference is the E3a
+`raw/reproduce_all_2026-12-22b.txt` (ends in `EXIT 0`). The only remaining difference is the E3a
 testbench CSVs (step D, informational, not part of the pass criterion),
 explained in F2 below: the committed E3a and P1 records are tied to the tb
 at 352fcf5 and reproduce byte-for-byte there.
@@ -138,7 +160,8 @@ changes recorded evidence, so it was not done.
 | File | What it holds |
 | --- | --- |
 | `prediction_2026-12-22b.txt` | F1 prediction, committed alone (41ddc9a) before the script change |
-| `raw/reproduce_all_2026-12-22b.txt` | Current run of record (after F1, commit ae53cfd): `R1 overall: PASS`, `EXIT 0`. The per-step logs, regressions and `status_*.txt` below are from this run. `final.diff` is written only on a mismatch, so it is gone (the first run's copy is in git at 5eea7a8) |
+| `prediction_2026-12-25.txt`, `raw/reproduce_all_2026-12-25.txt` | Current run of record: expectation and full console, `EXIT 0`. The per-step logs, regressions and `status_*.txt` below are from this run |
+| `raw/reproduce_all_2026-12-22b.txt` | Second run (after F1, commit ae53cfd): `R1 overall: PASS`, `EXIT 0`. `final.diff` is written only on a mismatch, so it is gone (the first run's copy is in git at 5eea7a8) |
 | `raw/f1_pdf_dates_2026-12-22.txt` | F1 evidence: two regenerations compared, `diff -a` of each old vs new PDF |
 | `raw/f2_e3a_stall_rows_2026-12-22.txt` | F2 evidence: 352fcf5 worktree runs, first differing row, the experiment patch and its result, P1 comparison |
 | `raw/reproduce_all_2026-12-22.txt` | The full console of the run of record, ending in its real `EXIT` status. Run with `--restore`, after one earlier identical run that was used to look at the diffs |
