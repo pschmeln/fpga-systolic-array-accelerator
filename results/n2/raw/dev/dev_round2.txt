@@ -1,0 +1,26 @@
+golden(board) = golden(PC) on train1000 and edge200
+lib_v2_l20.so    W=32 G=1 L2SKIP=0 MUT=0          checks 12  FAIL 0 []
+lib_v3g8_l20.so  W=32 G=8 L2SKIP=0 MUT=0          checks 12  FAIL 0 []
+lib_v3g16_l20.so W=32 G=16 L2SKIP=0 MUT=0         checks 12  FAIL 0 []
+lib_v3g32_l20.so W=32 G=32 L2SKIP=0 MUT=0         checks 12  FAIL 0 []
+lib_v3g8_l21.so  W=32 G=8 L2SKIP=1 MUT=0          checks 12  FAIL 0 []
+lib_v3g16_l21.so W=32 G=16 L2SKIP=1 MUT=0         checks 12  FAIL 0 []
+lib_v3g32_l21.so W=32 G=32 L2SKIP=1 MUT=0         checks 12  FAIL 0 []
+ms per image, median of 7 visits
+kernel            c0 M=1      c1 M=1      c0 M=100    c1 M=100    c0 M=1000   c1 M=1000    SCORE
+dense               0.09442    0.10614    0.07980    0.08637    0.07939    0.08591   0.08287
+lib_v2_l20.so       0.04598    0.04804    0.04384    0.04574    0.04389    0.04576   0.04481
+lib_v3g8_l20.so     0.04599    0.04798    0.04399    0.04597    0.04404    0.04592   0.04498
+lib_v3g16_l20.so    0.04614    0.04815    0.04437    0.04620    0.04441    0.04626   0.04531
+lib_v3g32_l20.so    0.04599    0.04799    0.04445    0.04654    0.04436    0.04641   0.04544
+lib_v3g8_l21.so     0.04638    0.04835    0.04455    0.04631    0.04448    0.04636   0.04542
+lib_v3g16_l21.so    0.04644    0.04838    0.04470    0.04655    0.04460    0.04646   0.04558
+lib_v3g32_l21.so    0.04643    0.04839    0.04492    0.04695    0.04489    0.04685   0.04590
+lib_v2_l20.so    stages c0 M=1000: quantize 0.02405  list 0.00550  l1 0.01145  l1_post 0.00484  l2 0.00092  l2_post 0.00032
+lib_v3g8_l20.so  stages c0 M=1000: quantize 0.02398  list 0.00422  l1 0.01032  l1_post 0.00485  l2 0.00093  l2_post 0.00030
+lib_v3g16_l20.so stages c0 M=1000: quantize 0.02405  list 0.00417  l1 0.01041  l1_post 0.00485  l2 0.00093  l2_post 0.00031
+lib_v3g32_l20.so stages c0 M=1000: quantize 0.02407  list 0.00416  l1 0.01060  l1_post 0.00484  l2 0.00093  l2_post 0.00030
+lib_v3g8_l21.so  stages c0 M=1000: quantize 0.02396  list 0.00428  l1 0.01035  l1_post 0.00482  l2 0.00128  l2_post 0.00031
+lib_v3g16_l21.so stages c0 M=1000: quantize 0.02394  list 0.00426  l1 0.01041  l1_post 0.00480  l2 0.00128  l2_post 0.00030
+lib_v3g32_l21.so stages c0 M=1000: quantize 0.02396  list 0.00416  l1 0.01061  l1_post 0.00480  l2 0.00129  l2_post 0.00030
+RESULT: PASS

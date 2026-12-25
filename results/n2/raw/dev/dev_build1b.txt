@@ -1,0 +1,11 @@
+== 2026-12-25 06:12:47 UTC  gcc (Ubuntu 11.2.0-19ubuntu1) 11.2.0
+== flags: -O3 -mcpu=cortex-a9 -mtune=cortex-a9 -mfpu=neon -mfloat-abi=hard -std=gnu11 -Wall -Wextra -fPIC -shared   (COMMON identical to sw/e7_cpu/build.sh)
+source 86bc317757e124852a2cd321afa719be  n2_skip.c
+source 228015db409b8dc74fea8445de33a178  build.sh
+source 3130bd5e376641cb27ea51e5b677466f  ../e7_cpu/mlp_neon.c
+source 02b705085bfe99b9e9827cdd9628dde5  ../e7_cpu/mlp.h
+built lib_v1_l20.so  -DN2_W=16 -DN2_G=1 -DN2_L2SKIP=0  md5 6ec178096a7a87d9512bfb1fe0a1daaf
+built lib_v2_l20.so  -DN2_W=32 -DN2_G=1 -DN2_L2SKIP=0  md5 0ca4453fe679ed10569af2bc5623b999
+built lib_v1_l21.so  -DN2_W=16 -DN2_G=1 -DN2_L2SKIP=1  md5 725401dc05ce05f75ffd0389145b0f30
+built lib_v2_l21.so  -DN2_W=32 -DN2_G=1 -DN2_L2SKIP=1  md5 75d002824fac1c9c982e296f99b45210
+BUILD OK

@@ -1,0 +1,17 @@
+golden(board) = golden(PC) on train1000 and edge200
+lib_v1_l20.so    W=16 G=1 L2SKIP=0 MUT=0          checks 12  FAIL 0 []
+lib_v1_l21.so    W=16 G=1 L2SKIP=1 MUT=0          checks 12  FAIL 0 []
+lib_v2_l20.so    W=32 G=1 L2SKIP=0 MUT=0          checks 12  FAIL 0 []
+lib_v2_l21.so    W=32 G=1 L2SKIP=1 MUT=0          checks 12  FAIL 0 []
+ms per image, median of 7 visits
+kernel            c0 M=1      c1 M=1      c0 M=100    c1 M=100    c0 M=1000   c1 M=1000    SCORE
+dense               0.09442    0.10612    0.07992    0.08661    0.07951    0.08597   0.08300
+lib_v1_l20.so       0.05022    0.05232    0.04827    0.05002    0.04823    0.05013   0.04916
+lib_v1_l21.so       0.05051    0.05250    0.04841    0.05029    0.04842    0.05027   0.04935
+lib_v2_l20.so       0.04610    0.04816    0.04381    0.04565    0.04388    0.04566   0.04475
+lib_v2_l21.so       0.04630    0.04831    0.04423    0.04610    0.04418    0.04601   0.04513
+lib_v1_l20.so    stages c0 M=1000: quantize 0.02397  list 0.00567  l1 0.01568  l1_post 0.00486  l2 0.00092  l2_post 0.00030
+lib_v1_l21.so    stages c0 M=1000: quantize 0.02397  list 0.00571  l1 0.01564  l1_post 0.00487  l2 0.00128  l2_post 0.00031
+lib_v2_l20.so    stages c0 M=1000: quantize 0.02396  list 0.00549  l1 0.01149  l1_post 0.00479  l2 0.00092  l2_post 0.00031
+lib_v2_l21.so    stages c0 M=1000: quantize 0.02406  list 0.00565  l1 0.01143  l1_post 0.00486  l2 0.00127  l2_post 0.00031
+RESULT: PASS
