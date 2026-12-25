@@ -1,0 +1,130 @@
+N2 prediction: zero-skipping NEON C (N2a) and input-density sweep (N2b)
+Written 2026-12-25 BEFORE any N2 kernel, runner or timing exists. Committed alone.
+Not edited after the commit; later notes go in results/n2/README.md.
+
+Why: the paper's lead (C host + array 1.70-1.75x faster than one core of NEON C,
+results/x4v) is measured against a NEON kernel that multiplies every input, while
+about 81 % of the quantized MNIST test pixels are zero. The fair CPU baseline is the
+fastest bit-exact CPU code. This item writes that code as well as we can and
+reports the result whatever it is. Its goal is a strong baseline, not a headline.
+
+Known before writing (so not predictions): zero share of the layer-1 input 80.8 %
+(a count; it had no committed script yet, this item adds one); about 71 % of the
+layer-1 sums are not positive; X4v medians, ms per image, core 0 / core 1:
+C host + array 0.0470 / 0.0498 (M = 100), 0.0466 / 0.0497 (M = 1000); dense NEON
+0.0803 / 0.0871 and 0.0795 / 0.0861; dense stages at M = 1000 core 0: quantize
+0.0227, layer 1 0.0507, ReLU + requantize 0.0048, layer 2 0.0009, rescale 0.0003.
+C host at M = 1: 0.296 (X4 record), dense NEON at M = 1: 0.095 / 0.107.
+
+=========================================================================
+1. THE KERNEL AND HOW IT IS CHOSEN (fixed now)
+=========================================================================
+Same flags, quantize, requantize, model constants and 2-thread batch split as E7
+(sw/e7_cpu). Only the products change: per image a list of the non-zero (index,
+value) pairs is built once (building it is inside the timed region), then the
+products run over that list, two inputs per vmull/vmlal, so |sum of two int8
+products| <= 2*127*127 = 32,258 fits int16, as in E7. Odd lists are padded with a
+zero value. At most THREE development versions, all saved in the repo:
+  V1  E7's packing ([block of 16 columns][k][16]), one image at a time
+  V2  32 columns per block, so one input's weights are one whole 32-byte cache line
+      (the A9's line size), aligned; one image at a time
+  V3  the better of V1 / V2 with image blocking: for a group of G images, one weight
+      block is used for all G lists before the next block (weights stay in L1).
+      G is a build parameter, tried at 8, 16, 32.
+Each version is also tried with layer 2 dense (E7's code) and layer 2 skipping.
+A version may be corrected for a bug or a register spill seen in its disassembly.
+Development timing uses the first 1,000 TRAINING images only, pinned to core 0 and
+to core 1, and times NEON kernels only: THE ARRAY IS NEVER RUN OR TIMED DURING
+DEVELOPMENT. The dense kernel may be timed next to them.
+CHOICE RULE: smallest mean of the median ms/image over the four cases {core 0,
+core 1} x {M = 100, M = 1000}. If two are within 0.5 %, the lower version (then the
+smaller G, then layer 2 dense) is taken. One kernel for all M. Then it is frozen:
+kernel, runner and analyzer are committed before the first run against the array,
+and are not changed afterwards.
+
+=========================================================================
+2. CORRECTNESS GATES (any FAIL = not built, stop, report)
+=========================================================================
+  C1 all 10,000 test images, 1 thread at M = 1, 100, 1000 and 2 threads at M = 100,
+     1000: xq, acc1, a1q, acc2, scores, class equal to the golden model run on the
+     board AND to the PC golden tensors, every image; 9,801 correct.
+  C2 edge inputs, same comparison: an all-zero image, images without any zero,
+     inputs at both clip ends (+127, -127, and beyond the clip), one non-zero input,
+     odd and even counts, random signed inputs, mixed in one batch; M = 1, 7 (odd),
+     33, 100 and the whole set; 1 and 2 threads.
+  C3 every timed call: the same six tensors against board golden and PC golden, no
+     poison value left, no driver error.
+  C4 provenance per session: libx4.so is the X4 record's
+     (md5 eddd32fd24a1b5daf4fc7efd78a78448; the C host and the dense NEON both come
+     from it, unchanged); every source md5 = the PC manifest; overlay and data md5s;
+     FCLK0 100 MHz; golden on the board = golden on the PC.
+  C5 negative control: kernels broken on purpose (last list entry dropped; negative
+     values treated as zero; one wrong weight row; list not reset between images)
+     must each be caught by C1 or C2.
+  C6 density inputs: every image has exactly the intended number of non-zero inputs
+     after quantization.
+EXPECTATIONS (recorded, never loosened): everything in sections 4 and 5.
+
+=========================================================================
+3. MEASUREMENT (fixed now)
+=========================================================================
+Protocol of X4v: Python process, ctypes, CLOCK_MONOTONIC in C around each batch
+(float pixels in, class out). Everything in one process and one visit.
+Cells: P0, P1 = the calling thread pinned to core 0 / core 1, no other load. Two-core
+NEON calls set the affinity to {0,1} for that call only, then pin again.
+Modes: A = x4_rep8 (C host + array), D = dense NEON 1 core, S = skipping NEON 1 core,
+D2, S2 = the same on two cores (M = 100, 1000; as in E7 not at M = 1).
+Visit: for M = 1, 100, 1000, n = 1000 images (0..999) per call: A D S D2 S2 S2 D2 S D A,
+odd visits D/S swapped and S D A order turned round (every pair stays ABBA-balanced);
+then the staged versions of A, D, S at M = 1000.
+Density visit (N2b), same process and session: synthetic images, positions uniform at
+random, values uniform in 1..127, exact counts for 5, 10, 15, 20, 25, 30, 40, 50, 60,
+80 and 100 % non-zero; per density A D S S D A at M = 100 and M = 1000, n = 1000,
+one core. Fixed seed. (n = 1000 also at M = 1 and 100; X4v used 100.)
+Session: new process, gates, 1 warm-up round, then 8 rounds; round = one main and one
+density visit in P0 and in P1, core order alternating. 4 sessions = 32 visits per
+cell. Detached; no connection to the board while it runs. Nothing is excluded except
+the warm-up. Busy time of the other core and the board's timed jobs are logged. One
+crash may be re-run once; hard limit 150 min.
+LIMIT KNOWN NOW: no reboot in this item, so all sessions are from one boot. A second
+boot stays an open point; if it disagrees later, the wording becomes "no clear winner".
+
+=========================================================================
+4. OUTCOME RULE (fixed now; only wording, not pass/fail)
+=========================================================================
+r = NEON baseline time / C host + array time, paired inside one visit (mean of the
+two calls each); above 1 = the array system is faster. Baseline per core and M = the
+faster of D and S by median. Per core and M: median of r over all 32 visits.
+  above 1.05 on both cores            "faster"
+  below 0.95 on both cores            "slower"
+  anything else                       "no clear winner"
+Applied at M = 100 and M = 1000 separately; the overall word is that word if both M
+and every single session give the same one, otherwise "no clear winner". M = 1 is
+reported without a word in the headline (dense NEON already wins there). The dense
+ratio D / A is reported next to it in all cases. Array on one core against two-core
+NEON (A / S2, A / D2) is reported.
+Break-even density d* (N2b), per core and M: linear interpolation between the two
+grid densities where the median of S / A crosses 1; range = the same from each
+session. If it never crosses: "no break-even between 5 and 100 %". The MNIST point is
+reported next to the curve; its non-zeros are clustered, the synthetic ones are not.
+
+=========================================================================
+5. PREDICTIONS
+=========================================================================
+Reasoning: 151 non-zero inputs per image. Per input and 64 columns the inner step is
+about 24 NEON instructions; at 24-40 cycles that is 5.5-9 us at 650 MHz, plus 2.5-4 us
+to build the list (196 words to scan). So layer 1 drops from 50.7 to about 8-13 us.
+  P1 skipping NEON, 1 core, M = 1000: 0.039 ms/image on core 0 (0.036-0.047), 0.042 on
+     core 1 (0.038-0.051).
+  P2 r at M = 100 and 1000: 0.85 on both cores (range 0.77-1.02).
+     Expected wording: "SLOWER", about 75 % sure; "no clear winner" about 22 %;
+     "faster" about 3 %. That would end the 1.70-1.75x headline as a statement
+     about the best CPU code; it stays true against the dense kernel.
+  P3 dense ratio D / A as in X4v: 1.68-1.77.
+  P4 M = 1: skipping faster than dense (0.055-0.080 ms), array system 3.5-5.5x slower.
+  P5 two-core skipping NEON 0.018-0.027 ms; array system on one core 1.7-2.7x slower.
+  P6 break-even density 35 % non-zero (20-55 %), rising slope; the array's own time
+     moves by less than 3 % over the sweep; at 100 % the skipping kernel is slower
+     than the dense one.
+  P7 chosen: V3 (image blocking); skipping in layer 2 changes the total by < 2 %.
+  P8 spread of the session medians of r <= 3 %.
