@@ -30,8 +30,7 @@ kernel that multiplies every zero. It is not a win over the best CPU code we hav
    not measured as a whole). **The direction does not depend on this:** the products
    alone, list included, take 0.0144-0.0150 ms on the CPU against 0.0167-0.0170 ms for
    fill + array + read-out.
-3. *One boot.* No reboot was done. A second boot is open; by the prediction, if it
-   disagrees the wording becomes "no clear winner".
+3. *Boots.* The numbers above are from one boot. A second boot gave the same word ("Second boot", below).
 
 Everything was fixed first: prediction, kernel choice rule and wording in 00229ff; frozen
 kernel, runner and analyzer in 4f68000, before the array was run at all in this item.
@@ -139,12 +138,44 @@ more than 0.0434.
 
 ## Open findings
 
-1. One boot only (above).
+1. One boot only: closed on 2026-12-25 by the second boot (above).
 2. The same quantize source runs at 0.0257 ms in the C host, 0.0229 in the dense and 0.0240
    in the skipping NEON library. "Quantize is common to both sides, so it cancels" is
    therefore only true to 3-4 us per image. All shared stages together explain a quarter
    (core 0) to under half (core 1) of the array system's deficit.
 3. The array itself does not skip zeros either; nothing here says what one that did would do.
+
+## Second boot: "slower" again
+
+**By the rule fixed beforehand the word stands for two boots: SLOWER.**
+
+Run on 2026-12-25 after one normal restart of the board (boot id hash c7cbf6cd, first boot
+b2957b84), by the steps of `results/n4/second_boot_plan.txt`; no crash, no re-run, nobody connected during the
+sessions. One session of 8 rounds against four in the first boot. Same board, code and
+compiler: this tests the boot only and is not an independent reproduction. The tables and text above and below this
+section are the first boot's.
+
+| Skipping NEON / array system | core 0: boot 1 | boot 2 | core 1: boot 1 | boot 2 | word, both boots |
+| --- | --- | --- | --- | --- | --- |
+| **M = 100**, images 0-999 (rule) | 0.926 | **0.926** | 0.910 | **0.912** | slower |
+| **M = 1000**, images 0-999 (rule) | 0.934 | **0.934** | 0.914 | **0.914** | slower |
+| M = 100, all 10,000 images | 0.938 | 0.939 | 0.922 | 0.921 | |
+| M = 1000, all 10,000 images | 0.944 | 0.944 | 0.923 | 0.923 | |
+| M = 1 (reported only) | 0.158 | 0.159 | 0.161 | 0.161 | |
+| dense NEON, M = 100 | 1.693 | 1.700 | 1.729 | 1.733 | |
+| dense NEON, M = 1000 | 1.704 | 1.704 | 1.728 | 1.732 | |
+
+- **Correctness:** all gates PASS; 2,898 / 2,898 timed calls bit-exact, 1,200 / 1,200 in the all-images run,
+  4 / 4 broken kernels caught. `lib_n2.so` compiled again, same md5 (0ca4453f...).
+- **The margin is as small as before.** With the shared stages set equal it is 0.95 (images 0-999) or 0.96 (all
+  images), "no clear winner" by the same rule (`results/n4/boot2/n2_equalised.csv`). A second boot does not
+  remove the compiler caveat above.
+- Break-even density 17.9-18.2 % (core 0) and 19.9 % (core 1).
+- A timed system job (`ua-timer`) ran once during the session (14:29 UTC) and touched calls of the density sweep
+  (30 and 40 %, one round, core 0), not the MNIST calls of the rule; nothing was excluded.
+
+Files: `results/n4/boot2/n2_*.csv`, logs in `results/n4/boot2/raw/`. Analysis: `python python/n2_analyze.py
+results/n4/boot2 B2`, then `python python/n2_full_analyze.py results/n4/boot2`.
 
 ## Reproduce
 

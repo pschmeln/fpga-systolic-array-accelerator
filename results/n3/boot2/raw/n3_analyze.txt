@@ -1,0 +1,71 @@
+G3: 270 of 270 calls bit-exact, 29,403 correct, no poison left, split as planned (8,100,000 images)
+CPU time of other programs: 35 of 240 calls with more than 1 tick (10 ms), largest 20
+wall minus CPU time of a worker: median 0.058 %, largest 0.402 %, 0 of 368 at 1 % or more
+
+ms per image, whole call, median over visits
+array core  visits      H100    H1000    H100p       NE       NP      N2T     O100    O1000       SS   fastest NEON
+         0       8   0.02058  0.02158  0.02053  0.02260  0.02215  0.02354  0.03544  0.03698  0.04486   NP
+         1       8   0.02061  0.02172  0.02051  0.02259  0.02215  0.02353  0.03716  0.03895  0.04301   NP
+
+ratios: median [range over visits] sessions [range of the session medians]; above 1 = second one faster
+  array core 0  NE/H100     1.0981  [1.0957, 1.0993]  sessions [1.0981, 1.0981]
+  array core 0  NP/H100     1.0762  [1.0748, 1.0780]  sessions [1.0762, 1.0762]   <- rule
+  array core 0  N2T/H100    1.1428  [1.1389, 1.1442]  sessions [1.1428, 1.1428]
+  array core 0  NE/H1000    1.0469  [1.0460, 1.0486]  sessions [1.0469, 1.0469]
+  array core 0  NP/H1000    1.0264  [1.0254, 1.0278]  sessions [1.0264, 1.0264]   <- rule
+  array core 0  N2T/H1000   1.0901  [1.0857, 1.0917]  sessions [1.0901, 1.0901]
+  array core 0  NE/H100p    1.1006  [1.1003, 1.1027]  sessions [1.1006, 1.1006]
+  array core 0  NP/H100p    1.0794  [1.0788, 1.0809]  sessions [1.0794, 1.0794]
+  array core 0  N2T/H100p   1.1469  [1.1416, 1.1478]  sessions [1.1469, 1.1469]
+  array core 0  NP/O100     0.6250  [0.6198, 0.6265]  sessions [0.6250, 0.6250]
+  array core 0  NP/O1000    0.5991  [0.5936, 0.6001]  sessions [0.5991, 0.5991]
+  array core 0  SS/NP       2.0255  [2.0216, 2.0263]  sessions [2.0255, 2.0255]
+  array core 0  O100/H100   1.7215  [1.7198, 1.7339]  sessions [1.7215, 1.7215]
+  array core 0  O1000/H1000 1.7136  [1.7112, 1.7298]  sessions [1.7136, 1.7136]
+  array core 0  NE/NP       1.0200  [1.0187, 1.0220]  sessions [1.0200, 1.0200]
+  array core 1  NE/H100     1.0962  [1.0952, 1.0967]  sessions [1.0962, 1.0962]
+  array core 1  NP/H100     1.0748  [1.0744, 1.0830]  sessions [1.0748, 1.0748]   <- rule
+  array core 1  N2T/H100    1.1414  [1.1373, 1.1431]  sessions [1.1414, 1.1414]
+  array core 1  NE/H1000    1.0402  [1.0395, 1.0408]  sessions [1.0402, 1.0402]
+  array core 1  NP/H1000    1.0200  [1.0190, 1.0280]  sessions [1.0200, 1.0200]   <- rule
+  array core 1  N2T/H1000   1.0832  [1.0797, 1.0846]  sessions [1.0832, 1.0832]
+  array core 1  NE/H100p    1.1016  [1.1006, 1.1020]  sessions [1.1016, 1.1016]
+  array core 1  NP/H100p    1.0803  [1.0793, 1.0870]  sessions [1.0803, 1.0803]
+  array core 1  N2T/H100p   1.1473  [1.1420, 1.1492]  sessions [1.1473, 1.1473]
+  array core 1  NP/O100     0.5961  [0.5946, 0.6003]  sessions [0.5961, 0.5961]
+  array core 1  NP/O1000    0.5687  [0.5685, 0.5728]  sessions [0.5687, 0.5687]
+  array core 1  SS/NP       1.9417  [1.9280, 1.9421]  sessions [1.9417, 1.9417]
+  array core 1  O100/H100   1.8030  [1.8026, 1.8076]  sessions [1.8030, 1.8030]
+  array core 1  O1000/H1000 1.7936  [1.7918, 1.7946]  sessions [1.7936, 1.7936]
+  array core 1  NE/NP       1.0196  [1.0125, 1.0207]  sessions [1.0196, 1.0196]
+
+OUTCOME RULE (NEON on both cores / array system on both cores; > 1.05 with both array cores faster, < 0.95 slower)
+  rule  M=100   NEON NP/NP   r array on core 0 1.0762  on core 1 1.0748  -> faster
+  rule  M=1000  NEON NP/NP   r array on core 0 1.0264  on core 1 1.0200  -> no clear winner
+  guard M=100   NEON NE/NE   r array on core 0 1.0981  on core 1 1.0962  -> faster
+  guard M=1000  NEON NE/NE   r array on core 0 1.0469  on core 1 1.0402  -> no clear winner
+  rule, every session and both M: ['faster', 'no clear winner']
+  guard, every session and both M: ['faster', 'no clear winner']
+OUTCOME: no clear winner
+
+workers: ms per image of their own share, inside the whole call; alone = same program, same core, other core idle
+  array core 0 H100  O on core 0 M=100  17000 images  0.03625  alone 0.03540  x1.0242  waits   0.00 ms at the end
+  array core 0 H100  S on core 1 M=100  13000 images  0.04618  alone 0.04482  x1.0303  waits  15.37 ms at the end
+  array core 0 H1000 O on core 0 M=1000 16000 images  0.03857  alone 0.03694  x1.0441  waits  29.36 ms at the end
+  array core 0 H1000 S on core 1 M=100  14000 images  0.04612  alone 0.04482  x1.0289  waits   0.00 ms at the end
+  array core 0 H100p O on core 0 M=100  16700 images  0.03627  alone 0.03540  x1.0247  waits   8.86 ms at the end
+  array core 0 H100p S on core 1 M=100  13300 images  0.04616  alone 0.04482  x1.0299  waits   0.00 ms at the end
+  array core 0 NE    S on core 0 M=100  15000 images  0.04335  alone 0.04297  x1.0086  waits  26.45 ms at the end
+  array core 0 NE    S on core 1 M=100  15000 images  0.04507  alone 0.04482  x1.0054  waits   0.00 ms at the end
+  array core 0 NP    S on core 0 M=100  15300 images  0.04336  alone 0.04297  x1.0090  waits   0.00 ms at the end
+  array core 0 NP    S on core 1 M=100  14700 images  0.04503  alone 0.04482  x1.0047  waits   0.75 ms at the end
+  array core 1 H100  O on core 1 M=100  16000 images  0.03813  alone 0.03713  x1.0270  waits   7.08 ms at the end
+  array core 1 H100  S on core 0 M=100  14000 images  0.04404  alone 0.04297  x1.0248  waits   0.00 ms at the end
+  array core 1 H1000 O on core 1 M=1000 16000 images  0.04064  alone 0.03891  x1.0444  waits   0.00 ms at the end
+  array core 1 H1000 S on core 0 M=100  14000 images  0.04405  alone 0.04297  x1.0251  waits  32.93 ms at the end
+  array core 1 H100p O on core 1 M=100  16100 images  0.03815  alone 0.03713  x1.0274  waits   0.00 ms at the end
+  array core 1 H100p S on core 0 M=100  13900 images  0.04406  alone 0.04297  x1.0252  waits   1.00 ms at the end
+  array core 1 NE    S on core 0 M=100  15000 images  0.04335  alone 0.04297  x1.0088  waits  26.45 ms at the end
+  array core 1 NE    S on core 1 M=100  15000 images  0.04507  alone 0.04482  x1.0055  waits   0.00 ms at the end
+  array core 1 NP    S on core 0 M=100  15300 images  0.04337  alone 0.04297  x1.0091  waits   0.00 ms at the end
+  array core 1 NP    S on core 1 M=100  14700 images  0.04504  alone 0.04482  x1.0047  waits   0.82 ms at the end

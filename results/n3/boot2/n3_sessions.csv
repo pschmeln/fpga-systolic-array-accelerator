@@ -1,0 +1,9 @@
+test,session,M,neon,r_array_core0,r_array_core1,word
+rule,all,100,NP/NP,1.0762,1.0748,faster
+rule,B2,100,NP/NP,1.0762,1.0748,faster
+rule,all,1000,NP/NP,1.0264,1.0200,no clear winner
+rule,B2,1000,NP/NP,1.0264,1.0200,no clear winner
+guard,all,100,NE/NE,1.0981,1.0962,faster
+guard,B2,100,NE/NE,1.0981,1.0962,faster
+guard,all,1000,NE/NE,1.0469,1.0402,no clear winner
+guard,B2,1000,NE/NE,1.0469,1.0402,no clear winner

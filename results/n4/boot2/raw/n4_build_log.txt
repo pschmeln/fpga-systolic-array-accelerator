@@ -1,0 +1,42 @@
+== 2026-12-25 13:56:41 UTC  gcc (Ubuntu 11.2.0-19ubuntu1) 11.2.0
+== flags: -O3 -mcpu=cortex-a9 -mtune=cortex-a9 -mfpu=neon -mfloat-abi=hard -std=gnu11 -Wall -Wextra -fPIC -shared   (COMMON identical to sw/e7_cpu/build.sh)
+source f0ae29fb367c0816b4c573be2a374ccd  n4_shared.c
+source 3963565c6baaee1842d96e1a9288fab5  n4_shared.h
+source e90f7a8345c453598bd81e60efe55bde  n4_host.c
+source 7c0390b1a9eb32b5a5b363801113e8c8  n4_dense.c
+source 93e654e80cb33c341c387a42b140c771  n4_skip.c
+source 3aa1f2e3c8038380213853b46744dd43  build.sh
+source 45b55317260db6a1f2f770246901e911  callgraph.py
+source 55b6613d452490d2fdfdd6621a081950  ../x4_chost/x4_host.c
+source 129697f229fb9ad13d259728ed9f5631  ../n2_skip/n2_skip.c
+source 3130bd5e376641cb27ea51e5b677466f  ../e7_cpu/mlp_neon.c
+source 02b705085bfe99b9e9827cdd9628dde5  ../e7_cpu/mlp.h
+built libn4.so  SH_V=1 CHUNK=784   md5 6457ad4d771e0c35ec4e132ff7edd39a  shared.o f7cd73708eff8a9d65ac87e687c50e3d
+built n4_mut1.so  SH_V=1 CHUNK=784 -DN4_MUT=1  md5 cf8d2d4be2a69ab2982989e056e0ab0f  shared.o f7cd73708eff8a9d65ac87e687c50e3d
+built n4_mut2.so  SH_V=1 CHUNK=784 -DN4_MUT=2  md5 a4b735e84d1471434b7e1f76fb8cdca5  shared.o f7cd73708eff8a9d65ac87e687c50e3d
+built n4_mut3.so  SH_V=1 CHUNK=784 -DN4_MUT=3  md5 b02cccdb55631bc20f2aa2e738a85a32  shared.o f7cd73708eff8a9d65ac87e687c50e3d
+built n4_mut4.so  SH_V=1 CHUNK=784 -DN4_MUT=4  md5 3e25f982e9f7e45a0d69ceb04b544a97  shared.o f7cd73708eff8a9d65ac87e687c50e3d
+built n4_mut5.so  SH_V=1 CHUNK=784 -DN4_MUT=5  md5 6552719987c5aec8ca95df8099ad063c  shared.o f7cd73708eff8a9d65ac87e687c50e3d
+built n4_mut7.so  SH_V=1 CHUNK=784 -DN4_MUT=7  md5 a6d5ecfae9fb295881c640581c3e2e2c  shared.o f7cd73708eff8a9d65ac87e687c50e3d
+built n4_nobar.so  SH_V=1 CHUNK=784 -DX4_NO_BARRIER  md5 36c3a33d4929946a2bce65084e9b9c1a  shared.o f7cd73708eff8a9d65ac87e687c50e3d
+function                     instr  vdiv.f32  smull/smlal  vmull/vmlal.s8  calls of shared stages
+.divsi3_skip_div0_test         209         0            0               0  
+__aeabi_idivmod                  9         0            0               0  
+build_list.constprop.0         189         0            0               0  
+dense_l1                       707         0            0              48  
+fill.constprop.0                84         0            0               0  
+fill_tile                       50         0            0               0  
+jobs_overlap                   301         0            0               0  {'sh_quantize': 1}
+n4_forward_dense               282         0            0              16  {'sh_quantize': 2, 'sh_relu_requant': 2, 'sh_rescale': 1}
+n4_forward_skip                420         0            0              32  {'sh_quantize': 2, 'sh_relu_requant': 4, 'sh_rescale': 2}
+n4_run                         793         0            0               0  {'sh_quantize': 3, 'sh_relu_requant': 2, 'sh_rescale': 2}
+now_ns                          32         0            1               0  
+read_out                       237         0            0               0  
+record                          70         0            0               0  
+run_layer.constprop.0          230         0            0               0  
+sh_quantize                    157        16            0               0  
+sh_relu_requant                104         0            1               0  
+sh_rescale                     622         0           10               0  
+jobs_overlap copies ['jobs_overlap']: dsb st 1, dsb sy 1
+G5 PASS
+BUILD OK

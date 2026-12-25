@@ -23,6 +23,8 @@ same core, all 10,000 test images per call (above 1 = array faster; `n4_summary.
 The guard (N2's own skipping binary as the opponent) gives the same word: 1.236 / 1.227 and
 1.172 / 1.161.
 
+**A second boot gave the same word (1.200-1.207 and 1.133-1.143): "faster" in two boots.** See "Second boot".
+
 **What the win does not say:**
 1. *It needs a queue of batches.* The gain comes from working on batch k+1 during batch k. A call
    holds 100 batches at M = 100 and 10 at M = 1000; the last one has no successor, which is
@@ -33,7 +35,7 @@ The guard (N2's own skipping binary as the opponent) gives the same word: 1.236 
    system here needs 0.035-0.039 ms with a one-core host. Different runs and images, so only
    roughly: two-core NEON is still about 1.4-1.7x faster.
 4. *Batch 1:* skipping NEON is still 4.8-5.0x faster.
-5. *One boot*, the same one as N2. The second-boot run is prepared (below), not done.
+5. *One board.* The numbers in this table are from one boot, the same one as N2; the second boot is below.
 
 ## What each change does (paired in the same visits, `n4_summary.csv`)
 
@@ -160,7 +162,8 @@ showed up.
 
 ## Open findings
 
-1. **One boot.** Until the second-boot run is made, write "in one boot".
+1. **One boot**: closed on 2026-12-25 by the second boot (below), which opened a smaller one: the ratio moved by
+   0.3-0.4 % between boots, more than between sessions.
 2. **The operator logged in to the board once during S4** (09:05:48 UTC, a few seconds, to read the
    log; the run was slower than estimated). Three calls of one visit (S4, round 7, core 0) show
    29-44 ticks of load on the other core, and they are the extremes of the ranges above (1.228
@@ -171,12 +174,39 @@ showed up.
    products in N2; two chunk sizes here). A still better CPU kernel is possible (N2 README), and
    so is a better host.
 
-## Second boot (prepared, NOT run)
+## Second boot: "faster" again
 
-`sw/n4_overlap/run_boot2.sh`: once, after a reboot the operator has allowed, up at least 10 min. One N4
-session and one repeat of N2, frozen code, new folders; about 23 + 17 min. Rule (prediction,
-section 6): same word as in the first boot, or "no clear winner". The script has been checked for
-syntax only; it has never been started.
+**By the rule fixed beforehand (prediction, section 6) the word stands for two boots: FASTER.**
+
+Run on 2026-12-25 after one normal restart of the board (boot id hash c7cbf6cd, first boot
+b2957b84), by the steps of `second_boot_plan.txt`; no crash, no re-run, nobody connected during the
+sessions. One session of 8 rounds against four in the first boot. Same board, code and
+compiler: this tests the boot only and is not an independent reproduction. The tables and text above and below this
+section are the first boot's.
+
+| Skipping NEON / overlapped array system | core 0: boot 1 | boot 2 | core 1: boot 1 | boot 2 | word, both boots |
+| --- | --- | --- | --- | --- | --- |
+| **M = 100** | 1.211 | **1.207** | 1.204 | **1.200** | faster |
+| **M = 1000** | 1.148 | **1.143** | 1.137 | **1.133** | faster |
+| M = 1 (reported only) | 0.201 | 0.201 | 0.208 | 0.208 | |
+| guard, M = 100 | 1.236 | 1.232 | 1.227 | 1.223 | faster |
+| guard, M = 1000 | 1.172 | 1.167 | 1.161 | 1.155 | faster |
+| polling host, shared object (S / P), M = 100 | 0.954 | 0.951 | 0.957 | 0.954 | no clear winner |
+| the same, M = 1000 | 0.960 | 0.956 | 0.959 | 0.955 | no clear winner |
+| overlap alone (P / O), M = 100 | 1.270 | 1.269 | 1.257 | 1.257 | |
+| the same, M = 1000 | 1.196 | 1.196 | 1.186 | 1.186 | |
+
+- **Correctness:** all gates PASS; 702 / 702 timed calls bit-exact (7,020,000 images), 7 / 7 negative controls caught.
+  Without barriers again 0 wrong images, so the barriers are still not tested.
+- **Libraries:** compiled again, md5 equal to the first boot's (`libn4.so` 6457ad4d..., `lib_n2.so` 0ca4453f...).
+- **Finding: a small shift between boots.** The ratio is 0.3-0.4 % lower in the second boot, outside the range
+  of the first boot's four session medians (which spread by 0.13 % at most). The array system's time is the same
+  within 0.12 %; skipping NEON was 0.3-0.5 % faster. Cause not tested. So the spread inside one boot
+  understates the spread between boots. Over both boots: **1.20-1.21 at M = 100, 1.13-1.15 at M = 1000.**
+- Lowest single visit at M >= 100: 1.132. Other core busy (10 ms or more) in 4 of 624 calls; the largest, 170 ms, in
+  one call of X4's old host.
+
+Files: `boot2/` (N4 and the N2 repeat), logs in `boot2/raw/`. Analysis: `python python/n4_analyze.py results/n4/boot2 B2`.
 
 ## Reproduce
 

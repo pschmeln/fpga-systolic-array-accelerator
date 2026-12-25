@@ -7,6 +7,8 @@ expectations were missed (below).
 plus one NEON core is 1.07-1.08x faster than NEON on both cores at batch 100, but only
 1.02-1.03x at batch 1,000, under the 1.05 line. The rule asks for both batch sizes.
 
+**A second boot gave the same words for both batch sizes** (1.075-1.076 and 1.020-1.026). See "Second boot".
+
 **Order of events, to be told with every use:** N2 (`results/n2`): the array system lost to one core of
 zero-skipping NEON. N4 (`results/n4`), added after that loss: with an overlapped host it won,
 one core on each side. N3: the same frozen programs, now with the second core used on both
@@ -95,7 +97,7 @@ the three passes over the test set start at different images.
 
 ## Open findings
 
-1. **One boot**, the same as N2 and N4. The second-boot run is prepared, not done.
+1. **One boot**: closed on 2026-12-25 by the second boot (below).
 2. The word depends on the batch size. "Faster" at batch 100 alone is not the outcome, and must not be
    quoted without the batch-1,000 result.
 3. The counter for CPU time of other programs shows 10-22 ticks (10 ms each) in all 128 calls of N2T and at most
@@ -105,11 +107,34 @@ the three passes over the test set start at different images.
    programs and parallel work, decided and written down before any code.
 5. Throughput with 30,000 images waiting. Batch 1, latency and power were not measured here.
 
-## Second boot (prepared, NOT run)
+## Second boot: "no clear winner" again
 
-`sw/n3_split/run_n3_boot2.sh` (about 17 min) after `sw/n4_overlap/run_boot2.sh` (about 40 min), in the same
-boot; about 80 min with the wait after the boot. Steps, crash rule and library check:
-`results/n4/second_boot_plan.txt`. The script has been checked for syntax only.
+**By the rule fixed beforehand (prediction, section 6) the word stands for two boots: NO CLEAR WINNER.**
+
+Run on 2026-12-25 after one normal restart of the board (boot id hash c7cbf6cd, first boot
+b2957b84), by the steps of `results/n4/second_boot_plan.txt`; no crash, no re-run, nobody connected during the
+sessions. One session of 8 rounds against four in the first boot. Same board, code and
+compiler: this tests the boot only and is not an independent reproduction. The tables and text above and below this
+section are the first boot's.
+It ran after the N4 and N2 repeats, in the same boot, with the first boot's binaries (md5s checked by the script).
+
+| NEON on both cores / array system on both cores | array on core 0: boot 1 | boot 2 | array on core 1: boot 1 | boot 2 | word, both boots |
+| --- | --- | --- | --- | --- | --- |
+| **batch 100** | 1.077 | **1.076** | 1.074 | **1.075** | faster |
+| **batch 1,000** | 1.027 | **1.026** | 1.021 | **1.020** | no clear winner |
+| guard, batch 100 | 1.098 | 1.098 | 1.096 | 1.096 | faster |
+| guard, batch 1,000 | 1.047 | 1.047 | 1.041 | 1.040 | no clear winner |
+| one-core array system against two-core NEON, batch 100 | 0.626 | 0.625 | 0.596 | 0.596 | |
+| the same, batch 1,000 | 0.599 | 0.599 | 0.569 | 0.569 | |
+
+- **Correctness:** all gates PASS; 270 / 270 timed calls bit-exact (8,100,000 images), split as planned, 6 / 6 controls
+  caught.
+- The array system was ahead in all 32 pairs again (lowest 1.019). "Faster" at batch 100 is still not the outcome.
+- Each ratio moved by 0.13 % at most. Workers slowed each other by 2.4-4.4 %, as before.
+- A timed system job (`motd-news`) ran once during the session (14:48 UTC); nothing was excluded.
+- The high tick count of N2T (finding 3) came back in this boot; still unexplained.
+
+Files: `boot2/`, logs in `boot2/raw/`. Analysis: `python python/n3_analyze.py results/n3/boot2 B2`.
 
 ## Reproduce
 

@@ -1,0 +1,7 @@
+session,M,r_core0,r_core1,word
+all,1,0.1590,0.1611,slower
+B2,1,0.1590,0.1611,slower
+all,100,0.9261,0.9121,slower
+B2,100,0.9261,0.9121,slower
+all,1000,0.9335,0.9139,slower
+B2,1000,0.9335,0.9139,slower

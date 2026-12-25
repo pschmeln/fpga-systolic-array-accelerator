@@ -1,0 +1,74 @@
+C3: 2898 of 2898 calls bit-exact, no poison left (2898000 images)
+other core busy during 1-core calls: 17 of 2400 calls with >= 1 jiffy (10 ms), largest 9
+
+ms per image, median over visits
+core    M  visits          A         D         S        D2        S2
+   0    1      8     0.28771   0.09444   0.04573       nan       nan
+   0  100      8     0.04694   0.07980   0.04350   0.04364   0.02602
+   0 1000      8     0.04664   0.07940   0.04353   0.04086   0.02341
+   1    1      8     0.29603   0.10612   0.04770       nan       nan
+   1  100      8     0.04978   0.08631   0.04539   0.04330   0.02519
+   1 1000      8     0.04961   0.08590   0.04537   0.04060   0.02302
+
+ratios (median; range over visits; range of the session medians)
+  core 0 M=1     S/A   0.1590  [0.1588, 0.1592]  sessions [0.1590, 0.1590]
+  core 0 M=1     D/A   0.3282  [0.3278, 0.3290]  sessions [0.3282, 0.3282]
+  core 0 M=1     D/S   2.0658  [2.0593, 2.0696]  sessions [2.0658, 2.0658]
+  core 0 M=100   S/A   0.9261  [0.9119, 0.9302]  sessions [0.9261, 0.9261]
+  core 0 M=100   D/A   1.6998  [1.6697, 1.7075]  sessions [1.6998, 1.6998]
+  core 0 M=100   D/S   1.8358  [1.8309, 1.8385]  sessions [1.8358, 1.8358]
+  core 0 M=100   A/S2  1.8085  [1.7979, 1.8345]  sessions [1.8085, 1.8085]
+  core 0 M=100   A/D2  1.0755  [1.0717, 1.0937]  sessions [1.0755, 1.0755]
+  core 0 M=1000  S/A   0.9335  [0.9285, 0.9355]  sessions [0.9335, 0.9335]
+  core 0 M=1000  D/A   1.7036  [1.6947, 1.7085]  sessions [1.7036, 1.7036]
+  core 0 M=1000  D/S   1.8247  [1.8218, 1.8298]  sessions [1.8247, 1.8247]
+  core 0 M=1000  A/S2  1.9938  [1.9820, 2.0011]  sessions [1.9938, 1.9938]
+  core 0 M=1000  A/D2  1.1414  [1.1294, 1.1464]  sessions [1.1414, 1.1414]
+  core 1 M=1     S/A   0.1611  [0.1610, 0.1615]  sessions [0.1611, 0.1611]
+  core 1 M=1     D/A   0.3585  [0.3579, 0.3589]  sessions [0.3585, 0.3585]
+  core 1 M=1     D/S   2.2234  [2.2201, 2.2270]  sessions [2.2234, 2.2234]
+  core 1 M=100   S/A   0.9121  [0.9089, 0.9166]  sessions [0.9121, 0.9121]
+  core 1 M=100   D/A   1.7331  [1.7321, 1.7408]  sessions [1.7331, 1.7331]
+  core 1 M=100   D/S   1.9011  [1.8927, 1.9067]  sessions [1.9011, 1.9011]
+  core 1 M=100   A/S2  1.9754  [1.9684, 1.9785]  sessions [1.9754, 1.9754]
+  core 1 M=100   A/D2  1.1490  [1.1453, 1.1541]  sessions [1.1490, 1.1490]
+  core 1 M=1000  S/A   0.9139  [0.9129, 0.9160]  sessions [0.9139, 0.9139]
+  core 1 M=1000  D/A   1.7320  [1.7266, 1.7345]  sessions [1.7320, 1.7320]
+  core 1 M=1000  D/S   1.8943  [1.8910, 1.8956]  sessions [1.8943, 1.8943]
+  core 1 M=1000  A/S2  2.1541  [2.1464, 2.1641]  sessions [2.1541, 2.1541]
+  core 1 M=1000  A/D2  1.2221  [1.2205, 1.2261]  sessions [1.2221, 1.2221]
+
+OUTCOME RULE (NEON baseline / array system; > 1.05 both cores faster, < 0.95 both slower)
+  M=1     baseline S/S  r core 0 0.1590  core 1 0.1611  -> slower  (reported only)
+  M=100   baseline S/S  r core 0 0.9261  core 1 0.9121  -> slower
+  M=1000  baseline S/S  r core 0 0.9335  core 1 0.9139  -> slower
+  every session and both M: ['slower']
+OUTCOME: slower
+
+stages at M = 1000, ms per image (median)
+  core 0 A: quantize 0.02573  l1_fill 0.00560  l1_jobs 0.00829  l1_read 0.00177  l1_post 0.00393  l2_fill 0.00028  l2_jobs 0.00023  l2_read 0.00043  l2_post 0.00031
+  core 0 D: quantize 0.02292  l1 0.05059  l1_post 0.00484  l2 0.00092  l2_post 0.00030
+  core 0 S: quantize 0.02401  list 0.00548  l1 0.01118  l1_post 0.00485  l2 0.00092  l2_post 0.00030
+  core 0 products only (no quantize / requantize): array fill+jobs+read 0.01660, dense 0.05151, skipping with list 0.01759 -> D/A 3.102  S/A 1.059
+  core 1 A: quantize 0.02843  l1_fill 0.00587  l1_jobs 0.00829  l1_read 0.00178  l1_post 0.00398  l2_fill 0.00030  l2_jobs 0.00023  l2_read 0.00043  l2_post 0.00032
+  core 1 D: quantize 0.02476  l1 0.05528  l1_post 0.00490  l2 0.00094  l2_post 0.00030
+  core 1 S: quantize 0.02557  list 0.00560  l1 0.01129  l1_post 0.00490  l2 0.00094  l2_post 0.00031
+  core 1 products only (no quantize / requantize): array fill+jobs+read 0.01690, dense 0.05622, skipping with list 0.01782 -> D/A 3.327  S/A 1.055
+
+density sweep (synthetic inputs): S/A median, A and S in ms
+  M=100   core 0: 5%:0.797  10%:0.879  15%:0.956  20%:1.025  25%:1.085  30%:1.143  40%:1.256  50%:1.364  60%:1.472  80%:1.690  100%:1.908
+  M=100   core 1: 5%:0.788  10%:0.864  15%:0.938  20%:1.002  25%:1.059  30%:1.114  40%:1.222  50%:1.321  60%:1.425  80%:1.632  100%:1.842
+  M=1000  core 0: 5%:0.802  10%:0.882  15%:0.959  20%:1.029  25%:1.087  30%:1.146  40%:1.261  50%:1.368  60%:1.478  80%:1.697  100%:1.917
+  M=1000  core 1: 5%:0.791  10%:0.865  15%:0.938  20%:1.001  25%:1.059  30%:1.113  40%:1.220  50%:1.323  60%:1.427  80%:1.635  100%:1.844
+  break-even S/A = 1, M=100   core 0: 18.2 % non-zero (sessions 18.2 to 18.2)
+  break-even S/D = 1, M=100   core 0: 81.2 % non-zero (sessions 81.2 to 81.2)
+  break-even S/A = 1, M=100   core 1: 19.9 % non-zero (sessions 19.9 to 19.9)
+  break-even S/D = 1, M=100   core 1: 89.7 % non-zero (sessions 89.7 to 89.7)
+  break-even S/A = 1, M=1000  core 0: 17.9 % non-zero (sessions 17.9 to 17.9)
+  break-even S/D = 1, M=1000  core 0: 80.7 % non-zero (sessions 80.7 to 80.7)
+  break-even S/A = 1, M=1000  core 1: 19.9 % non-zero (sessions 19.9 to 19.9)
+  break-even S/D = 1, M=1000  core 1: 89.4 % non-zero (sessions 89.4 to 89.4)
+  array system over the sweep, M=100 core 0: 0.04686 to 0.04700 ms (0.3 %)
+  array system over the sweep, M=100 core 1: 0.04975 to 0.04984 ms (0.2 %)
+  array system over the sweep, M=1000 core 0: 0.04655 to 0.04662 ms (0.2 %)
+  array system over the sweep, M=1000 core 1: 0.04957 to 0.04965 ms (0.2 %)

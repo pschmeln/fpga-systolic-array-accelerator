@@ -1,0 +1,17 @@
+Fri Dec 25 01:56:38 PM UTC 2026
+ 13:56:38 up 21 min,  1 user,  load average: 0.00, 0.01, 0.09
+NEXT                        LEFT           LAST                        PASSED       UNIT                         ACTIVATES
+Fri 2026-12-25 14:29:14 UTC 32min left     n/a                         n/a          ua-timer.timer               ua-timer.service
+Fri 2026-12-25 14:48:09 UTC 51min left     Fri 2026-12-25 10:40:18 UTC 3h 16min ago motd-news.timer              motd-news.service
+Sat 2026-12-26 00:00:00 UTC 10h left       n/a                         n/a          dpkg-db-backup.timer         dpkg-db-backup.service
+Sat 2026-12-26 00:00:00 UTC 10h left       Fri 2026-12-25 00:00:18 UTC 13h ago      logrotate.timer              logrotate.service
+Sat 2026-12-26 03:46:17 UTC 13h left       Fri 2026-12-25 12:03:18 UTC 1h 53min ago apt-daily.timer              apt-daily.service
+Sat 2026-12-26 06:05:43 UTC 16h left       Fri 2026-12-25 06:04:56 UTC 7h ago       apt-daily-upgrade.timer      apt-daily-upgrade.service
+Sat 2026-12-26 09:54:40 UTC 19h left       Fri 2026-12-25 11:29:18 UTC 2h 27min ago man-db.timer                 man-db.service
+Sat 2026-12-26 13:50:07 UTC 23h left       Fri 2026-12-25 13:50:06 UTC 6min ago     systemd-tmpfiles-clean.timer systemd-tmpfiles-clean.service
+Sun 2026-12-27 03:10:27 UTC 1 day 13h left Sun 2026-12-20 03:10:37 UTC 5 days ago   e2scrub_all.timer            e2scrub_all.service
+Mon 2026-12-28 00:52:36 UTC 2 days left    Tue 2026-12-22 05:31:00 UTC 3 days ago   fstrim.timer                 fstrim.service
+n/a                         n/a            n/a                         n/a          apport-autoreport.timer      apport-autoreport.service
+n/a                         n/a            n/a                         n/a          ua-license-check.timer       ua-license-check.service
+
+12 timers listed.

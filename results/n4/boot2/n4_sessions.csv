@@ -1,0 +1,13 @@
+test,session,M,neon,r_core0,r_core1,word
+rule,all,1,S/S,0.2013,0.2083,slower
+rule,B2,1,S/S,0.2013,0.2083,slower
+rule,all,100,S/S,1.2072,1.1995,faster
+rule,B2,100,S/S,1.2072,1.1995,faster
+rule,all,1000,S/S,1.1431,1.1326,faster
+rule,B2,1000,S/S,1.1431,1.1326,faster
+guard,all,1,S0/S0,0.1977,0.2048,slower
+guard,B2,1,S0/S0,0.1977,0.2048,slower
+guard,all,100,S0/S0,1.2322,1.2226,faster
+guard,B2,100,S0/S0,1.2322,1.2226,faster
+guard,all,1000,S0/S0,1.1666,1.1552,faster
+guard,B2,1000,S0/S0,1.1666,1.1552,faster
