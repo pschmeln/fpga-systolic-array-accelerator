@@ -11,4 +11,9 @@ board, not measurements. Times are local (UTC-5). They were given before any rul
   minutes because I left it running way too long."
 The film is therefore always reported as trimmed at the end by the operator, original not kept (addendum 6, A35).
 
-Open: the operator's 20 check readings of W (A36).
+23:43. The operator gave his 20 check readings of W (A36), before he had seen any table or other reading of this film:
+  reader/operator_20_answers.txt, unchanged.
+
+2026-12-25, 00:30. Second look at picture 12, enlarged. He was asked for the blue number, "or x if two digits lie on top of
+each other or you cannot read it". He was not told the reason or the table's entry. First reading 1.866; second: "x".
+How this is counted: reader/film.txt.

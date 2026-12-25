@@ -1,0 +1,29 @@
+E6, 20 check pictures, read by Peter
+
+Open operator_20.png (same folder). It shows the meter 20 times, numbered 1 to 20, in random order.
+ONLY the blue number (W) is needed. Leave V and A empty.
+Type it exactly as you see it, also if it looks odd. Example:   0:  V=       A=       W=1.234
+If two digits lie on top of each other, or you cannot read it, type x.
+Do not look at any table or other picture first. Then save this file.
+Instead of typing here you can also just say or send the 20 blue numbers in order.
+
+ 1:  V=       A=       W=1.807
+ 2:  V=       A=       W=1.882
+ 3:  V=       A=       W=1.899
+ 4:  V=       A=       W=1.859
+ 5:  V=       A=       W=1.802
+ 6:  V=       A=       W=1.831
+ 7:  V=       A=       W=1.911
+ 8:  V=       A=       W=1.807
+ 9:  V=       A=       W=1.991
+10:  V=       A=       W=1.894
+11:  V=       A=       W=1.986
+12:  V=       A=       W=1.866
+13:  V=       A=       W=1.854
+14:  V=       A=       W=1.934
+15:  V=       A=       W=1.801
+16:  V=       A=       W=1.877
+17:  V=       A=       W=1.900
+18:  V=       A=       W=1.801
+19:  V=       A=       W=1.812
+20:  V=       A=       W=1.986

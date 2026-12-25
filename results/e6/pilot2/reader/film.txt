@@ -20,7 +20,22 @@ the time axis is moved by +0.04 to -0.07 s by this one reading (largest residual
 
 By eye: eye.csv (382 frames in which the two readers did not agree) and check_eye.csv (100 random frames) were
 typed by the AI agent that ran the programs, not by a person. check_eye.csv was typed before the readers'
-values for these frames were looked at. The operator's 20 frames are open.
+values for these frames were looked at. The operator's 20: see below.
+
+The operator's 20 check readings of W (A36), compared 2026-12-25, before any rule was run:
+  19 pictures: his number = the table's number, 0 different.
+  Picture 12 (video frame 27329): his number 1.866; the table has "x", not readable (reader A 1.866, reader B 1.805, by eye x,
+  because the last digit shows two numbers on top of each other). `merge` prints "0 errors" for the 20 because it does not compare
+  a frame whose table entry is x. This frame was found by hand and sent back to him. Second look, enlarged, blind to reason
+  and table: "x".
+  How A36 is applied. The text says "If he stays with his number, or cannot decide, the frame counts as an error", and "An "x" is not
+  compared, but is reported".
+  Reading 1 (the Worker's): he did not stay with his number, and x is the answer for a picture that cannot be read. It is
+  the same as the table's entry: 0 errors.
+  Reading 2 (strict): the question gave one x for "two digits on top of each other" and for "cannot read it", so his x can also
+  mean "cannot decide": 1 error.
+  With the 100 check frames (0 errors) the total is 0 or 1. The limit is "more than 1", so under both readings the tables stay
+  and the rules may run. The text does not settle which reading holds; both are reported.
 
 reader_a_first_version.csv: reader A before its change (see the head of python/e6_reader_a.py), used for nothing.
 The change was made after this film was opened (post-hoc); it is accepted in addendum 6, A33.

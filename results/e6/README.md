@@ -321,7 +321,7 @@ not used. The X1b overlay is loaded again on the board (`idle_test/board_state.t
 
 Tables only. P3, P6 and the power steps of pilot 2 have not been computed. The operator's statements are in (nobody touched
 anything, the filming device did not move, the meter's page did not change; the film was trimmed at its end):
-`pilot2/operator_notes.txt`, `idle_test/operator_notes.txt`. The rules wait for his 20 check readings (A36).
+`pilot2/operator_notes.txt`, `idle_test/operator_notes.txt`. His 20 check readings are in (A36, below).
 
 | | Pilot 2 | Idle test |
 | --- | --- | --- |
@@ -332,8 +332,12 @@ anything, the filming device did not move, the meter's page did not change; the 
 | 100 random check frames, by eye | 0 errors, W readable in 90 | 0 errors, W readable in 85 |
 | Filmed clock on a straight line | within 421 ms; within 87 ms without one reading | within 59 ms |
 
-- **All by-eye readings here were typed by the AI agent that ran the programs, not by a person.** The operator's own 20 frames of
-  pilot 2 are open (`operator_20.png`); he had been told the rough level before.
+- **All by-eye readings here were typed by the AI agent that ran the programs, not by a person.** The operator read
+  20 of the 100 check frames of pilot 2 himself; he had been told the rough level before.
+- **The operator's 20 (A36):** 19 equal to the table, 0 different numbers. Picture 12: he read 1.866, the table has "not readable" (two numbers
+  on top of each other); at a second, enlarged look, blind to reason and table, he answered "x". That is 0 errors if his x is taken as
+  "not readable", 1 if it is taken as "cannot decide". With 0 errors in the 100 check frames the total is at most 1 either way, so the
+  rules may run (limit: more than 1). Details: `pilot2/reader/film.txt`, answers: `pilot2/reader/operator_20_answers.txt`.
 - **Reader A was changed after the film of pilot 2 was opened: a post-hoc change** (commit 699995a, accepted in addendum 6, A33). A white reflection behind the first digit
   of W left it without a value in 3031 of 4222 frames. It now takes a smooth background out of cell and template; its limits are the same.
   Four conditions were set before its effect on pilot 2 was looked at. Met: no wrong value on the template frames; the film of pilot 1
