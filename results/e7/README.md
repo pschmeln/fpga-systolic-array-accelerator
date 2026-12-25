@@ -163,6 +163,10 @@ version's sources and log are saved:
 These are standard CPU GEMM techniques (packing, register blocking). The
 scalar and autovec builds use the same `quant_px` but otherwise stay plain
 C on purpose: they show what the compiler alone does with the same source.
+**Added 2026-12-25:** zero-skipping is now done and measured, `results/n2/README.md`: it is
+1.8-1.9x faster than the `neon` row here at M >= 100. The zero share is 80.77 % of all test
+pixels (`results/n2/n2_zero_share.csv`). The paragraph below is the state of Dec 19.
+
 Not done (stated, not hidden): zero-skipping (about 80 % of MNIST pixels
 quantize to 0; the array does not skip either), further register blocking,
 an int8 NEON library (that is item X2).

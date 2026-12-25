@@ -1,0 +1,13 @@
+== 2026-12-25 06:25:56 UTC  gcc (Ubuntu 11.2.0-19ubuntu1) 11.2.0
+== flags: -O3 -mcpu=cortex-a9 -mtune=cortex-a9 -mfpu=neon -mfloat-abi=hard -std=gnu11 -Wall -Wextra -fPIC -shared   (COMMON identical to sw/e7_cpu/build.sh)
+source 129697f229fb9ad13d259728ed9f5631  n2_skip.c
+source 27bed82df061b4e4c765541ff75e9488  build.sh
+source 3130bd5e376641cb27ea51e5b677466f  ../e7_cpu/mlp_neon.c
+source 02b705085bfe99b9e9827cdd9628dde5  ../e7_cpu/mlp.h
+built lib_n2.so  -DN2_W=32 -DN2_G=1 -DN2_L2SKIP=0  md5 0ca4453fe679ed10569af2bc5623b999
+built lib_mut1.so  -DN2_W=32 -DN2_G=1 -DN2_L2SKIP=0 -DN2_MUT=1  md5 5a05ffa7133b4e6f1070d8c0c19f7c07
+built lib_mut2.so  -DN2_W=32 -DN2_G=1 -DN2_L2SKIP=0 -DN2_MUT=2  md5 f9570eb127b4ccfae276470348c93a89
+built lib_mut3.so  -DN2_W=32 -DN2_G=1 -DN2_L2SKIP=0 -DN2_MUT=3  md5 3b9931d4d592ab7a02f1a1a39b47d02b
+built lib_mut4.so  -DN2_W=32 -DN2_G=1 -DN2_L2SKIP=0 -DN2_MUT=4  md5 ad6c3c0f4897849c9aa115e4e73738ad
+forward_skip: 64 NEON multiply/accumulate instructions
+BUILD OK

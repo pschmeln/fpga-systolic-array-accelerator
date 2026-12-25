@@ -1,0 +1,21 @@
+golden(board) = golden(PC): test10000, edge200
+library W=32 G=1 L2SKIP=0 MUT=0
+C1 M=1     threads=1  bit-exact 10000/10000  poison 0  correct 9801  0.04818 ms/image  PASS
+C1 M=100   threads=1  bit-exact 10000/10000  poison 0  correct 9801  0.04563 ms/image  PASS
+C1 M=1000  threads=1  bit-exact 10000/10000  poison 0  correct 9801  0.04562 ms/image  PASS
+C1 M=100   threads=2  bit-exact 10000/10000  poison 0  correct 9801  0.02553 ms/image  PASS
+C1 M=1000  threads=2  bit-exact 10000/10000  poison 0  correct 9801  0.02324 ms/image  PASS
+C2 M=1    threads=1  edge images bit-exact 200/200  PASS
+C2 M=7    threads=1  edge images bit-exact 196/196  PASS
+C2 M=7    threads=2  edge images bit-exact 196/196  PASS
+C2 M=33   threads=1  edge images bit-exact 198/198  PASS
+C2 M=33   threads=2  edge images bit-exact 198/198  PASS
+C2 M=100  threads=1  edge images bit-exact 200/200  PASS
+C2 M=100  threads=2  edge images bit-exact 200/200  PASS
+C2 M=200  threads=1  edge images bit-exact 200/200  PASS
+C2 M=200  threads=2  edge images bit-exact 200/200  PASS
+C5 mutant 1 (W=32 G=1 L2SKIP=0 MUT=1): wrong on 1719 edge results, 1000/1000 test images  CAUGHT
+C5 mutant 2 (W=32 G=1 L2SKIP=0 MUT=2): wrong on 1638 edge results, 0/1000 test images  CAUGHT
+C5 mutant 3 (W=32 G=1 L2SKIP=0 MUT=3): wrong on 828 edge results, 384/1000 test images  CAUGHT
+C5 mutant 4 (W=32 G=1 L2SKIP=0 MUT=4): wrong on 610 edge results, 910/1000 test images  CAUGHT
+RESULT: PASS

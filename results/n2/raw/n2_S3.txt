@@ -1,0 +1,35 @@
+N2 session S3 start 2026-12-25 06:45:31 UTC pid 16177
+C4 sources bad: []; libx4.so eddd32fd24a1b5daf4fc7efd78a78448; lib_n2.so 0ca4453fe679ed10569af2bc5623b999
+C4 overlay INFO 0x08200808 MMAX 1024 FCLK0 100.0
+ENV date_utc 2026-12-25 06:45:43
+ENV pynq 3.1.1  numpy 1.21.5  python 3.10.4
+ENV kernel 6.6.10-xilinx-v2024.1-g3c0eca68c652  machine armv7l
+ENV cpu_mhz (pynq Clocks.cpu_mhz) 650.0
+ENV fclk0_mhz 100.0
+ENV nproc 2  affinity [0, 1]
+ENV loadavg 0.67 0.91 0.85 2/101 16184
+ENV cpufreq dir cpu0 exists False
+ENV cpu0 online 1 (boot cpu)  governor <No such file or directory>  cur_freq_khz <No such file or directory>
+ENV cpu1 online 1  governor <No such file or directory>  cur_freq_khz <No such file or directory>
+ENV cpuinfo processor	: 0
+ENV cpuinfo model name	: ARMv7 Processor rev 0 (v7l)
+ENV cpuinfo BogoMIPS	: 325.00
+ENV cpuinfo CPU part	: 0xc09
+ENV cpuinfo processor	: 1
+ENV cpuinfo model name	: ARMv7 Processor rev 0 (v7l)
+ENV cpuinfo BogoMIPS	: 325.00
+ENV cpuinfo CPU part	: 0xc09
+ENV timer perf_counter_ns: implementation clock_gettime(CLOCK_MONOTONIC), monotonic True, resolution 1e-09 s
+C4 golden(board) = golden(PC): images 0..999 and all density sets; C6 PASS
+S3 round 0 (warm-up) 40 s calls 322 all bit-exact
+S3 round 1 40 s calls 644 all bit-exact
+S3 round 2 40 s calls 966 all bit-exact
+S3 round 3 40 s calls 1288 all bit-exact
+S3 round 4 40 s calls 1610 all bit-exact
+S3 round 5 40 s calls 1932 all bit-exact
+S3 round 6 40 s calls 2254 all bit-exact
+S3 round 7 40 s calls 2576 all bit-exact
+S3 round 8 40 s calls 2898 all bit-exact
+['%CPU PSR COMMAND', ' 100   1 python3', ' 0.0   0 systemd', ' 0.0   1 kthreadd', ' 0.0   0 pool_workqueue_release', ' 0.0   0 kworker/R-rcu_g']
+calls 2898  end 2026-12-25 06:53:27 UTC
+RESULT: PASS
