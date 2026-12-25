@@ -50,7 +50,7 @@ def main(work, part=None):
                 r = ocr(im, use_det=False, use_cls=False, use_rec=True)
                 raw = (r.txts[0] if r.txts else "").replace(" ", "")
                 v[q] = raw if re.fullmatch(FORM[q], raw) else ""
-            f.write(f"{n},{v['V']},{v['A']},{v['W']},{raw.replace(',', ';')},{(r.scores[0] if r.scores else 0):.3f}\n")
+            f.write(f"{n},{v['V']},{v['A']},{v['W']},{re.sub('[^0-9A-Za-z.;:-]', '?', raw.replace(',', ';'))},{(r.scores[0] if r.scores else 0):.3f}\n")
 
 
 if __name__ == "__main__":

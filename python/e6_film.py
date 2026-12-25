@@ -13,6 +13,9 @@ and display.csv (main session).
          hash, time stamps, position of the meter, frames with the clock
      by eye: meter_check.png (every row the same picture, upright, digits whole)
      by eye: clock.png -> <work>/clock_eye.csv, lines "n,clock", e.g. 0,13:13:49.2
+     only if the meter was pushed to another place during the film (idle test, cable):
+         python python/e6_film.py moved <work> <from> <to>     seconds of the film in which it lay still again
+     by eye: meter_check_moved.png
   2. python python/e6_film.py read <work> <board>
          crops (a frame every 0.2 s, and every frame of the clip), both readers, pictures to read by eye
      by eye: eye_*.png   -> <work>/eye.csv        lines "n,V,A,W"; x = not readable
@@ -23,8 +26,9 @@ and display.csv (main session).
          the table. Writes nothing before check_eye.csv is complete (A29). With more than 1 error it
          writes all_*.png instead, every reading not read by eye yet:
      by eye: all_*.png   -> <work>/all_eye.csv    the same columns; then merge again
-  4. python python/e6_film.py publish <out> <work>
-         frames_*.jpg: the crops behind the one-per-second readings, 20 per row
+  4. python python/e6_film.py publish <out> <work> [<from>-<to>,...]
+         <film>_*.jpg: the crops behind the one-per-second readings, 20 per row; without the given seconds
+         of the film (hands in the picture)
   5. python python/e6_analyze.py pilot2 <out>     (or idletest, or main)
 
   python python/e6_film.py test      made-up pictures and answers with known results
@@ -135,7 +139,10 @@ def find_meter(pics, ref):
     v, M = best
     cc, M = refine(pic, ref, M)
     corner = np.array([[0, W, 0, W], [0, 0, H, H], [1, 1, 1, 1]])
-    move = [float(np.abs(refine(p, ref, M)[1] @ corner - M @ corner).max()) for p in pics]
+    move = []
+    for p in pics:
+        c, m = refine(p, ref, M)
+        move.append(float(np.abs(m @ corner - M @ corner).max()) if c > 0.8 else float("inf"))         # inf: no meter there (seen: 0.87 and more with, 0.73 and less without)
     return M, float(cc), move
 
 
@@ -203,6 +210,18 @@ def start(film, work):
           f"pilot 1, moved by at most {max(move):.1f} pixels" + ("  <- LOOK AT meter_check.png" if cc < 0.9 or max(move) / zoom > 1.5 else ""))
 
 
+def moved(work, a, b):
+    """a second position of the meter, for the frames from a to b (seconds of the film)"""
+    I, a, b = info(work), float(a), float(b)
+    pics = [next(decode(I["film"], f"select='gte(t\\,{t})'", *I["size"])) for t in np.linspace(a, b, 7)[1:-1]]
+    ref = template_crops()[2]
+    M, cc, move = find_meter(pics, ref)
+    up = lambda x: cv2.resize(x, None, fx=3, fy=3, interpolation=cv2.INTER_CUBIC)  # noqa: E731
+    cv2.imwrite(os.path.join(work, "meter_check_moved.png"), np.hstack([up(ref)] + [up(warp(p, M)) for p in pics]))
+    info(work, moved=dict(a=a, b=b, meter=M.tolist(), correlation=round(cc, 3), moved_px=[round(x, 1) for x in move]))
+    print(f"meter from {a} to {b} s found with correlation {cc:.3f}, moved by at most {max(move):.1f} pixels: LOOK AT meter_check_moved.png")
+
+
 # --------------------------------------------------------------- crops and readers
 def wsl_path(p):
     p = os.path.abspath(p).replace("\\", "/")
@@ -229,11 +248,13 @@ def clock_table(work, board):
     ocr = {r["n"]: r["clock"] for r in rows(os.path.join(work, "clock_ocr.csv"))}
     eye = rows(os.path.join(work, "clock_eye.csv"))
     tenths = lambda x: sum(int(y) * z for y, z in zip(re.split("[:.]", x), (36000, 600, 10, 1)))  # noqa: E731
-    bad = [(r["n"], r["clock"], ocr[r["n"]]) for r in eye if ocr.get(r["n"]) and r["clock"] != "x" and
+    f = os.path.join(work, "clock_again.csv")                   # n, clock: looked at a second time, in clock/<n>.png
+    again = {(r["n"], r["clock"]) for r in rows(f)} if os.path.exists(f) else set()
+    bad = [(r["n"], r["clock"], ocr[r["n"]]) for r in eye if ocr.get(r["n"]) and r["clock"] != "x" and (r["n"], r["clock"]) not in again and
            abs(tenths(ocr[r["n"]]) - tenths(r["clock"])) > 1]          # 0.1 s: the clock changed during the exposure
-    print(f"clock: {len(eye)} read by eye, {sum(bool(ocr.get(r['n'])) for r in eye)} also by program")
+    print(f"clock: {len(eye)} read by eye, {sum(bool(ocr.get(r['n'])) for r in eye)} also by program, {len(again)} misread by the program")
     if bad:
-        raise SystemExit(f"clock_eye.csv: eye and program differ by more than 0.1 s, look again: {bad}")
+        raise SystemExit(f"clock_eye.csv: eye and program differ by more than 0.1 s, look again at clock/<n>.png; if the eye was right, repeat its line in clock_again.csv: {bad}")
     out = []
     zone = datetime.datetime.fromtimestamp(mid).astimezone().tzinfo
     for r in eye:
@@ -284,16 +305,19 @@ def read(work, board):
     want |= clip
     # one pass over the film, only the part of the picture around the meter
     t0 = time.time()
-    M = np.array(I["meter"])
-    c = M @ np.array([[0, W, 0, W], [0, 0, H, H], [1, 1, 1, 1]])
+    mv = I.get("moved")
+    Ms = [np.array(I["meter"])] + ([np.array(mv["meter"])] if mv else [])
+    which = ((pts >= mv["a"]) & (pts < mv["b"])).astype(int) if mv else np.zeros(len(pts), int)
+    c = np.hstack([M @ np.array([[0, W, 0, W], [0, 0, H, H], [1, 1, 1, 1]]) for M in Ms])
     x0, y0 = (np.maximum(0, np.floor(c.min(1)) - 6).astype(int) // 2 * 2).tolist()
     w, h = (min(I["size"][k], int(np.ceil(c[k].max())) + 6) - (x0, y0)[k] for k in (0, 1))
     w, h = w // 2 * 2, h // 2 * 2
-    M[:, 2] -= [x0, y0]
+    for M in Ms:
+        M[:, 2] -= [x0, y0]
     got, n = [], 0
     for p in decode(I["film"], f"crop={w}:{h}:{x0}:{y0}", w, h):
         if n < len(want) and want[n]:
-            got.append(warp(p, M))
+            got.append(warp(p, Ms[which[n]]))
         n += 1
     assert n == len(pts), "frames and time stamps differ in number"
     np.savez(os.path.join(work, "frames.npz"), frame=np.flatnonzero(want), pts=pts[want], bgr=np.stack(got),
@@ -474,9 +498,13 @@ def merge(out, *works):
                 h.write(head + "\n" + "".join(",".join(r) + "\n" for r in lst))
 
 
-def publish(out, work):
+def publish(out, work, leave_out=""):
     d = np.load(os.path.join(work, "frames.npz"))
-    b = d["bgr"][d["sec"]]
+    k = d["sec"].copy()
+    for x in filter(None, leave_out.split(",")):
+        a, b = map(float, x.split("-"))
+        k &= (d["pts"] < a) | (d["pts"] >= b)
+    b = d["bgr"][k]
     stem = os.path.splitext(info(work)["name"])[0]
     for q in range(0, len(b), 240):
         s = list(b[q:q + 240])
@@ -503,6 +531,8 @@ def test():
         F, cc, move = find_meter(pics, T[2])
         q = np.array([[0, W, 0, W], [0, 0, H, H], [1, 1, 1, 1]])
         e = float(np.abs(F @ q - (M + [[0, 0, 0.5], [0, 0, 0]]) @ q).max()) / s_
+        gone = find_meter(pics[:4] + [bg], T[2])[2]
+        ok("  a picture without the meter is reported as lost", gone[4] == float("inf") and max(gone[:4]) < 1.5 * s_)
         ok(f"meter found, {s_} times as large, turned by {a} degrees", e < 1.0 and max(move) < 1.5 * s_, f"off by {e:.2f} pixels of the crop, correlation {cc:.3f}")
     with tempfile.TemporaryDirectory() as d:
         f = os.path.join(d, "operator_20_answers.txt")
@@ -528,6 +558,10 @@ def test():
             ok("a mistyped clock is refused", False)
         except SystemExit as e:
             ok("a mistyped clock is refused", "look again" in str(e))
+        w("clock_ocr.csv", "n,clock\n0,23:59:31.0\n1,00:00:37.0\n")
+        w("clock_eye.csv", "n,clock\n0,23:59:31.0\n1,00:00:31.0\n")
+        w("clock_again.csv", "n,clock\n1,00:00:31.0\n")
+        ok("  accepted if the same value was read a second time", len(clock_table(d, d)) == 2)
     r = ["v", "1", "12.15", "0.148", "1.806", "1.806", ""]
     ok("a wrong frame is counted, x is not", len(compare("test", [(1, dict(V="12.15", A="0.148", W="1.801"), r), (2, dict(V="x", A="x", W="x"), r)])) == 1)
     with tempfile.TemporaryDirectory() as d:
@@ -571,8 +605,8 @@ def test():
 
 if __name__ == "__main__":
     cmd, *arg = sys.argv[1:] or [""]
-    n = dict(start=2, read=2, pictures=1, publish=2, test=0).get(cmd)
-    if n == len(arg) or (cmd == "merge" and len(arg) >= 2):
+    n = dict(start=2, moved=3, read=2, pictures=1, publish=2, test=0).get(cmd)
+    if n == len(arg) or (cmd == "merge" and len(arg) >= 2) or (cmd == "publish" and len(arg) == 3):
         globals()[cmd](*arg)
     else:
         raise SystemExit(__doc__)
