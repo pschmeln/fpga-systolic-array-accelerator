@@ -1,0 +1,21 @@
+E6 pilot 2, rules P1-P4 and P6 with addenda A1-A13, A15-A21 and A24-A30 (uncalibrated readings)
+Absolute dP and E_net may be too small by about the share of a slow meter tail that the pilot cannot see (A9).
+T_u_s = 0.4333342831960181
+q_W = 0.006
+clip_smallest_change_W = 0.002
+sync_frac = 0.0
+sync = False
+act_win_s = 60
+idle_win_s = 40
+P3 = not evaluated
+P6 = []
+repeat = []
+stop = []
+eye_first = []
+flagged = []
+step_seen_s = {1: 1.21, 2: 1.21, 5: 1.06, 6: 2.05, 9: 0.93, 10: 0.92, 13: 0.74, 14: 0.74, 15: 0.68, 16: 0.67}
+step_seen_pulsed_s = {3: 0.35, 4: -19.07, 7: 0.19, 8: -18.86, 11: 0.26, 12: 0.8}
+time_check = FAIL at load changes [6]
+skew_ms = {'3 DD47': 'mean 0.0033, largest 1.8271', '7 DD80': 'mean 0.0039, largest 1.2979', '11 DD41': 'mean 0.0019, largest 1.1766'}
+clock fit residual: PC to board 34 ms, video to PC 87 ms; readings at most 33 ms after their step of 0.2 s
+DECISION: TIME CHECK FAILED: P3 and P6 are not evaluated (A8); check the clock readings once, then run again
