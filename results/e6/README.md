@@ -316,6 +316,49 @@ the micro-USB cable in at 03:15:08 and out at 03:16:36 UTC, so for the whole par
 the cable was not plugged in and P was not pressed within 5 minutes (`EXIT 1`); it is kept in `idle_test/attempt1_broken_off/` and is
 not used. The X1b overlay is loaded again on the board (`idle_test/board_state.txt`).
 
+## Pilot 2 and idle test, films read (no rule of pilot 2 run yet)
+
+Tables only. P3, P6 and the power steps of pilot 2 have not been computed: the operator's statements (nobody touched
+anything, the filming device did not move, the meter's page did not change) come first.
+
+| | Pilot 2 | Idle test |
+| --- | --- | --- |
+| Film, SHA-256, clock | `pilot2/reader/film.txt` | `idle_test/reader/film.txt` |
+| Readings used; W readable | 2484; 2403 | 584; 517 (the rest: cable being handled) |
+| Both readers give the same W | 2182 | 513 |
+| Lowest readable share of a segment / part | 91.7 % (first T) | 97.5 % |
+| 100 random check frames, by eye | 0 errors, W readable in 90 | 0 errors, W readable in 85 |
+| Filmed clock on a straight line | within 421 ms; within 87 ms without one reading | within 59 ms |
+
+- **All by-eye readings here were typed by the AI agent that ran the programs, not by a person.** The operator's own 20 frames of
+  pilot 2 are open (`operator_20.png`); he had been told the rough level before.
+- **Reader A was changed after the film of pilot 2 was opened** (commit 699995a). A white reflection behind the first digit
+  of W left it without a value in 3031 of 4222 frames. It now takes a smooth background out of cell and template; its limits are the same.
+  Four conditions were set before its effect on pilot 2 was looked at. Met: no wrong value on the template frames; the film of pilot 1
+  gives 2878 values equal to the committed table and 0 different; 0 errors in the check frames, typed before the change. Missed by one
+  frame: of 2785 W values the old version gave, 1 differs, in a frame that shows two values on top of each other (it counts as not readable).
+- **The film of pilot 2 was probably saved again after the recording**: its container is 27 min younger than its last frame. It has
+  no gap in the judged part.
+- **One clock reading comes from a display that stood still**, 119 s after `END`. It is kept as typed. It moves the time axis by at most
+  0.08 s over the segments; the time check (A18) allows -0.2 to +2.0 s.
+- In pilot 2 the meter was found at the same place in all 23 sampled pictures (moved by less than 1 pixel).
+
+**Idle test result** (descriptive, enters no rule; displayed values, uncalibrated; mean of each part without its first 30 s;
+`idle_test/e6_idle_test.txt`):
+
+| Part | W |
+| --- | --- |
+| X1b overlay, first | 1.806 |
+| base overlay | 2.925 |
+| X1b overlay, second | 1.811 |
+| X1b overlay, micro-USB cable plugged into the PC | 2.076 |
+
+- The base overlay draws 1.117 W more than the X1b overlay; the two X1b parts differ by 0.004 W; the cable adds 0.265 W at the meter.
+- The idle value of `results/b1` (3.19 to 3.21 W) counts as **unexplained**: the base part had to lie between 3.1 and 3.3 W (addendum 3).
+- Seen only afterwards: base plus cable would add up to 3.190 W, and B1 was measured with both. The two were not measured together
+  here, so this is a possible explanation, not a test.
+- With the cable in, the meter still showed more, not less. Why is not tested.
+
 ## Reading the next film (pilot 2, idle test, main session)
 
 `python/e6_film.py` replaces `e6_frames.py` for every film after pilot 1. It finds the meter in the picture by itself
@@ -359,11 +402,14 @@ Checked on the film of pilot 1 (2026-12-24), without running any rule on it:
 - Read again with the new program: 2855 frames in which both readers agree and the committed table has a
   number, 0 different. The digit templates are the same; they are now in `reader/template_crops.png`.
 - The same film made 1.2 times as large, turned by 2 degrees, moved and darker: 2853 frames compared, 0 different.
-- `python python/e6_film.py test`: 16 of 16 (made-up pictures and answer sheets).
+- `python python/e6_film.py test`: 23 of 23 (made-up pictures and answer sheets; 16 of 16 before pilot 2).
 - Time on this PC, 20 min of film, 7521 crops: `start` 42 to 60 s, `read` 143 s (292 s in a run in which the readers
   got too many threads). Pilot 1: 278 s from the finished crops to the tables, 109 s of it for typing 69 + 100 + 20 frames.
 
 ## How to see it
+
+- **Pilot 2 and idle test, film against table:** `pilot2/reader/IMG_0299_*.jpg`, `idle_test/reader/IMG_0301_*.jpg`: the meter once per
+  second, 20 per row, in the order of the film.
 
 - **Next film:** `meter_check.png` in the work folder: left the meter of pilot 1, right six moments of the new film.
 
@@ -392,6 +438,6 @@ Checked on the film of pilot 1 (2026-12-24), without running any rule on it:
 | `reader/` | `template_frames.csv` (labels of reader A), `template_crops.png` (their pictures, 8 per row, same order), `reader_a.csv`, `reader_b.csv` (raw output), `eye.csv`, `check_eye.csv`, `clock_eye.csv` (typed by eye), `clock_frames.csv`, `frames_*.jpg` |
 | `dry_run/` | `slots_first_run.csv` and `apt_daily_journal.txt` (the finding above); second run: `e6_log_dry.txt` (ends with the exit status), `slots.csv`, `idles.csv`, `passes.csv`, `checks.csv`, `events.csv`, `env.txt`; `pilot_log_short.txt` (3 s segments, a test of the pilot program) |
 | `pilot2_check/` | board programs of pilot 2 without the meter: `rehearsal_*` (full pilot), `short_*`, `idle_*` (full idle test), `no_display_pilot_log.txt`, `dry_*` (correctness after the overlay change), `timers.txt` |
-| `pilot2/` | board side of pilot 2: unchanged copies `pilot_log.txt`, `segments.csv`, `events.csv`, `env.txt`; `display.csv` (log of the PC display); `board_decision.txt` (output of `e6_analyze.py board`), `board_state.txt` |
-| `idle_test/` | the same for the idle test (`idle_test.csv`, `idle_log.txt`); `attempt1_broken_off/`: the first attempt, not used |
+| `pilot2/` | board side of pilot 2: unchanged copies `pilot_log.txt`, `segments.csv`, `events.csv`, `env.txt`; `display.csv` (log of the PC display); `board_decision.txt` (output of `e6_analyze.py board`), `board_state.txt`; film: `readings.csv`, `clip.csv`, `clock.csv`, `check_frames.csv`, `reader/` (raw output of both readers, by-eye files, `film.txt`, `readable_share.txt`, pictures) |
+| `idle_test/` | the same for the idle test (`idle_test.csv`, `idle_log.txt`, result `e6_idle_test.txt`); `attempt1_broken_off/`: the first attempt, not used |
 | `dry_run_2/` | the same files of the second dry run, plus `loads.csv`, `a5_test_log.txt` and `main_start.txt` |

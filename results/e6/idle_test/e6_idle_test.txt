@@ -1,0 +1,9 @@
+E6 idle test (addendum 3): descriptive, as displayed (uncalibrated), enters no rule and no verdict
+x1b_1  1.8063 W  86 of 90 s readable
+base   2.9250 W  88 of 90 s readable
+x1b_2  1.8106 W  87 of 90 s readable
+usb    2.0755 W  30 of 30 s readable
+base minus the mean of the two x1b parts  +1.1166 W
+x1b_2 minus x1b_1                         +0.0043 W
+usb minus x1b_2                           +0.2649 W
+idle of results/b1 (3.19 to 3.21 W): unexplained
