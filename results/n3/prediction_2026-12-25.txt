@@ -1,0 +1,152 @@
+N3 prediction: both cores on both sides, with frozen programs only
+Written 2026-12-25 BEFORE any N3 code or timing exists. Committed alone.
+Not edited after the commit; later notes go in results/n3/README.md.
+
+=========================================================================
+0. WHY, AND WHAT MUST BE SAID ABOUT IT
+=========================================================================
+THIS ITEM FOLLOWS N2 AND N4. N2: the array system lost to one core of zero-skipping NEON C
+(NEON / array 0.91-0.94). N4, added after that loss: with an overlapped host it won, one core
+on each side (1.20-1.21 at M = 100, 1.14-1.15 at M = 1000, one boot). But the chip has two
+cores, and in N2 skipping NEON on both was faster than the array system with its one-core
+host. N3 asks what happens when BOTH sides use both cores:
+  H   array system: the overlapped host on one core and, at the same time, the skipping
+      NEON kernel on the other core, sharing one set of images
+  NN  skipping NEON on both cores
+No existing program is changed or rebuilt: N3 loads N4's libn4.so (md5 6457ad4d...) and N2's
+lib_n2.so (0ca4453f...), the files that made those records. New: a runner and an analyzer.
+The best possible gain, from N4's times and before the two cores compete for the memory, is
+only about 1.05-1.10x (section 5), so "no clear winner" is the likely outcome. It
+is reported whatever it is. One try; no split is adjusted after a result.
+
+=========================================================================
+1. THE SPLITS (fixed now; data: medians in results/n4/n4_summary.csv, nothing else)
+=========================================================================
+Images: the 10,000 test images three times = 30,000, so that a share still holds many
+batches. Passes 2 and 3 start at test image 3,337 and 6,674 and wrap around: same
+images, but slot i and slot i + 10,000 hold different ones, so a share shifted by a whole pass
+is wrong and visible. One contiguous range per worker; the core-0 / core-1 roles are below.
+One-core times used (ms per image, core 0 / 1): O 0.0355 / 0.0372 (M = 100),
+0.0375 / 0.0394 (M = 1000); S 0.0430 / 0.0448.
+
+  mode   what                                            array on core 0    array on core 1
+  H100   array M = 100, NEON batch 100   (array/NEON)    17,000 / 13,000    16,000 / 14,000
+  H1000  array M = 1000, NEON batch 100                  16,000 / 14,000    16,000 / 14,000
+  H100p  as H100, proportional split                     16,700 / 13,300    16,100 / 13,900
+  NE     NEON both cores, batch 100, even                15,000 / 15,000 (core 0 / core 1)
+  NP     NEON both cores, batch 100, proportional        15,300 / 14,700 (core 0 / core 1)
+  N2T    N2's own two-thread version, M = 1000, which halves every batch (its faster
+         batch size in N2: 0.0230-0.0233 against 0.0252-0.0260 ms at M = 100)
+H100, H1000, NE and N2T are the splits and versions the internal review of N4 asked for. NP and
+H100p are added so that each side also has a split in proportion to its cores' speeds,
+rounded to 100 images (H1000 cannot be rounded finer than 1,000 = one batch).
+The array share always comes first in the image order.
+Share contents (counted on the PC): 148-153 non-zero inputs per image in every share, 150.7
+in the whole set, so the splits are not biased by easy or hard images beyond about 1.5 %.
+
+=========================================================================
+2. MEASUREMENT (fixed now)
+=========================================================================
+One process. The review proposed two processes with a common barrier; two threads of one process
+give the same parallel work with one clock and let the thread start and join be timed.
+Each thread pins itself to its core and calls the frozen C function once for its share.
+WHOLE CALL = one interval on CLOCK_MONOTONIC in the main thread: before the first thread is
+started to after the last one has joined. So it holds thread start, pinning, first pixel to
+last class of all 30,000 images, the first and last batch of the array share, the time the
+faster worker waits for the slower, and the join. N2T starts its own threads per batch; it
+gets the same outer interval. Buffers and poisoned output arrays are prepared before it.
+Also recorded per worker: start, end, C time and CPU time (wall minus CPU = time taken away).
+Visit = one array core a in {0, 1}:
+  order H100 NE H1000 NP H100p N2T and its mirror image (odd rounds start with the mirror),
+  so every mode twice; then once each, all 30,000 images on one core with the other idle:
+  O100 and O1000 (array alone, core a) and SS (skipping NEON, core 1 - a).
+For NE, NP and N2T the array core is only a label; they are paired with the H calls of
+their own visit.
+Session: new process, provenance, 1 warm-up round, 8 rounds, core order alternating.
+4 sessions = 32 visits per array core. Detached, NO connection to the board meanwhile.
+Nothing excluded except the warm-up. One crash may be re-run once; hard limit 150 min.
+Batch 1 is not measured (N4: the array loses 5x). Power is not measured.
+FREEZE: runner, analyzer and scripts are committed before the first recorded comparison. Before
+that, only the gates (no times printed) and a smoke session in which DENSE NEON takes the
+array's place, so that no N3 array time is seen.
+
+=========================================================================
+3. CORRECTNESS GATES (any FAIL = not built, stop, report)
+=========================================================================
+  G1 every mode and both array cores: all 30,000 images, xq, acc1, a1q, acc2, scores, class
+     equal to the golden model run on the board, which equals the PC golden tensors; 29,403
+     correct (3 x 9,801).
+  G2 the split: the ranges handed to C, computed back from the actual pointers and counts, are
+     the ones of section 1, do not overlap and cover 0..29,999. In the gates each worker also
+     writes into its own poisoned arrays, and every image must have been written exactly once.
+  G3 every timed call: G1's comparison, the pointer check, output arrays and DMA output buffers
+     poisoned before the call and no poison left.
+  G4 provenance per session: N4's manifest, N3's manifest, md5 of libn4.so and lib_n2.so,
+     overlay and data md5s, FCLK0 100 MHz, golden board = PC.
+  G5 both threads ran on their own core before and after the C call.
+  G6 NEGATIVE CONTROLS on the split of H100, each must be caught by G1-G3's checks:
+       c1 missing: the second range starts 100 images late
+       c2 doubled: the second range starts 100 images early, so 100 images are computed twice.
+          All results are then right, so only G2 can catch it; that is why G2 exists
+       c3 shifted: the whole second range 100 early (100 doubled, the last 100 missing)
+       c4 swapped inputs: each worker reads the images of the other's part of the set
+       c5 shifted by one pass: the second worker reads its images 10,000 slots away
+       c6 one worker never runs
+EXPECTATIONS (recorded, never loosened): sections 4 and 5; wall minus CPU time of a worker
+below 1 % of its time.
+
+=========================================================================
+4. OUTCOME RULE (same limits as N2 and N4; wording only)
+=========================================================================
+r = time of the faster NEON mode / time of the array mode, paired inside one visit (mean of
+the two calls each); above 1 = the array system is faster. The faster NEON mode is the one of
+NE, NP, N2T with the smallest median over the visits of that array core. Array mode: H100 for
+M = 100, H1000 for M = 1000. Per array core and M: median of r over all visits.
+  above 1.05 with the array on core 0 AND on core 1   "faster"
+  below 0.95 with both                                "slower"
+  anything else                                       "no clear winner"
+The overall word is that word if M = 100 and M = 1000 and every single session give it,
+otherwise "no clear winner". The word per M is reported too, but is not the outcome.
+Guard: the same rule with only NE and N2T as NEON modes (the review's own list); another
+overall word there also gives "no clear winner".
+Reported without a word: H100p / best NEON (the array side with its proportional split).
+WORDING, for each outcome, always with "both cores on both sides", "one boot", "at batch 100
+and 1,000, 30,000 images waiting", and the order N2 -> N4 -> N3:
+  "faster": the array plus one NEON core is <range>x faster than NEON on both cores.
+  "slower": adding the array to the chip's two cores does not pay on this network.
+  "no clear winner": with both cores in use the array system is not clearly faster than NEON
+     alone (ratio <range>, below our 1.05 line in at least one case).
+In every case also: N4's array system with ONE core is slower than two-core NEON (O100 and
+O1000 against the best NEON mode, now from the same visits).
+
+=========================================================================
+5. PREDICTIONS (array on core 0 / core 1)
+=========================================================================
+Before contention, from N4's one-core times (time = the slower worker):
+  H100   17,000 x 0.0355 = 603 ms / 14,000 x 0.0430 = 602 ms
+  H1000  14,000 x 0.0448 = 627 ms / 16,000 x 0.0394 = 630 ms (16 batches instead of 10 hide
+         a little more of the waits: about 626)
+  NP     15,300 x 0.0430 = 658, 14,700 x 0.0448 = 659 -> 659 ms;  NE 672 ms
+  H100p  596 / 599 ms
+  r  M = 100: 1.09 / 1.09;  M = 1000: 1.05 / 1.05;  H100p 1.105 / 1.10
+Contention: two-core NEON in N2 lost 1-4 % against half the one-core time. In H the
+array's DMA and the host's uncached buffer writes meet a second core that streams pixels from the
+same DDR; I expect H to lose about 1.5 % more than NN.
+  P1 r at M = 100: 1.075 / 1.075 (range 1.03-1.10). Word at M = 100 "faster" 75 % sure.
+  P2 r at M = 1000: 1.035 / 1.035 (0.99-1.06). Word "no clear winner" 85 % sure.
+  P3 overall "NO CLEAR WINNER", 87 %; "faster" 12 %; "slower" 1 %.
+  P4 NP is the fastest NEON mode; 0.0220-0.0230 ms per image; NE 1.5-2.5 % slower.
+  P5 H100 0.0201-0.0212 ms per image, H1000 0.0210-0.0220.
+  P6 one-core array system against two-core NEON: 0.59-0.65 (N4's and N2's numbers: 0.58-0.73).
+  P7 a worker of H is 1-4 % slower than the same program alone on that core.
+  P8 spread of the session medians of r <= 2 %.
+
+=========================================================================
+6. SECOND BOOT (prepared, NOT run: a reboot needs the operator's permission)
+=========================================================================
+A separate script, sw/n3_split/run_n3_boot2.sh, started by hand after sw/n4_overlap/run_boot2.sh
+has ended (that one is frozen and stays as it is): gates and one session (8 rounds), frozen
+code, the first boot's binaries, new folder. Rule as for N2 and N4: section 4 on that one
+session; the same word as the first boot stands for two boots, another word gives "no clear
+winner". No third boot decides. One crash may be re-run once.
+Until it has been run, every N3 statement says "one boot".
