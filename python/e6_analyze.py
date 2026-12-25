@@ -2,9 +2,10 @@
 fixed in results/e6/prediction_2026-12-23.txt, sections 3, 5, 7 and 8, with the additions
 of results/e6/analysis_addendum_2026-12-23.txt (A1-A5), analysis_addendum_2026-12-24.txt
 (A6-A14), analysis_addendum_3_2026-12-24.txt (A15-A23, idle test),
-analysis_addendum_4_2026-12-24.txt (A24-A29) and analysis_addendum_5_2026-12-24.txt (A30-A32;
-A31 and A32 are not code). Every rule was committed before the film it
-judges was read. NumPy only.
+analysis_addendum_4_2026-12-24.txt (A24-A29), analysis_addendum_5_2026-12-24.txt (A30-A32;
+A31 and A32 are not code) and analysis_addendum_6_2026-12-24.txt (A33-A36; code: only the main-session
+part of A34). Every rule was committed before the rules were run on the film it judges; A33-A36
+after the film of pilot 2 had been read into tables. NumPy only.
 
   python python/e6_analyze.py selftest
         made-up data with known answers: must give WINS, LOSES, UNRESOLVED, no verdict,
@@ -132,6 +133,11 @@ def video_fit(clock):
     if worst > 0.5:
         raise SystemExit(f"clock.csv: video and PC clock disagree by {worst:.2f} s (> 0.5): a misread clock?")
     return {v: f for v, (f, _) in fits.items()}, worst
+
+
+def session_end(display):
+    """A34: PC time at which the display first showed END; inf if the log has no END"""
+    return min((float(r["pc_unix_s"]) for r in display if r.get("kind") == "END"), default=math.inf)
 
 
 def clock_spread(clock, readings):
@@ -1129,24 +1135,25 @@ def selftest():
 
     print("files: write, read back, clock fit")
 
-    def main_files(s, i, rd, shift=0.0, q=0.006, change=None, cut=None, U=0.10):
-        """through the files; shift: clock misread (s); change(readings), cut: start of a second video"""
+    def main_files(s, i, rd, shift=0.0, q=0.006, change=None, cut=None, U=0.10, end=math.inf, stop=()):
+        """through the files; shift: clock misread (s); change(readings), cut: start of a second video;
+        end: the display shows END from here on; stop: the tables that end there"""
         off = 1.7e9
         with tempfile.TemporaryDirectory() as d:
             w = lambda f_, x: write_csv(os.path.join(d, f_), x)  # noqa: E731
             w("slots.csv", s)
             w("idles.csv", i)
             w("loads.csv", fake_loads(s, i))
-            w("display.csv", [dict(pc_unix_s=off + x * (1 + 2e-5), board_mono_s=x, kind="", slot="",
+            w("display.csv", [dict(pc_unix_s=off + x * (1 + 2e-5), board_mono_s=x, kind="END" if x >= end else "", slot="",
                                    repeat=0, text="") for x in np.arange(0, 4400, 60.0)])
             v = lambda x: "v2" if cut and x >= cut else "v1"  # noqa: E731
             rr = [dict(video=v(rd["t"][k]), pts_s=rd["t"][k] * (1 + 2e-5), V=rd["V"][k], A=rd["A"][k], Wa=rd["Wa"][k], Wb=rd["Wb"][k], Weye="")
                   for k in range(len(rd["t"]))]
             if change:
                 change(rr)
-            w("readings.csv", rr)
+            w("readings.csv", [r for r in rr if "readings" not in stop or r["pts_s"] < end])
             w("check_frames.csv", [dict(video=x, frames=100, errors=0, all_by_eye=0) for x in ("v1", "v2")])
-            w("clock.csv", [dict(video=v(x), pts_s=x, pc_unix_s=f"{off + x + (shift if v(x) == v(9e9) else 0):.4f}") for x in np.arange(1, 4400, 60.0)])
+            w("clock.csv", [dict(video=v(x), pts_s=x, pc_unix_s=f"{off + x + (shift if v(x) == v(9e9) else 0):.4f}") for x in np.arange(1, min(4400, end) if "clock" in stop else 4400, 60.0)])
             with open(os.path.join(d, "rules.json"), "w") as f:
                 json.dump(dict(q_W=q, sync=True, **({} if U is None else dict(U=U))), f)
             R = run_main(d, quiet=True)
@@ -1155,6 +1162,16 @@ def selftest():
     s5 = fake_session(base, tus, dt=0.2)
     R, x = main_files(*s5)
     check("same verdicts through the files", V(R, "X1000", "T1000") == ("LOSES", "WINS") and V(R, "X1", "N1") == ("LOSES", "LOSES"))
+
+    print("main session: nothing after END (A34)")
+    last = max(x_["t_end_s"] for x_ in s5[0])
+    e_ = 60.0 * math.ceil((last + 50) / 60)                                             # the idle after the last slot is needed
+    check("clock readings or meter readings after END are refused", last < e_ < s5[2]["t"].max() - 1 and all(
+        "after END (A34)" in refused(lambda: main_files(*s5, end=e_, stop=k_)) for k_ in ((), ("clock",), ("readings",))), f"last slot ends at {last:.0f} s, END {e_:.0f} s")
+    R_, x_ = main_files(*s5, end=e_, stop=("clock", "readings"))
+    check("  tables that end at END give the same verdicts", [p_["verdict"] for p_ in R_["pairs"]] == [p_["verdict"] for p_ in R["pairs"]] and "time check (A22): pass" in x_)
+    check("  the first END counts, none = no end", session_end([dict(pc_unix_s=x_, kind=k_) for x_, k_ in ((1, "RUN"), (7, "END"), (9, "END"))]) == 7 and
+          session_end([dict(pc_unix_s="1", kind="RUN")]) == math.inf)
 
     print("main session: time check (A22)")
     check("good session: every edge seen, 64 of them less SHAM", "time check (A22): pass" in x and "100 % of 56 edges" in x)
@@ -1756,6 +1773,10 @@ def run_main(d, quiet=False):
         raise SystemExit("rules.json: U, the largest (|miss| + limit) / known answer of pilot 2, is missing or impossible (A28)")
     rr = rows(P("readings.csv"))
     check_frames(d, {r["video"] for r in rr})                                             # A29
+    end = session_end(rows(P("display.csv")))                                             # A34
+    if (any(float(r["pc_unix_s"]) > end for r in rows(P("clock.csv"))) or
+            any(to_pc[r["video"]](float(r["pts_s"])) > end + 0.01 for r in rr if r["video"] in to_pc)):
+        raise SystemExit("clock.csv or readings.csv goes on after END (A34): read the film again with e6_film.py")
     clock_spread(rows(P("clock.csv")), rr)                                                # A8
     first, _ = one_per_step(rr)
     fine = load_readings(rr, to_board, to_pc)

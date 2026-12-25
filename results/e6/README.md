@@ -68,10 +68,10 @@ job's output block of each layer is.
 
 Tests without the board:
 
-- `python python/e6_analyze.py selftest`: 177 of 177, in the project's `.venv` in WSL and in Windows Python. Made-up sessions that must
+- `python python/e6_analyze.py selftest`: 180 of 180 (177 before addendum 6), in the project's `.venv` in WSL and in Windows Python. Made-up sessions that must
   come out as WINS, LOSES, UNRESOLVED and no verdict, void and spare slots,
   misread frames, pilots that must lead to "stop and redesign", and cases for the
-  points A1-A11, A13 and A15-A30 of the five addenda. One case makes the committed result of pilot 1 again:
+  points A1-A11, A13, A15-A30 and A34 (main session) of the six addenda. One case makes the committed result of pilot 1 again:
   text exactly, numbers within 1e-6 (the last digits of `T_u_s` differ between the two NumPy versions).
 - `python python/e6_analyze.py simulate` -> `pilot_rule_simulation.txt`: see the next section.
 - `.venv/bin/python sw/e6/e6_session_test.py` (WSL): 25 of 25 (7 of 7 before rule A5 was added). The
@@ -403,12 +403,23 @@ uses it for the one-core paths too. This assumes that the meter's error grows at
 not tested, and has to be stated wherever a verdict of A28 is quoted. `results/e6/idle_test` must hold `idle_test.csv` and `display.csv`. The main session
 has one work folder per film and one `merge` with all of them.
 
+**Main session, nothing after `END` (A34, in the code before that film exists).** `read` takes the time of `END` from the PC's
+display log, leaves out every clock reading after it and reads no meter frame after it; `e6_analyze.py main` refuses tables that go on
+after `END`. If the film runs on so long that too few clock readings are left (A8), `read` stops and names the command
+(`e6_film.py clock <work> <seconds>`) that takes new clock frames up to `END`. Without an `END` in the log (session broken off) nothing is cut, and
+the program says so. The pilots and the idle test are read as before.
+Tried 2026-12-24 on the film of pilot 2 as if it were a main session, in a scratch folder, without `merge` and without any rule: the readings
+at 1290 and 1350 s are left out, the other 21 lie on a line within 84 ms, the last frame read is 0.2 s before `END`,
+and all 6152 rows of each reader equal the committed ones. In their own mode, the committed tables of pilot 2 and of the idle test
+keep the same frames and the same `clock.csv`.
+
 Checked on the film of pilot 1 (2026-12-24), without running any rule on it:
 
 - Read again with the new program: 2855 frames in which both readers agree and the committed table has a
   number, 0 different. The digit templates are the same; they are now in `reader/template_crops.png`.
 - The same film made 1.2 times as large, turned by 2 degrees, moved and darker: 2853 frames compared, 0 different.
-- `python python/e6_film.py test`: 23 of 23 (made-up pictures and answer sheets; 16 of 16 before pilot 2).
+- `python python/e6_film.py test`: 30 of 30 (made-up pictures and answer sheets, and the clock readings of pilot 2; 23 of 23
+  before addendum 6, 16 of 16 before pilot 2).
 - Time on this PC, 20 min of film, 7521 crops: `start` 42 to 60 s, `read` 143 s (292 s in a run in which the readers
   got too many threads). Pilot 1: 278 s from the finished crops to the tables, 109 s of it for typing 69 + 100 + 20 frames.
 

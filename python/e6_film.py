@@ -16,8 +16,12 @@ and display.csv (main session).
      only if the meter was pushed to another place during the film (idle test, cable):
          python python/e6_film.py moved <work> <from> <to>     seconds of the film in which it lay still again
      by eye: meter_check_moved.png
+     main session only, if "read" asks for it because the film runs on for long after END (A8, A34):
+         python python/e6_film.py clock <work> <seconds>       new frames with the clock, only up to there
+     by eye: clock.png -> clock_eye.csv again
   2. python python/e6_film.py read <work> <board>
-         crops (a frame every 0.2 s, and every frame of the clip), both readers, pictures to read by eye
+         crops (a frame every 0.2 s, and every frame of the clip), both readers, pictures to read by eye.
+         Main session: nothing after END is used, no clock reading and no meter reading (A34)
      by eye: eye_*.png   -> <work>/eye.csv        lines "n,V,A,W"; x = not readable
      by eye: check_*.png -> <work>/check_eye.csv  the same (100 random frames)
      operator: operator_20.png, operator_20_answers.txt (20 of the 100)
@@ -53,7 +57,7 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from e6_analyze import (board_repeat, clock_fit, first_per_step, one_per_step, pulsed, rows, segments2, video_fit)  # noqa: E402
+from e6_analyze import (board_repeat, clock_fit, clock_spread, first_per_step, one_per_step, pulsed, rows, segments2, session_end, video_fit)  # noqa: E402
 
 CROPS = os.path.join(HERE, "..", "results", "e6", "reader", "template_crops.png")     # 40 crops of pilot 1, 8 per row
 W, H = 100, 90                             # size of a crop, as in pilot 1
@@ -153,6 +157,43 @@ def shown(text):
     return np.sort([float(x[0]) for x in t if "D" not in x[1]])
 
 
+def clock_frames(work, film, pts, size, to):
+    """pictures of the filmed clock from the start of the film to <to> (s), at least 15, at most 60 s apart"""
+    w, hh = size
+    every = min(60.0, (to - pts[0]) / 15)                      # A8: 10 equal parts, each with a clock reading
+    clk = np.unique(np.searchsorted(pts, np.arange(pts[0] + every / 2, to, every)))
+    pics = list(decode(film, "select='" + "+".join(f"eq(n\\,{i})" for i in clk) + "'", w, hh))
+    assert len(pics) == len(clk)
+    os.makedirs(os.path.join(work, "clock"), exist_ok=True)
+    small = []
+    for k, p in enumerate(pics):
+        top = p[:int(hh * 0.45)]
+        cv2.imwrite(os.path.join(work, "clock", f"{k:03d}.png"), top)
+        q = cv2.resize(top, (480, 480 * top.shape[0] // w), interpolation=cv2.INTER_AREA)
+        cv2.putText(q, str(k), (4, 20), 0, .7, (0, 255, 255), 2)
+        small.append(q)
+    small += [np.zeros_like(small[0])] * (-len(small) % 4)
+    cv2.imwrite(os.path.join(work, "clock.png"), np.vstack([np.hstack(small[k:k + 4]) for k in range(0, len(small), 4)]))
+    with open(os.path.join(work, "clock_frames.csv"), "w", newline="\n") as f:
+        f.write("n,pts_s\n" + "".join(f"{k},{pts[i]:.6f}\n" for k, i in enumerate(clk)))
+    return pics
+
+
+def clock(work, to):
+    """new clock frames, only up to second <to> of the film; what was typed for the old ones is kept as *_first.csv"""
+    I, pts = info(work), np.load(os.path.join(work, "pts.npy"))
+    if not pts[0] < float(to) <= pts[-1]:
+        raise SystemExit(f"the film goes from {pts[0]:.0f} to {pts[-1]:.0f} s")
+    for f in ("clock_eye", "clock_again", "clock_frames", "clock_ocr"):
+        if os.path.exists(os.path.join(work, f + ".csv")):
+            os.replace(os.path.join(work, f + ".csv"), os.path.join(work, f + "_first.csv"))
+    for f in glob.glob(os.path.join(work, "clock", "*.png")):
+        os.remove(f)
+    n = len(clock_frames(work, I["film"], pts, I["size"], float(to)))
+    wsl("python/e6_reader_b.py", work, "clock")
+    print(f"{n} clock frames up to {float(to):.1f} s: read clock.png by eye again -> clock_eye.csv")
+
+
 def start(film, work):
     os.makedirs(work, exist_ok=True)
     if os.path.exists(os.path.join(work, "info.json")):
@@ -176,22 +217,7 @@ def start(film, work):
     info(work, film=os.path.abspath(film), name=os.path.basename(film), sha256=h.hexdigest(), frames=len(pts), size=[w, hh])
     clocked(work, "hash and time stamps", t0)
     t0 = time.time()
-    every = min(60.0, (pts[-1] - pts[0]) / 15)                 # A8: 10 equal parts, each with a clock reading
-    clk = np.unique(np.searchsorted(pts, np.arange(pts[0] + every / 2, pts[-1], every)))
-    pics = list(decode(film, "select='" + "+".join(f"eq(n\\,{i})" for i in clk) + "'", w, hh))
-    assert len(pics) == len(clk)
-    os.makedirs(os.path.join(work, "clock"), exist_ok=True)
-    small = []
-    for k, p in enumerate(pics):
-        top = p[:int(hh * 0.45)]
-        cv2.imwrite(os.path.join(work, "clock", f"{k:03d}.png"), top)
-        q = cv2.resize(top, (480, 480 * top.shape[0] // w), interpolation=cv2.INTER_AREA)
-        cv2.putText(q, str(k), (4, 20), 0, .7, (0, 255, 255), 2)
-        small.append(q)
-    small += [np.zeros_like(small[0])] * (-len(small) % 4)
-    cv2.imwrite(os.path.join(work, "clock.png"), np.vstack([np.hstack(small[k:k + 4]) for k in range(0, len(small), 4)]))
-    with open(os.path.join(work, "clock_frames.csv"), "w", newline="\n") as f:
-        f.write("n,pts_s\n" + "".join(f"{k},{pts[i]:.6f}\n" for k, i in enumerate(clk)))
+    pics = clock_frames(work, film, pts, (w, hh), pts[-1])
     clocked(work, "clock frames", t0)
     t0 = time.time()
     ref = template_crops()[2]                                   # 12.15 / 0.148 / 1.806
@@ -206,7 +232,7 @@ def start(film, work):
     t0 = time.time()
     wsl("python/e6_reader_b.py", work, "clock")
     clocked(work, "clock by program", t0)
-    print(f"{len(pts)} frames, {len(clk)} clock frames; meter found with correlation {cc:.3f}, {zoom:.2f} times as large as in "
+    print(f"{len(pts)} frames, {len(pics)} clock frames; meter found with correlation {cc:.3f}, {zoom:.2f} times as large as in "
           f"pilot 1, moved by at most {max(move):.1f} pixels" + ("  <- LOOK AT meter_check.png" if cc < 0.9 or max(move) / zoom > 1.5 else ""))
 
 
@@ -269,23 +295,44 @@ def clock_table(work, board):
     return out
 
 
-def read(work, board):
-    I = info(work)
-    if os.path.exists(os.path.join(board, "segments.csv")) and (why := board_repeat(segments2(board)[0])[1]):
-        raise SystemExit("the pilot has to be repeated, this film is kept and not read (A29): " + "; ".join(why))
-    pts = np.load(os.path.join(work, "pts.npy"))
-    clock = clock_table(work, board)
-    with open(os.path.join(work, "clock.csv"), "w", newline="\n") as f:
-        f.write("video,pts_s,pc_unix_s,shown\n" + "".join(",".join(r.values()) + "\n" for r in clock))
-    to_pc, worst = video_fit(clock)
-    to_board, _ = clock_fit(rows(os.path.join(board, "display.csv")))
-    t = to_board(to_pc[I["name"]](pts))
-    print(f"clock readings on a straight line within {1e3 * worst:.0f} ms")
+def before_end(clock, display):
+    """A34, main session: the clock readings before END, and END in PC time (inf: not in the log). After END the display
+    can stand still. A clock that shows 0.1 s steps: a reading in the step in which END came is left out too"""
+    end = session_end(display)
+    if end == float("inf"):
+        print("NO END IN display.csv: the film is read to its end. Session broken off, or a display log missing?")
+    keep = [r for r in clock if float(r["pc_unix_s"]) + 0.1 <= end]
+    gone = [r for r in clock if r not in keep]
+    if gone:
+        print("clock readings after END, not used (A34): " + ", ".join(r["shown"] for r in gone))
+    if not keep:
+        raise SystemExit("no clock reading before END (A34)")
+    if gone and min(float(r["pts_s"]) for r in gone) < max(float(r["pts_s"]) for r in keep):
+        raise SystemExit("clock_eye.csv: a reading after END comes before another one in the film: a misread clock?")
+    return keep, end
+
+
+def choose(pts, clock, board):
+    """which frames are read: one per second, for the rules, in the clip; and the clock readings that are used"""
+    has = lambda f: os.path.exists(os.path.join(board, f))  # noqa: E731
+    disp = rows(os.path.join(board, "display.csv"))
+    main, end = has("slots.csv"), float("inf")
+    if main:
+        clock, end = before_end(clock, disp)
+    fit, worst = video_fit(clock)
+    pc = fit[clock[0]["video"]](pts)
+    t = clock_fit(disp)[0](pc)
     grid = first_per_step(pts)
+    grid = np.asarray(grid)[pc[grid] < end]                    # A34: the part that is read ends at END
+    if main:
+        try:
+            clock_spread(clock, [dict(video=clock[0]["video"], pts_s=pts[k]) for k in grid[[0, -1]]])
+        except SystemExit as e:
+            raise SystemExit(f"{e}\ntoo few clock readings before END: python python/e6_film.py clock <work> {pts[grid[-1]]:.1f}")
+    print(f"clock readings on a straight line within {1e3 * worst:.0f} ms")
     sec, _ = one_per_step([dict(video="v", pts_s=x) for x in pts[grid]])
     is_sec, need, clip = np.zeros(len(pts), bool), np.zeros(len(pts), bool), np.zeros(len(pts), bool)
     is_sec[grid[sec]] = True
-    has = lambda f: os.path.exists(os.path.join(board, f))  # noqa: E731
     if has("segments.csv"):                                    # A21
         need |= is_sec
         s = [(r["kind"], float(r["t0_mono_s"]), float(r["t1_mono_s"])) for r in rows(os.path.join(board, "segments.csv"))]
@@ -296,13 +343,24 @@ def read(work, board):
         clip = (t >= s[0][1] + 20) & (t < s[0][1] + 80)        # "the clip": every frame of 60 s in the first idle
     elif has("idle_test.csv"):
         need |= is_sec
-    elif has("slots.csv"):                                     # A23
+    elif main:                                                 # A23
         need[grid] = True
     else:
         raise SystemExit("no segments.csv, idle_test.csv or slots.csv in " + board)
     want = np.zeros(len(pts), bool)
     want[grid] = True
     want |= clip
+    return clock, is_sec, need, clip, want
+
+
+def read(work, board):
+    I = info(work)
+    if os.path.exists(os.path.join(board, "segments.csv")) and (why := board_repeat(segments2(board)[0])[1]):
+        raise SystemExit("the pilot has to be repeated, this film is kept and not read (A29): " + "; ".join(why))
+    pts = np.load(os.path.join(work, "pts.npy"))
+    clock, is_sec, need, clip, want = choose(pts, clock_table(work, board), board)
+    with open(os.path.join(work, "clock.csv"), "w", newline="\n") as f:
+        f.write("video,pts_s,pc_unix_s,shown\n" + "".join(",".join(r.values()) + "\n" for r in clock))
     # one pass over the film, only the part of the picture around the meter
     t0 = time.time()
     mv = I.get("moved")
@@ -562,6 +620,37 @@ def test():
         w("clock_eye.csv", "n,clock\n0,23:59:31.0\n1,00:00:31.0\n")
         w("clock_again.csv", "n,clock\n1,00:00:31.0\n")
         ok("  accepted if the same value was read a second time", len(clock_table(d, d)) == 2)
+    # A34, main session, with the clock readings and the display log of pilot 2 (two readings after END, the last from a clock that stood still)
+    p2 = os.path.join(HERE, "..", "results", "e6", "pilot2")
+    ck, disp = rows(os.path.join(p2, "clock.csv")), rows(os.path.join(p2, "display.csv"))
+    pts, end = np.arange(0, 1402.4, 1 / 30), session_end(disp)
+    with tempfile.TemporaryDirectory() as d:
+        def chosen(clk=ck, ds=disp, p=pts):
+            with open(os.path.join(d, "display.csv"), "w", newline="") as h:
+                h.write("pc_unix_s,board_mono_s,kind\n" + "".join(f"{x['pc_unix_s']},{x['board_mono_s']},{x['kind']}\n" for x in ds))
+            try:
+                return choose(p, clk, d)
+            except SystemExit as e:
+                return str(e)
+        open(os.path.join(d, "slots.csv"), "w").close()
+        c, sec, need, clip, want = chosen()
+        ok("main session: the two clock readings after END are not used (A34)", c == ck[:21] and video_fit(ck)[1] > 0.4 and video_fit(c)[1] < 0.1)
+        last = float(video_fit(c)[0]["IMG_0299.MOV"](pts[want][-1]))
+        ok("  no frame after END is read, the last one is less than 0.2 s before it", 0 < end - last < 0.2 and need.sum() == want.sum() and not clip.any(), f"{end - last:.3f} s")
+        x = chosen(clk=ck[:21] + [dict(ck[21], pc_unix_s=str(end - 0.05))])
+        ok("  a reading in the 0.1 s in which END came is not used", x[0] == ck[:21])
+        ok("  a reading after END in the middle of the film is refused", "misread clock?" in chosen(clk=ck[:5] + [dict(ck[5], pc_unix_s=str(end + 9))] + ck[6:]))
+        early = [dict(x_, kind="END") if x_["slot"] == "T-1" else x_ for x_ in disp]
+        x, y = chosen(ds=early), float(video_fit(ck)[0]["IMG_0299.MOV"](0.0))
+        m = re.search(r"e6_film.py clock <work> ([\d.]+)$", str(x))
+        ok("  a film that runs on for long after END: more clock readings are asked for, up to END", m and abs(y + float(m[1]) - session_end(early)) < 0.7, m and m[0])
+        x = chosen(ds=disp[:-1])
+        ok("  no END in the log: the whole film is read", x[0] == ck and pts[x[4]][-1] > 1402)
+        os.remove(os.path.join(d, "slots.csv"))
+        with open(os.path.join(d, "segments.csv"), "w") as h, open(os.path.join(p2, "segments.csv")) as g:
+            h.write(g.read())
+        x = chosen()
+        ok("  pilot 2 itself: all 23 readings and the whole film, as committed", x[0] == ck and pts[x[4]][-1] > 1402 and x[3].any())
     r = ["v", "1", "12.15", "0.148", "1.806", "1.806", ""]
     ok("a wrong frame is counted, x is not", len(compare("test", [(1, dict(V="12.15", A="0.148", W="1.801"), r), (2, dict(V="x", A="x", W="x"), r)])) == 1)
     with tempfile.TemporaryDirectory() as d:
@@ -605,7 +694,7 @@ def test():
 
 if __name__ == "__main__":
     cmd, *arg = sys.argv[1:] or [""]
-    n = dict(start=2, moved=3, read=2, pictures=1, publish=2, test=0).get(cmd)
+    n = dict(start=2, clock=2, moved=3, read=2, pictures=1, publish=2, test=0).get(cmd)
     if n == len(arg) or (cmd == "merge" and len(arg) >= 2) or (cmd == "publish" and len(arg) == 3):
         globals()[cmd](*arg)
     else:
