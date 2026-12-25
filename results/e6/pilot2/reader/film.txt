@@ -1,0 +1,24 @@
+Film of pilot 2 (not in the repository: too large, and it has a sound track)
+  IMG_0299.MOV, 1428983336 bytes, 1920 x 1080, 42023 frames shown, 1402.4 s
+  SHA-256 7330dbfed55248cb106228a24b1b7cbb849dc5cc1e8965408b4685cbf63398e1
+  recording date in the file: 2026-12-24 20:56:30 (UTC-5); the container was written at 21:46:35
+
+The container is 27 min younger than the last frame, and it ends with one packet marked "discard". In the
+other two films the container has the time of the recording. So this film was probably saved again after the
+recording, for example with its end cut off. What was cut, if anything, is not known. The film runs without a
+gap over everything that is judged: the filmed clock was read by program in a frame about every 5 s; between
+60 and 1231 s (all 17 segments) it could read 202 of them, 198 within 0.12 s of a straight line; the other 4
+were looked at by eye and lie on the line too (misreads by the program).
+
+Clock: clock_eye.csv was typed by eye after the values of the program had been seen (not independent).
+Reading 22 (21:19:00.3) is 0.5 s behind the others. It is typed as shown. It comes 119 s after END: the
+display program then tries to connect to the board again every 3 s, and its clock stands still for up to 1.5 s
+each time. No segment is touched, but the straight line is fitted through all 23 readings: over the segments
+the time axis is moved by +0.04 to -0.07 s by this one reading (largest residual 0.42 s with it, 0.09 s without).
+
+By eye: eye.csv (382 frames in which the two readers did not agree) and check_eye.csv (100 random frames) were
+typed by the AI agent that ran the programs, not by a person. check_eye.csv was typed before the readers'
+values for these frames were looked at. The operator's 20 frames are open.
+
+reader_a_first_version.csv: reader A before its change (see the head of python/e6_reader_a.py), used for nothing.
+No rule had been run when these files were committed.

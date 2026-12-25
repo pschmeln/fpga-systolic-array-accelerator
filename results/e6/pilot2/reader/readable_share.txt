@@ -1,0 +1,19 @@
+PC to board residual 0.0336 s film of tables 0.0 1402.026667 board time 81509.0 82910.9
+0 idle   expected   120 frames  120 readable  118 =  98.3 %  read by eye   2  last 20 s  95.0 %
+1 T      expected    60 frames   60 readable   55 =  91.7 %  read by eye   5  last 20 s  90.0 %
+2 idle   expected    60 frames   60 readable   59 =  98.3 %  read by eye   1  last 20 s  95.0 %
+3 DD47   expected   450 frames  450 readable  430 =  95.6 %  read by eye  20  last 20 s  95.0 %
+4 idle   expected    60 frames   60 readable   59 =  98.3 %  read by eye   1  last 20 s  95.0 %
+5 S      expected    60 frames   60 readable   59 =  98.3 %  read by eye   1  last 20 s 100.0 %
+6 idle   expected    60 frames   61 readable   60 =  98.4 %  read by eye   1  last 20 s 100.0 %
+7 DD80   expected   450 frames  450 readable  427 =  94.9 %  read by eye  23  last 20 s  94.0 %
+8 idle   expected    60 frames   60 readable   60 = 100.0 %  read by eye   0  last 20 s 100.0 %
+9 T      expected    60 frames   60 readable   59 =  98.3 %  read by eye   1  last 20 s 100.0 %
+10 idle  expected    60 frames   60 readable   60 = 100.0 %  read by eye   0  last 20 s 100.0 %
+11 DD41  expected   450 frames  451 readable  436 =  96.7 %  read by eye  15  last 20 s  96.0 %
+12 idle  expected    60 frames   60 readable   60 = 100.0 %  read by eye   0  last 20 s 100.0 %
+13 S     expected    60 frames   60 readable   58 =  96.7 %  read by eye   2  last 20 s  90.0 %
+14 idle  expected    60 frames   60 readable   60 = 100.0 %  read by eye   0  last 20 s 100.0 %
+15 T     expected    60 frames   60 readable   60 = 100.0 %  read by eye   0  last 20 s 100.0 %
+16 idle  expected    60 frames   60 readable   58 =  96.7 %  read by eye   2  last 20 s 100.0 %
+all 2403 of 2484
