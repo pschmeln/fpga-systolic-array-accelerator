@@ -1,0 +1,10 @@
+Film of the idle test, attempt 2 (not in the repository: too large, and it has a sound track)
+  IMG_0301.MOV, 683662249 bytes, 1920 x 1080, 17482 frames, 583.4 s, recorded 2026-12-24 22:07:13 (UTC-5)
+  SHA-256 40b5ee65d06b637e96185e0f754c58021ec38a2d0d5031617add19d2b80f6297
+The filming device stood still. Plugging in the micro-USB cable pushed the board and the meter to another place
+in the picture; the meter lay still again from 484 s to 560 s of the film, which holds the part "usb" except for
+its first 1 to 2 s. `e6_film.py moved` found it there (position 2).
+The frames from 443 to 485 s and after 560 s are not in the *.jpg: hands, or no meter in the crop.
+Clock: 15 readings by eye, on a straight line within 59 ms. The program misread two of them (clock_again.csv).
+eye.csv (73 frames, 57 of them outside the four parts) and check_eye.csv (100 random frames of the whole film,
+0 errors, W readable in 85) were typed by the AI agent that ran the programs, not by a person.

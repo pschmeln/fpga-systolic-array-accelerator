@@ -1,0 +1,7 @@
+residual 0.059
+PC to board residual 0.0295 s film of tables 0.0 583.01 board time 85751.3 86334.3
+x1b_1    expected   120 frames  120 readable  117 =  97.5 %  read by eye   3  last 20 s 100.0 %
+base     expected   120 frames  120 readable  118 =  98.3 %  read by eye   2  last 20 s 100.0 %
+x1b_2    expected   120 frames  120 readable  117 =  97.5 %  read by eye   3  last 20 s  95.0 %
+usb      expected    60 frames   60 readable   59 =  98.3 %  read by eye   2  last 20 s 100.0 %
+all 517 of 584
