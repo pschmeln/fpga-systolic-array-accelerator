@@ -139,6 +139,13 @@ def find_meter(pics, ref):
     return M, float(cc), move
 
 
+def shown(text):
+    """ffprobe's "pts_time,flags" lines -> time stamps in order, without the packets that the file marks as "D" (discard):
+    a film whose end was cut off keeps some that no player shows and ffmpeg does not decode"""
+    t = [x.strip().split(",") for x in text.split()]
+    return np.sort([float(x[0]) for x in t if "D" not in x[1]])
+
+
 def start(film, work):
     os.makedirs(work, exist_ok=True)
     if os.path.exists(os.path.join(work, "info.json")):
@@ -148,9 +155,9 @@ def start(film, work):
     with open(film, "rb") as f:
         for b in iter(lambda: f.read(1 << 22), b""):
             h.update(b)
-    t = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "packet=pts_time",
+    t = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "packet=pts_time,flags",
                         "-of", "csv=p=0", film], capture_output=True, text=True, check=True).stdout
-    pts = np.sort([float(x.strip().strip(",")) for x in t.split()])
+    pts = shown(t)
     assert (np.diff(pts) > 0).all()
     np.save(os.path.join(work, "pts.npy"), pts)
     size = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height:stream_side_data=rotation",
@@ -486,6 +493,7 @@ def test():
         print(f"  {'PASS' if x else 'FAIL'}  {name}  {d}")
     T = template_crops()
     ok("40 template crops", len(T) == 40)
+    ok("a packet marked as discarded is left out", shown("0.0,K__\n0.2,___\n0.3,_D_\n0.1,___\n").tolist() == [0.0, 0.1, 0.2])
     rng = np.random.default_rng(1)
     for s_, a in ((0.8, -3), (1.0, 0), (1.3, 5), (2.2, 2), (3.0, -6)):
         c, n = np.cos(np.radians(a)) * s_, np.sin(np.radians(a)) * s_

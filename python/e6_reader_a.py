@@ -5,7 +5,10 @@
   .venv/bin/python python/e6_reader_a.py <work> 3/8      part 3 of 0..7, writes reader_a.3.csv
 
 Films after pilot 1 (frames.npz written by e6_film.py): the templates are still those of pilot 1,
-taken from results/e6/reader/template_crops.png. The reading itself is unchanged.
+taken from results/e6/reader/template_crops.png, and the cells, shifts and limits are unchanged. New: a
+smooth background (a plane, brightness rising evenly across the cell) is taken out of cell and template
+before they are compared, where pilot 1 took out only the mean. In pilot 2 a white reflection lay behind
+the first digit of W and pushed its score just under MIN_SCORE. Pilot 1 stays read as it was.
 
 NumPy only; no code in common with reader B. The templates are the mean pictures of the digits
 in the frames of results/e6/reader/template_frames.csv (pilot frames, labelled by eye without
@@ -29,6 +32,7 @@ CY = {"V": 20.0, "A": 41.5, "W": 63.0}       # centre of each line in the crop
 CX = {"V": (26.0, 38.3, 53.7, 65.8), "A": (26.2, 42.0, 53.8, 65.8), "W": (26.5, 42.5, 55.0, 67.0)}
 FMT = {"V": "{}{}.{}{}", "A": "{}.{}{}{}", "W": "{}.{}{}{}"}
 MIN_SCORE, MIN_LEAD = 0.80, 0.04
+PLANE = False                                # set for films after pilot 1
 
 
 def enlarge(g):
@@ -50,6 +54,10 @@ def patch(g, line, c):
 
 def norm(v):
     v = v - v.mean(-1, keepdims=True)
+    if PLANE:
+        y, x = np.mgrid[-1:1:CH * UP * 1j, -1:1:CW * UP * 1j]
+        for p in (x.ravel(), y.ravel()):     # at right angles to each other and to the mean
+            v = v - (v @ p)[..., None] * p / (p @ p)
     return v / (np.linalg.norm(v, axis=-1, keepdims=True) + 1e-9)
 
 
@@ -103,8 +111,10 @@ def read(g, T):
 
 
 def main(work, test=False, part=None):
+    global PLANE
     d = np.load(os.path.join(work, "frames.npz"))
     fr = d["frame"].tolist()
+    PLANE = "film" in d
     to_gray = lambda b: enlarge(b.astype(float) @ np.array([0.114, 0.587, 0.299]))  # noqa: E731
     gray = lambda i: to_gray(d_bgr[i])  # noqa: E731
     d_bgr = d["bgr"]
